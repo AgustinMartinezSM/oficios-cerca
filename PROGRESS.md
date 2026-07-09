@@ -154,3 +154,25 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
 - Decisión documentada: reset de DB de test sin --force-reset (drop/create acotado por SQL +
   migrate deploy) por el guardrail anti-agente de Prisma 6.19.3.
 - Próximo: Hito 5 — onboarding profesional + gestión de perfil.
+
+---
+
+## 2026-07-09 — Hito 5 COMPLETADO: onboarding + perfil profesional
+
+- `lib/profile-completeness.ts` (puro): % de completitud, faltantes en lenguaje humano, paso
+  inicial derivado de los datos (sin puntero persistido) y `readyToPublish` (los opcionales
+  bajan el % pero no bloquean).
+- Validators strict por paso (oficio/zonas/presentación); campos sensibles inexistentes en
+  los schemas. Actions con guard `requireProProfile` + ownership implícito (solo el perfil
+  propio): guardarPasoOficio (slug sigue al nombre SOLO hasta publicar — URLs estables después),
+  guardarPasoZonas (ciudad base + hasta 5 zonas + disponibilidad JSON), guardarPasoPresentacion
+  (bio 50-600, teléfono opcional + visibilidad), publicarPerfil (valida completitud, marca
+  onboardingCompleted, crea VerificationRequest automática idempotente), reenviarVerificacion
+  (solo tras RECHAZADO).
+- UI: wizard de 4 pasos con barra de progreso, guardado por paso, checkbox-chips accesibles,
+  contador de bio, resumen final con copy honesto de verificación; `/pro/perfil` reutiliza los
+  mismos forms por sección (acordeón), muestra estado/motivo de verificación con reenvío, link
+  "ver como cliente" y cierre de sesión; dashboard pro con % completo y banner de verificación.
+- Checks: 90 tests ✅ lint ✅ typecheck ✅ build ✅ + smoke manual del wizard completo en la
+  app real (registro → publicar → aparece en búsqueda).
+- Próximo: Hito 6 — solicitudes + cotizaciones (el corazón del marketplace).

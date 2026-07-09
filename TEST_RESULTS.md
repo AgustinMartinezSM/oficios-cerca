@@ -83,3 +83,17 @@ Notas:
   `prisma migrate deploy` (no destructivo). Mejor paridad con dev y sin flags peligrosos.
 - next-auth se mockea en integración (su env.js importa next/server); la identidad se simula
   solo vía el módulo @/server/auth como estaba planificado.
+
+## Hito 5 — Onboarding + perfil profesional — 2026-07-09
+
+| Paso | Comando | Resultado | Detalle |
+|---|---|---|---|
+| test | npm run test | PASS | 9 archivos, **90 tests**. Nuevos: profile-completeness (unit, paso derivado de datos) + onboarding (integración: flujo completo publica y lista en búsqueda, VerificationRequest automática sin duplicar, incompleto → faltantes, categorías inactivas rechazadas, CLIENTE denegado, mass-assignment no altera verificación/rating, reenviar solo tras RECHAZADO) |
+| lint | npm run lint | PASS | regla no-restricted-imports refinada: se permite @/server/actions/* desde client components (referencia RPC, patrón canónico); internos (data/db/auth/rate-limit) siguen prohibidos |
+| typecheck | npm run typecheck | PASS | |
+| build | npm run build | PASS | + /pro/onboarding, /pro/perfil |
+| smoke manual (:3010) | registro pro → wizard 4 pasos → publicar | PASS | perfil nuevo aparece en /buscar?categoria=carpinteria&ciudad=cordoba inmediatamente; mensaje de éxito en /pro; usuario demo eliminado después |
+
+Revisión BRAND.md: pasos con progreso visible y subtítulos orientativos, ayudas bajo cada
+campo, nota de privacidad del teléfono, aviso honesto de verificación ("puede demorar unos
+días"), contador de bio en vivo, máximo de oficios explicado al llegar al límite.
