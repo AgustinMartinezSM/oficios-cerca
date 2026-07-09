@@ -1,0 +1,162 @@
+"use client";
+
+import { useActionState } from "react";
+import { Lock, Zap } from "lucide-react";
+import { clsx } from "clsx";
+import { crearSolicitud } from "@/server/actions/job-requests";
+import { Button } from "@/components/ui/button";
+import { Input, Textarea } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { FormAlert } from "@/components/ui/form-alert";
+import type { ActionResult } from "@/types/actions";
+import type { CityRefDTO } from "@/types/dto";
+
+export function SolicitudForm({
+  proSlug,
+  categories,
+  cities,
+}: {
+  proSlug: string;
+  categories: Array<{ slug: string; name: string }>;
+  cities: CityRefDTO[];
+}) {
+  const [state, formAction, pending] = useActionState<ActionResult<void> | null, FormData>(
+    crearSolicitud,
+    null
+  );
+  const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
+
+  return (
+    <form action={formAction} className="space-y-5" noValidate>
+      {state && !state.ok && (
+        <FormAlert>
+          {state.error} Tus datos siguen acá: corregí lo marcado y probá de nuevo.
+        </FormAlert>
+      )}
+      <input type="hidden" name="proSlug" value={proSlug} />
+
+      <Select
+        label="¿Qué oficio necesitás?"
+        name="categorySlug"
+        defaultValue={categories[0]?.slug ?? ""}
+        data-testid="solicitud-categoria"
+      >
+        {categories.map((c) => (
+          <option key={c.slug} value={c.slug}>
+            {c.name}
+          </option>
+        ))}
+      </Select>
+
+      <Input
+        id="sol-title"
+        label="¿Qué hay que hacer? (en pocas palabras)"
+        name="title"
+        required
+        maxLength={80}
+        placeholder="Ej.: Cambiar la térmica que salta"
+        error={fieldErrors?.title?.[0]}
+        data-testid="solicitud-titulo"
+      />
+
+      <Textarea
+        id="sol-description"
+        label="Contá el problema con detalle"
+        name="description"
+        rows={4}
+        required
+        placeholder="Qué pasa, desde cuándo, qué probaste. Cuanto más contexto, mejor presupuesto."
+        error={fieldErrors?.description?.[0]}
+        data-testid="solicitud-descripcion"
+      />
+
+      <Select label="¿En qué ciudad?" name="citySlug" defaultValue="" required data-testid="solicitud-ciudad">
+        <option value="" disabled>
+          Elegí tu ciudad
+        </option>
+        {cities.map((c) => (
+          <option key={c.slug} value={c.slug}>
+            {c.name} ({c.province})
+          </option>
+        ))}
+      </Select>
+
+      <div>
+        <Input
+          id="sol-address"
+          label="Dirección aproximada (opcional)"
+          name="approxAddress"
+          placeholder="Ej.: Av. Rivadavia al 4500, Caballito"
+          error={fieldErrors?.approxAddress?.[0]}
+        />
+        <p className="mt-1.5 flex items-center gap-1 text-xs text-ink-500">
+          <Lock aria-hidden className="size-3.5" />
+          Solo la ve este profesional. Nunca aparece en público.
+        </p>
+      </div>
+
+      <fieldset>
+        <legend className="text-sm font-medium text-ink-800">¿Qué tan urgente es?</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <label
+            className={clsx(
+              "flex cursor-pointer items-start gap-2.5 rounded-xl border border-ink-300 bg-white p-3",
+              "has-checked:border-brand-600 has-checked:bg-brand-50"
+            )}
+          >
+            <input type="radio" name="urgency" value="NORMAL" defaultChecked className="mt-1 size-4 accent-brand-600" />
+            <span>
+              <span className="block text-sm font-semibold text-ink-900">Puede esperar unos días</span>
+              <span className="text-xs text-ink-500">El profesional coordina el mejor momento con vos.</span>
+            </span>
+          </label>
+          <label
+            className={clsx(
+              "flex cursor-pointer items-start gap-2.5 rounded-xl border border-ink-300 bg-white p-3",
+              "has-checked:border-brand-600 has-checked:bg-brand-50"
+            )}
+          >
+            <input type="radio" name="urgency" value="URGENTE_24H" className="mt-1 size-4 accent-brand-600" />
+            <span>
+              <span className="flex items-center gap-1 text-sm font-semibold text-ink-900">
+                <Zap aria-hidden className="size-3.5 text-danger" /> Lo necesito dentro de 24 h
+              </span>
+              <span className="text-xs text-ink-500">Para problemas que no pueden esperar.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <Select label="¿En qué horario preferís?" name="timeWindow" defaultValue="FLEXIBLE">
+        <option value="MANANA">Mañana (8 a 12)</option>
+        <option value="TARDE">Tarde (12 a 18)</option>
+        <option value="NOCHE">Noche (18 a 21)</option>
+        <option value="FLEXIBLE">Cualquier horario</option>
+      </Select>
+
+      <Input
+        id="sol-budget"
+        label="Presupuesto estimado (opcional)"
+        name="estimatedBudget"
+        type="number"
+        inputMode="numeric"
+        min={1}
+        placeholder="Ej.: 80000"
+        hint="Si no sabés, dejalo vacío. El profesional te va a cotizar."
+        error={fieldErrors?.estimatedBudget?.[0]}
+      />
+
+      {/* Adjuntos: preparado para el futuro, deshabilitado en MVP */}
+      <div className="rounded-xl border border-dashed border-ink-300 p-4 text-center text-sm text-ink-400">
+        Fotos del problema — muy pronto vas a poder adjuntarlas
+      </div>
+
+      <Button type="submit" fullWidth size="lg" loading={pending} loadingText="Enviando…" data-testid="solicitud-submit">
+        Enviar solicitud
+      </Button>
+      <p className="text-center text-xs text-ink-500">
+        Pedir presupuesto es gratis y no te compromete a contratar.
+      </p>
+    </form>
+  );
+}

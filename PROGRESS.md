@@ -176,3 +176,26 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
 - Checks: 90 tests ✅ lint ✅ typecheck ✅ build ✅ + smoke manual del wizard completo en la
   app real (registro → publicar → aparece en búsqueda).
 - Próximo: Hito 6 — solicitudes + cotizaciones (el corazón del marketplace).
+
+---
+
+## 2026-07-09 — Hito 6 COMPLETADO: solicitudes + cotizaciones
+
+- `lib/job-request-status.ts`: máquina de estados pura con tabla explícita from→to→actor
+  (+ CANCELABLE_STATES, conversationOpen, ListTab). `lib/dto.ts`: deriveQuoteStatus (VENCIDA
+  derivada de expiresAt) + toQuoteDTO. EmailProvider (interfaz + consola + factory) con avisos
+  en: nueva solicitud, cotización enviada, cotización aceptada, trabajo finalizado.
+- Actions transaccionales con ownership en el where: crearSolicitud (dirigida, pro listado,
+  email mock), cancelarSolicitud (rechaza quote viva), enviarCotizacion (upsert misma fila,
+  validez 7 días, re-cotización tras rechazo/vencida), aceptarCotizacion (atómica + idempotente
+  ante doble click), rechazarCotizacion (solicitud vuelve a ABIERTA + motivo), cambiarEstadoTrabajo
+  (solo destinatario con quote ACEPTADA, sin saltos).
+- UI: form de solicitud guiado (radio-cards de urgencia, nota de privacidad de dirección,
+  "gratis y sin compromiso"), listas con tabs por estado + badges + no-leídos, detalle cliente
+  (estado explicado, QuoteCard con aceptar/rechazar en dialog nativo con motivo opcional,
+  cancelar con confirmación), detalle pro (dirección solo acá con nota de confidencialidad,
+  cotizar/re-cotizar en dialog, botones de avance de trabajo con confirmación).
+- **Bug encontrado en smoke y corregido**: loop de redirects con JWT stale (usuario borrado/
+  suspendido) — getSessionUser ahora verifica contra DB; regresión testeada.
+- Checks: 118 tests ✅ lint ✅ typecheck ✅ build ✅ + smoke manual del flujo aceptación real.
+- Próximo: Hito 7 — dashboards completos + favoritos.

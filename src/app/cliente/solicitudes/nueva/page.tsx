@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { db } from "@/server/db";
+import { getCities } from "@/server/data/cities";
+import { Avatar } from "@/components/ui/avatar";
+import { Card } from "@/components/ui/card";
+import { SolicitudForm } from "./solicitud-form";
+
+export const metadata: Metadata = { title: "Pedir presupuesto" };
+
+export default async function NuevaSolicitudPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const proSlug = typeof params.pro === "string" ? params.pro : null;
+
+  // La solicitud SIEMPRE va dirigida a un profesional elegido (SPEC §2.2).
+  if (!proSlug) redirect("/buscar?aviso=elegi-profesional");
+
+  const professional = await db.professionalProfile.findFirst({
+    where: { slug: proSlug, onboardingCompleted: true, user: { isActive: true } },
+    select: {
+      slug: true,
+      businessName: true,
+      user: { select: { avatarUrl: true } },
+      categories: { select: { category: { select: { slug: true, name: true } } } },
+    },
+  });
+  if (!professional) redirect("/buscar?aviso=elegi-profesional");
+
+  const cities = await getCities();
+  const proCategories = professional.categories.map((c) => c.category);
+
+  return (
+    <div className="mx-auto max-w-xl">
+      <h1 className="text-2xl font-bold text-ink-900">Contanos qué necesitás</h1>
+      <p className="mt-1 text-sm text-ink-500">
+        No hace falta que sea perfecto: el profesional puede pedirte más detalles por mensajes.
+      </p>
+
+      {/* Destinatario concreto: le estás escribiendo a alguien real */}
+      <Card className="mt-4 flex items-center gap-3 p-3.5">
+        <Avatar name={professional.businessName} imageUrl={professional.user.avatarUrl} size="md" />
+        <div>
+          <p className="text-sm text-ink-500">Le vas a pedir presupuesto a</p>
+          <p className="font-semibold text-ink-900">{professional.businessName}</p>
+        </div>
+      </Card>
+
+      <div className="mt-5">
+        <SolicitudForm proSlug={professional.slug} categories={proCategories} cities={cities} />
+      </div>
+    </div>
+  );
+}

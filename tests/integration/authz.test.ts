@@ -30,6 +30,13 @@ describe("guards (AC 11 — autorización real, no solo middleware)", () => {
     await expect(requireRole("CLIENTE")).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
   });
 
+  it("JWT vigente de un usuario BORRADO → sesión nula (evita loops de redirect)", async () => {
+    actuarComo({ id: "usuario-que-ya-no-existe", role: "PROFESIONAL" });
+    const { getSessionUser } = await import("@/server/auth/guards");
+    expect(await getSessionUser()).toBeNull();
+    await expect(requireRole("PROFESIONAL")).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+  });
+
   it("usuario válido → pasa y devuelve datos frescos de DB", async () => {
     const user = await crearUsuario({ email: "ok@test.local", role: "CLIENTE", name: "Carla Ok" });
     actuarComo({ id: user.id, role: "CLIENTE" });

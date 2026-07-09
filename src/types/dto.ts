@@ -47,6 +47,71 @@ export interface PublicReviewDTO {
   createdAt: string; // ISO
 }
 
+// ---------- Solicitudes / cotizaciones ----------
+
+export type JobRequestStatusValue =
+  | "ABIERTA"
+  | "COTIZADA"
+  | "ACEPTADA"
+  | "EN_PROGRESO"
+  | "FINALIZADA"
+  | "CANCELADA";
+
+/** Estado de cotización para UI: incluye VENCIDA (derivado, nunca persistido). */
+export type QuoteStatusValue = "ENVIADA" | "ACEPTADA" | "RECHAZADA" | "VENCIDA";
+
+export interface QuoteDTO {
+  id: string;
+  price: number;
+  description: string;
+  availability: string;
+  estimatedTime: string | null;
+  status: QuoteStatusValue;
+  rejectReason: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export interface JobRequestCardDTO {
+  id: string;
+  title: string;
+  status: JobRequestStatusValue;
+  urgency: "NORMAL" | "URGENTE_24H";
+  categoryName: string;
+  cityName: string;
+  createdAt: string;
+  /** Nombre del otro participante (pro para el cliente; nombre del cliente para el pro) */
+  counterpartName: string;
+  counterpartAvatarUrl: string | null;
+  /** Estado de la cotización asociada (para listas) o null si no hay */
+  quoteStatus: QuoteStatusValue | null;
+  unreadMessages: number;
+  hasReview: boolean;
+  estimatedBudget: number | null;
+}
+
+export interface JobRequestDetailDTO {
+  id: string;
+  title: string;
+  description: string;
+  status: JobRequestStatusValue;
+  urgency: "NORMAL" | "URGENTE_24H";
+  timeWindow: "MANANA" | "TARDE" | "NOCHE" | "FLEXIBLE";
+  categoryName: string;
+  cityName: string;
+  estimatedBudget: number | null;
+  cancelReason: string | null;
+  createdAt: string;
+  quote: QuoteDTO | null;
+  hasReview: boolean;
+  /** SOLO en la vista del profesional destinatario (y del dueño): jamás pública */
+  approxAddress: string | null;
+  /** Vista cliente: el profesional destino */
+  professional: { slug: string; businessName: string; avatarUrl: string | null } | null;
+  /** Vista pro: nombre del cliente (solo name — jamás email/teléfono) */
+  clientName: string | null;
+}
+
 export interface ProfessionalProfileDTO {
   slug: string;
   businessName: string;

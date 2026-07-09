@@ -113,6 +113,43 @@ export function toPublicReviewDTO(r: PublicReviewInput): PublicReviewDTO {
   };
 }
 
+// ---------- Cotizaciones ----------
+export interface QuoteInput {
+  id: string;
+  price: DecimalLike;
+  description: string;
+  availability: string;
+  estimatedTime: string | null;
+  status: string; // ENVIADA | ACEPTADA | RECHAZADA (persistidos)
+  rejectReason: string | null;
+  expiresAt: Date | null;
+  createdAt: Date;
+}
+
+/** VENCIDA es derivado: ENVIADA con expiresAt en el pasado (SPEC §4). */
+export function deriveQuoteStatus(
+  status: string,
+  expiresAt: Date | null,
+  now: Date = new Date()
+): "ENVIADA" | "ACEPTADA" | "RECHAZADA" | "VENCIDA" {
+  if (status === "ENVIADA" && expiresAt && expiresAt.getTime() < now.getTime()) return "VENCIDA";
+  return status as "ENVIADA" | "ACEPTADA" | "RECHAZADA";
+}
+
+export function toQuoteDTO(q: QuoteInput, now: Date = new Date()) {
+  return {
+    id: q.id,
+    price: toNumber(q.price),
+    description: q.description,
+    availability: q.availability,
+    estimatedTime: q.estimatedTime,
+    status: deriveQuoteStatus(q.status, q.expiresAt, now),
+    rejectReason: q.rejectReason,
+    expiresAt: q.expiresAt ? q.expiresAt.toISOString() : null,
+    createdAt: q.createdAt.toISOString(),
+  };
+}
+
 /** "Responde rápido": mediana de demora en cotizar < 24 h sobre las últimas cotizaciones. */
 export function computeRespondsFast(
   pairs: Array<{ quoteCreatedAt: Date; requestCreatedAt: Date }>,

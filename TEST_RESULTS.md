@@ -97,3 +97,19 @@ Notas:
 Revisión BRAND.md: pasos con progreso visible y subtítulos orientativos, ayudas bajo cada
 campo, nota de privacidad del teléfono, aviso honesto de verificación ("puede demorar unos
 días"), contador de bio en vivo, máximo de oficios explicado al llegar al límite.
+
+## Hito 6 — Solicitudes + cotizaciones — 2026-07-09
+
+| Paso | Comando | Resultado | Detalle |
+|---|---|---|---|
+| test | npm run test | PASS | 12 archivos, **118 tests**. Unit: matriz COMPLETA de la máquina de estados (positiva + negativa exhaustiva). Integración: crearSolicitud (clientId server-side, pro no listado rechazado, PROFESIONAL denegado), anti-IDOR (cliente/pro ajenos → null; el destinatario sí ve la dirección), cancelar (transacción + quote RECHAZADA; ajena y EN_PROGRESO denegadas), cotizar (destinatario único, vencimiento a 7 días, doble cotización bloqueada), ciclo rechazo→ABIERTA→re-cotización en la MISMA fila, aceptar (transacción atómica + doble click idempotente + vencida no aceptable + solo dueño), estados de trabajo (sin saltos, solo con quote ACEPTADA) |
+| lint / typecheck / build | — | PASS | +5 rutas del flujo; fix: ListTab movido a lib (regla de imports), uniones discriminadas en transacciones |
+| smoke manual (:3010) | flujo real con seed | PASS | lista del cliente con badges/no-leídos/tabs; detalle COTIZADA con QuoteCard; dialog nativo de confirmación; aceptar → estado "Aceptada" con explicación humana; seed restaurado después |
+
+**Bug real encontrado y corregido durante el smoke**: un JWT vigente de un usuario borrado o
+suspendido producía un loop infinito de redirects (/pro ↔ /auth/login) porque el layout de auth
+solo miraba el token. Fix: `getSessionUser()` verifica SIEMPRE contra la DB (existe + isActive).
+Test de regresión agregado (usuario borrado → sesión nula).
+
+Microcopy corregido en revisión BRAND: concordancia del badge ("Cotización enviada") y ayuda de
+estado con perspectiva del pro que se mostraba al cliente.

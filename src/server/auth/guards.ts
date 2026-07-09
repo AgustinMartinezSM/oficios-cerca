@@ -20,31 +20,34 @@ export class AuthzError extends Error {
   }
 }
 
-/** Sesión actual o null. Nunca leer cookies a mano fuera de acá. */
+/**
+ * Sesión actual VERIFICADA contra la DB, o null. Un JWT vigente cuyo usuario fue
+ * borrado o suspendido cuenta como "sin sesión" — si no, un token stale produce
+ * loops de redirect entre el panel y el login (bug encontrado en smoke del Hito 6)
+ * y usuarios suspendidos seguirían operando (amenaza A10).
+ */
 export async function getSessionUser(): Promise<SessionUser | null> {
   const session = await auth();
   const u = session?.user;
   if (!u?.id || !u.role) return null;
-  return { id: u.id, role: u.role, name: u.name ?? "" };
+
+  const dbUser = await db.user.findUnique({
+    where: { id: u.id },
+    select: { id: true, role: true, name: true, isActive: true },
+  });
+  if (!dbUser || !dbUser.isActive) return null;
+  return { id: dbUser.id, role: dbUser.role, name: dbUser.name };
 }
 
 /**
- * Guard para SERVER ACTIONS: sesión + rol + recarga del User desde la DB
- * (verifica isActive y rol REAL — mitiga JWT stale/baneo, amenaza A10).
+ * Guard para SERVER ACTIONS: sesión verificada en DB + rol REAL de DB.
  * Lanza AuthzError; las actions la capturan y devuelven ActionResult.
  */
 export async function requireRole(role: Role): Promise<SessionUser> {
-  const sessionUser = await getSessionUser();
-  if (!sessionUser) throw new AuthzError("UNAUTHENTICATED");
-
-  const dbUser = await db.user.findUnique({
-    where: { id: sessionUser.id },
-    select: { id: true, role: true, name: true, isActive: true },
-  });
-  if (!dbUser || !dbUser.isActive) throw new AuthzError("UNAUTHENTICATED");
-  if (dbUser.role !== role) throw new AuthzError("FORBIDDEN");
-
-  return { id: dbUser.id, role: dbUser.role, name: dbUser.name };
+  const user = await getSessionUser();
+  if (!user) throw new AuthzError("UNAUTHENTICATED");
+  if (user.role !== role) throw new AuthzError("FORBIDDEN");
+  return user;
 }
 
 export interface ProContext {

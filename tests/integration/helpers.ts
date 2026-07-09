@@ -51,6 +51,51 @@ export async function crearProfesional(opts: {
   return { user, profile };
 }
 
+/** Catálogo mínimo + par cliente/pro listos para el flujo de solicitudes. */
+export async function fixtureMarketplace() {
+  const category = await db.category.create({
+    data: { name: "Electricidad", slug: "electricidad", isActive: true },
+  });
+  const city = await db.city.create({
+    data: { name: "Buenos Aires", province: "CABA", slug: "buenos-aires", lat: -34.6, lng: -58.38 },
+  });
+  const cliente = await crearUsuario({ email: "cliente@test.local", role: "CLIENTE", name: "Carla Cliente" });
+  const pro = await crearProfesional({ email: "pro@test.local", slug: "electro-pro" });
+  await db.professionalProfile.update({
+    where: { id: pro.profile.id },
+    data: { baseCityId: city.id },
+  });
+  await db.professionalCategory.create({
+    data: { professionalId: pro.profile.id, categoryId: category.id },
+  });
+  await db.serviceArea.create({ data: { professionalId: pro.profile.id, cityId: city.id } });
+  return { category, city, cliente, pro };
+}
+
+/** Crea una solicitud directamente en DB (para armar escenarios). */
+export async function crearSolicitudDb(opts: {
+  clientId: string;
+  professionalId: string;
+  categoryId: string;
+  cityId: string;
+  status?: "ABIERTA" | "COTIZADA" | "ACEPTADA" | "EN_PROGRESO" | "FINALIZADA" | "CANCELADA";
+  title?: string;
+  approxAddress?: string;
+}) {
+  return db.jobRequest.create({
+    data: {
+      clientId: opts.clientId,
+      professionalId: opts.professionalId,
+      categoryId: opts.categoryId,
+      cityId: opts.cityId,
+      title: opts.title ?? "Arreglo de prueba",
+      description: "Descripción de prueba con suficiente detalle para el mínimo.",
+      status: opts.status ?? "ABIERTA",
+      approxAddress: opts.approxAddress,
+    },
+  });
+}
+
 /** Ejecuta una action que debería terminar en redirect() y devuelve el destino. */
 export async function esperarRedirect(promise: Promise<unknown>): Promise<string> {
   try {
