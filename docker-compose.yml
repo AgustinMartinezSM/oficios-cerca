@@ -1,0 +1,16 @@
+# Alternativa a `npm run db:start` para quien tenga Docker instalado.
+# Misma DATABASE_URL en ambos casos (localhost:5433). Datos dentro del proyecto (.data/).
+services:
+  db:
+    image: postgres:18-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: oficios_dev
+      # Paridad exacta con el cluster embebido (UTF8 + locale C)
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - ./.data/postgres:/var/lib/postgresql/data
+      - ./scripts/docker-initdb:/docker-entrypoint-initdb.d

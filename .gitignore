@@ -1,0 +1,28 @@
+# dependencias / build
+node_modules/
+.next/
+out/
+tsconfig.tsbuildinfo
+
+# entorno (nunca commitear secretos)
+.env
+.env.*
+!.env.example
+
+# base de datos local (embedded-postgres / docker volume)
+.pgdata/
+.data/
+
+# tests y reportes
+coverage/
+playwright-report/
+test-results/
+.playwright/
+
+# logs
+*.log
+logs/
+
+# sistema / sesión
+.DS_Store
+.claude/

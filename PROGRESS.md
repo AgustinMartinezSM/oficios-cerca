@@ -1,0 +1,87 @@
+# OficiosCerca — Progreso
+
+Registro append-only de avance, decisiones, comandos y próximos pasos.
+
+---
+
+## 2026-07-09 — Fases 0–3: exploración, especificación, arquitectura y plan
+
+### Fase 0 — Exploración
+- `pwd` → `C:\Proyectos\oficios-cerca`. Carpeta **vacía**; no es repo git todavía.
+- Toolchain: Node v24.14.0, npm 11.9.0, pnpm 10.28.1, git 2.53. Package manager elegido: **npm**.
+- **Docker NO está instalado** (verificado: no está en PATH ni en Program Files).
+
+### Fases 1–3 — SPEC + PLAN (con revisión cruzada)
+- Se corrió un proceso de revisión: 5 specs de área en paralelo (datos, arquitectura,
+  seguridad, UX, testing) + 3 revisiones cruzadas (completitud vs. criterios de
+  aceptación, sobre-ingeniería, factibilidad técnica). 40 hallazgos, todos resueltos con
+  decisiones explícitas en SPEC.md §2 y PLAN.md §2.
+- Verificación empírica en esta máquina: `embedded-postgres@18.4.0-beta.17` funciona en
+  Windows 11 Home sin admin (initdb 8.5s, PG 18.4 en :5433), **requiere**
+  `initdbFlags: ['--encoding=UTF8', '--locale=C']` (el default hereda WIN1252 y rompe con
+  caracteres fuera de CP1252).
+
+### Decisiones clave (detalle en SPEC.md §2 y PLAN.md §1–2)
+1. DB dev: PostgreSQL real vía embedded-postgres (sin Docker) en puerto 5433 + docker-compose
+   equivalente; 3 databases: oficios_dev / oficios_test / oficios_e2e.
+2. Pins exactos: next@15.5.20 (no 16), next-auth@5.0.0-beta.31, prisma@6.19.2 (no 7),
+   vitest@4.0.18, embedded-postgres@18.4.0-beta.17, bcryptjs@3.0.3. Tailwind v4 (@theme, sin
+   tailwind.config).
+3. Granularidad geográfica = ciudad (zonas → roadmap). Solicitud siempre dirigida a UN pro.
+4. Perfiles listan con onboarding completo aunque no estén verificados (badge = confianza,
+   suspensión = moderación). Filtro "Solo verificados" funcional.
+5. Ciclo de cotización sin callejones muertos: rechazo/vencimiento → solicitud vuelve a ABIERTA
+   y el pro re-cotiza (misma fila). QuoteStatus sin VENCIDA (derivado de expiresAt).
+6. Recortes anti-sobre-ingeniería: sin editar solicitudes/cotizaciones, sin cambio de contraseña
+   en UI, sin /categorias/[slug], sin capa services, reseña por dialog (sin página propia).
+
+### Archivos creados
+- `SPEC.md` (especificación funcional v1.0)
+- `PLAN.md` (plan técnico v1.0, 11 hitos)
+- `PROGRESS.md` (este archivo)
+
+### Estado
+**Esperando aprobación del plan** (Fase 4). No se escribió código de implementación.
+
+### Próximos pasos
+- Al recibir "APROBADO: implementá el MVP" → Hito 1 (setup) según PLAN.md §10.
+
+---
+
+## 2026-07-09 — Aprobación recibida + ampliación UX/branding/aislamiento
+
+- **"APROBADO: implementá el MVP"** recibido, con ampliación de reglas (sin segunda aprobación
+  requerida salvo contradicción técnica grave).
+- Incorporado a los documentos:
+  - **BRAND.md creado** (canónico de identidad: propuesta de valor, personalidad, tono, tokens,
+    CTAs, empty states, errores, guías, accesibilidad, microcopy).
+  - **CONTRIBUTING.md creado** (reglas cortas para futuras sesiones).
+  - SPEC.md: sección 11 (prioridad UX/orientación/accesibilidad), landing comercial ampliada
+    (confianza + sección pro + FAQ), form de solicitud guiado, "qué pasa después" en perfil.
+  - PLAN.md: puertos (app dev 3010, e2e 3100, DB 5433→55433 fallback), alias `npm run e2e`,
+    .gitignore obligatorio (incluye la configuración local de herramientas), protocolo por hito (§10 bis:
+    chequeo de aislamiento antes, checks+git status+revisión BRAND.md después).
+- Decisiones ratificadas por el usuario: DB embebida sin Docker, pins verificados, profesionales
+  listan sin verificar (badge = confianza), ciclo de cotización sin callejones muertos,
+  solicitud dirigida, sin pagos/realtime/servicios externos.
+- Estado: **comenzando Hito 1 — Setup**.
+
+---
+
+## 2026-07-09 — Hito 1 COMPLETADO: Setup del proyecto
+
+- Aislamiento verificado antes del hito: `pwd` = `C:\Proyectos\oficios-cerca`; repo git nuevo
+  local (sin remotes); todo lo escrito vive dentro del root del proyecto.
+- Creado: package.json (scripts definitivos, deps pinneadas), tsconfig estricto
+  (+`noUncheckedIndexedAccess`), eslint flat config (con `react/no-danger` y
+  `no-restricted-imports` de `@/server` desde components/lib/hooks), Tailwind v4 con todos los
+  tokens de BRAND.md en `globals.css` (@theme), layout raíz con Hanken Grotesk, página
+  provisional, `scripts/db-start.mjs` (embedded-postgres UTF8/locale C, detección de puerto
+  ocupado sin matar procesos, creación de las 3 DBs, troubleshooting), `scripts/db-reset.mjs`,
+  docker-compose.yml equivalente (postgres:18-alpine + initdb args de paridad), .env.example,
+  .env local con AUTH_SECRET generado (gitignoreado), .gitignore/.gitattributes, README inicial.
+- Desvíos del plan (documentados en TEST_RESULTS): prisma 6.19.3 y vitest 4.1.10 por audit
+  (0 critical/high); las 2 moderate restantes son del postcss interno de Next (aceptadas).
+- Checks: lint ✅ typecheck ✅ build ✅ smoke DB ✅ (UTF8 verificado con roundtrip real).
+- La DB embebida queda corriendo para el Hito 2.
+- Próximo: Hito 2 — schema Prisma + migración + seed.
