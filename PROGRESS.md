@@ -85,3 +85,20 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
 - Checks: lint ✅ typecheck ✅ build ✅ smoke DB ✅ (UTF8 verificado con roundtrip real).
 - La DB embebida queda corriendo para el Hito 2.
 - Próximo: Hito 2 — schema Prisma + migración + seed.
+
+---
+
+## 2026-07-09 — Hito 2 COMPLETADO: Prisma + migración + seed
+
+- Aislamiento verificado: `pwd` = `C:\Proyectos\oficios-cerca`; DB embebida local (:5433, .pgdata).
+- `prisma/schema.prisma` completo (19 modelos, 10 enums, según PLAN.md §5 con QuoteStatus sin
+  VENCIDA + Quote.rejectReason). Migración `init` con CHECKs manuales (rating 1..5, consistencia
+  de Report). `src/lib/data/cities.ts` (10 ciudades AR, fuente única seed+MapProvider).
+  6 SVGs de portfolio locales en `/public/images/portfolio`.
+- `prisma/seed.ts`: idempotente (verificado con doble corrida), aborta en producción, 31
+  usuarios (3 con credenciales conocidas), 24 perfiles (18/4/2 verificación, 6 destacados),
+  53 solicitudes cubriendo TODOS los estados (incl. cotización vencida derivada, cancelada con
+  quote rechazada, finalizadas sin reseña), 34 reseñas (1 oculta por moderación, excluida del
+  promedio), mensajes con no-leídos, favoritos, 3 reportes (abierto/resuelto/descartado), log admin.
+- Checks: lint ✅ typecheck ✅ build ✅ seed idempotente ✅ invariantes verificadas ✅.
+- Próximo: Hito 3 — UI base + landing + búsqueda + perfil público.

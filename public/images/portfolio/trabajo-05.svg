@@ -1,0 +1,10 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' role='img' aria-label='Foto de un trabajo realizado'>
+  <rect width='800' height='600' fill='#F4F3F0'/>
+  <rect x='0' y='520' width='800' height='80' fill='#E7E5E0'/>
+  <circle cx='540' cy='240' r='110' fill='#E7E5E0'/>
+  <circle cx='540' cy='240' r='110' fill='none' stroke='#D6D3CC' stroke-width='4'/>
+  <rect x='400' y='310' width='260' height='26' rx='13' fill='#D6D3CC'/>
+  <rect x='400' y='356' width='180' height='26' rx='13' fill='#E7E5E0'/>
+  <rect x='0' y='584' width='800' height='16' fill='#0F5448'/>
+  <path d='M 400 460 l 60 -90 l 60 90 z' fill='#0F5448' opacity='0.25'/>
+</svg>

@@ -25,3 +25,23 @@ Notas:
   tests no hacen (Prisma 6 usa engine propio). Si aparece al escribir integración → volver a
   4.0.18 y documentar (la CVE no nos aplica: no instalamos @vitest/ui).
 - e2e: N/A (no hay flujo todavía).
+
+## Hito 2 — Prisma + migración + seed — 2026-07-09
+
+Entorno: Windows 11 Home, Node v24.14.0, npm 11.9.0, PostgreSQL embebido 18.4 (:5433)
+
+| Paso | Comando | Resultado | Detalle |
+|---|---|---|---|
+| schema | npx prisma validate | PASS | 19 modelos, 10 enums |
+| migración | npx prisma migrate dev (init) | PASS | + CHECKs manuales: rating 1..5 y consistencia de target en Report |
+| seed 1ª corrida | npm run db:seed | PASS | 31 usuarios, 24 perfiles, 53 solicitudes, 50 cotizaciones, 34 mensajes, 34 reseñas, 8 favoritos, 3 reportes, 24 verificaciones |
+| seed 2ª corrida | npm run db:seed | PASS | Idempotente: números idénticos |
+| spot-checks | queries de invariantes | PASS | pro seed 4.75★/8 reseñas/VERIFICADO/destacado; reseña oculta excluida del promedio (clima-sur 3.5/4); perfil sin reseñas = 0/0 ("Nuevo"); estados: 3 ABIERTA, 5 COTIZADA, 3 ACEPTADA, 2 EN_PROGRESO, 38 FINALIZADA, 2 CANCELADA; verificación 18/4/2; 6 destacados; 2 mensajes sin leer; 1 cotización vencida; 4 finalizadas sin reseña |
+| lint | npm run lint | PASS | 0 errores |
+| typecheck | npm run typecheck | PASS | 0 errores |
+| build | npm run build | PASS | |
+
+Notas:
+- Fix durante el hito: default de `expiresAt` (7 días desde creación) — el valor inicial vencía
+  cotizaciones ENVIADA viejas sin querer; y pool de ratings del pro destacado (4.0 → 4.75).
+- test: N/A (los primeros unit tests llegan con la lógica del Hito 3).
