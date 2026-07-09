@@ -113,3 +113,15 @@ Test de regresión agregado (usuario borrado → sesión nula).
 
 Microcopy corregido en revisión BRAND: concordancia del badge ("Cotización enviada") y ayuda de
 estado con perspectiva del pro que se mostraba al cliente.
+
+## Hito 7 — Dashboards + favoritos — 2026-07-09
+
+| Paso | Comando | Resultado | Detalle |
+|---|---|---|---|
+| test | npm run test | PASS | 13 archivos, **122 tests**. Nuevos: favoritos (toggle idempotente con PK compuesta, solo CLIENTE, clientId de sesión, solo propios, perfil no listado rechazado) |
+| lint / typecheck / build | — | PASS | |
+| smoke manual mobile 390px (:3010) | /cliente + favoritos | PASS | dashboard con saludo, CTA principal, card de reseña pendiente ("¿Cómo te fue?"), últimas solicitudes con badges, bottom-nav de 5 ítems; /cliente/favoritos lista los 3 favoritos seed |
+
+Revisión BRAND.md: cada página de dashboard con subtítulo orientativo; lo accionable primero
+(reseñas pendientes arriba); stat-cards del pro con próximos pasos ("Responder ahora →",
+"Completar mi perfil →"); favoritos con corazón optimista accesible (aria-pressed).

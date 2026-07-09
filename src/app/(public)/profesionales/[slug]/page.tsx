@@ -25,6 +25,9 @@ import {
   getPublicReviews,
   getRatingValues,
 } from "@/server/data/professionals";
+import { getSessionUser } from "@/server/auth/guards";
+import { isFavorite } from "@/server/data/favorites";
+import { FavoriteButton } from "@/components/feature/professionals/favorite-button";
 
 export const dynamic = "force-dynamic";
 
@@ -43,12 +46,16 @@ export default async function PerfilProfesionalPage({ params }: Props) {
   const profile = await getPublicProfile(slug);
   if (!profile) notFound();
 
-  const [reviews, ratingValues] = await Promise.all([
+  const [reviews, ratingValues, session] = await Promise.all([
     getPublicReviews(slug),
     getRatingValues(slug),
+    getSessionUser(),
   ]);
+  const fav = session?.role === "CLIENTE" ? await isFavorite(session.id, slug) : false;
 
   const ctaHref = `/cliente/solicitudes/nueva?pro=${profile.slug}`;
+  // Solo los clientes piden presupuesto; anónimos pasan por login con retorno.
+  const canRequest = !session || session.role === "CLIENTE";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 pb-28 sm:px-6 sm:pb-10">
@@ -85,6 +92,7 @@ export default async function PerfilProfesionalPage({ params }: Props) {
             </p>
           )}
         </div>
+        {session?.role === "CLIENTE" && <FavoriteButton proSlug={profile.slug} initial={fav} />}
       </header>
 
       {/* CTA desktop + explicación de qué pasa después */}
@@ -93,9 +101,13 @@ export default async function PerfilProfesionalPage({ params }: Props) {
           Le contás qué necesitás, te responde con un presupuesto y lo charlan por mensajes.{" "}
           <strong className="text-ink-800">Gratis y sin compromiso.</strong>
         </p>
-        <Link href={ctaHref} className={buttonStyles({ size: "lg" })} data-testid="cta-pedir-presupuesto">
-          Pedir presupuesto
-        </Link>
+        {canRequest ? (
+          <Link href={ctaHref} className={buttonStyles({ size: "lg" })} data-testid="cta-pedir-presupuesto">
+            Pedir presupuesto
+          </Link>
+        ) : (
+          <p className="text-sm text-ink-500">Solo los clientes pueden pedir presupuesto.</p>
+        )}
       </Card>
 
       {/* Sobre mí */}
@@ -203,12 +215,14 @@ export default async function PerfilProfesionalPage({ params }: Props) {
       </section>
 
       {/* CTA sticky mobile */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200 bg-white/95 p-3 backdrop-blur-sm sm:hidden">
-        <Link href={ctaHref} className={buttonStyles({ size: "lg", fullWidth: true })} data-testid="cta-pedir-presupuesto-mobile">
-          Pedir presupuesto
-        </Link>
-        <p className="mt-1.5 text-center text-xs text-ink-500">Gratis y sin compromiso</p>
-      </div>
+      {canRequest && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200 bg-white/95 p-3 backdrop-blur-sm sm:hidden">
+          <Link href={ctaHref} className={buttonStyles({ size: "lg", fullWidth: true })} data-testid="cta-pedir-presupuesto-mobile">
+            Pedir presupuesto
+          </Link>
+          <p className="mt-1.5 text-center text-xs text-ink-500">Gratis y sin compromiso</p>
+        </div>
+      )}
     </div>
   );
 }

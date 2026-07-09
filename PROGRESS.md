@@ -199,3 +199,21 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
   suspendido) — getSessionUser ahora verifica contra DB; regresión testeada.
 - Checks: 118 tests ✅ lint ✅ typecheck ✅ build ✅ + smoke manual del flujo aceptación real.
 - Próximo: Hito 7 — dashboards completos + favoritos.
+
+---
+
+## 2026-07-09 — Hito 7 COMPLETADO: dashboards + favoritos
+
+- Favoritos: action toggle (solo CLIENTE, clientId de sesión, idempotente, perfil listado),
+  data propia por cliente, FavoriteButton optimista (useOptimistic) en el perfil público.
+- Perfil público ahora consciente de sesión: corazón para clientes; CTA "Pedir presupuesto"
+  solo para clientes/anónimos (PRO/ADMIN ven nota explicativa).
+- DashboardNav responsivo: bottom-nav mobile (5 ítems cliente / 3 pro, targets 44px+,
+  safe-area) + sidebar desktop, aplicado a los layouts de cliente y pro.
+- Dashboard cliente completo: saludo, CTA buscar, reseñas pendientes accionables, últimas 3
+  solicitudes. Páginas /cliente/favoritos, /cliente/resenas (pendientes + publicadas, con
+  aviso si una fue ocultada por moderación), /cliente/perfil (datos propios + logout).
+- Dashboard pro completo: banner verificación, 4 stat-cards (solicitudes nuevas, cotizaciones
+  enviadas, puntuación, % perfil) con CTAs de siguiente paso, últimos leads.
+- Checks: 122 tests ✅ lint ✅ typecheck ✅ build ✅ + smoke visual mobile.
+- Próximo: Hito 8 — mensajería.
