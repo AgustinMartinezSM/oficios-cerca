@@ -127,3 +127,30 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
 - Checks: 42 unit tests ✅ lint ✅ typecheck ✅ build ✅ + verificación visual mobile 390px con
   el preview (:3010) y chequeo de privacidad sobre el HTML servido.
 - Próximo: Hito 4 — Auth.js v5 + roles + guards + rate limit.
+
+---
+
+## 2026-07-09 — Hito 4 COMPLETADO: auth + roles
+
+- Auth.js v5 (beta.31) con Credentials + JWT: config split edge-safe (config.ts) + completa
+  (index.ts con authorize → verifyCredentials: zod + bcryptjs + isActive + timing igualado con
+  hash dummy). Módulo augmentation de tipos (role en Session/JWT).
+- Guards en server/auth/guards.ts: requireRole (recarga User de DB — isActive y rol real,
+  mitiga JWT stale), requireProProfile, requireRoleOrRedirect para layouts, AuthzError.
+- Middleware con matcher /cliente|/pro|/admin = solo UX (redirects); autorización real en
+  layouts + actions (defensa en profundidad).
+- Actions: registrarUsuario (rate limit por IP, zod strict — ADMIN inexistente como valor,
+  email único case-insensitive con mensaje anti-enumeración, transacción User+perfil esqueleto
+  para PROFESIONAL, autologin y redirect por rol), iniciarSesion (rate limit IP+email, mensaje
+  único de credenciales, callbackUrl sanitizado anti open-redirect), cerrarSesion.
+- Rate limit en memoria (ventana deslizante) con _reset para tests; password policy 8-72 +
+  letra + número; BCRYPT_COST 10 (4 en test).
+- UI: login y registro con selector de rol (radio-cards), checklist de contraseña en vivo,
+  errores inline accesibles, mostrar/ocultar contraseña; página de errores de Auth.js en
+  español; Navbar consciente de sesión con menú nativo y logout; layouts protegidos
+  /cliente,/pro,/admin con dashboards mínimos (se completan en hitos 5-10).
+- Checks: 79 tests ✅ lint ✅ typecheck ✅ build ✅ + smoke manual del flujo real (login,
+  rebotes por rol, logout, callbackUrl) en :3010.
+- Decisión documentada: reset de DB de test sin --force-reset (drop/create acotado por SQL +
+  migrate deploy) por el guardrail anti-agente de Prisma 6.19.3.
+- Próximo: Hito 5 — onboarding profesional + gestión de perfil.

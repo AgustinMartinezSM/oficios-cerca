@@ -30,8 +30,10 @@ const eslintConfig = [
     },
   },
   {
-    // Los componentes y la lógica pura jamás importan código de servidor.
-    files: ["src/components/**/*.{ts,tsx}", "src/lib/**/*.ts", "src/hooks/**/*.{ts,tsx}"],
+    // Los componentes de UI/dominio y la lógica pura jamás importan código de servidor.
+    // Excepción deliberada: src/components/layout/** (shells server-side como Navbar,
+    // que leen la sesión); igual solo renderizan datos no sensibles.
+    files: ["src/components/ui/**/*.{ts,tsx}", "src/components/feature/**/*.{ts,tsx}", "src/lib/**/*.ts", "src/hooks/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",

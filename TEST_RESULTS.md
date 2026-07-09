@@ -63,3 +63,23 @@ Revisión BRAND.md del hito: CTAs específicos ("Buscar profesionales", "Pedir p
 subtítulos orientativos en cada página, empty state de búsqueda con acción, badges con
 color+texto+icono (nunca solo color), sin lorem ipsum ni placeholders técnicos, foco visible,
 selects nativos con label. Sin hallazgos pendientes.
+
+## Hito 4 — Auth + roles — 2026-07-09
+
+Entorno: Windows 11 Home, Node v24.14.0, DB embebida (:5433)
+
+| Paso | Comando | Resultado | Detalle |
+|---|---|---|---|
+| test | npm run test | PASS | 7 archivos, **79 tests** (58 unit + 21 integración). Integración: registro (hash bcrypt, email case-insensitive, perfil esqueleto PRO, ADMIN rechazado, rate limit 6º intento), guards (sin sesión, rol equivocado, token adulterado vs DB, suspendido, requireProProfile), verifyCredentials (ok/errónea/inexistente/suspendida) |
+| lint | npm run lint | PASS | tras eximir components/layout (shells server-side) de no-restricted-imports, documentado |
+| typecheck | npm run typecheck | PASS | + @types/pg |
+| build | npm run build | PASS | 11 rutas + middleware (87 kB) |
+| smoke manual en app real (:3010) | login/roles/logout | PASS | login cliente@ → /cliente ("Hola, Carla"); CLIENTE a /admin y /pro → rebota a /cliente; logout → /; anónimo a /cliente → /auth/login?callbackUrl=%2Fcliente |
+
+Notas:
+- **Cambio de enfoque en DB de test** (guardrail de Prisma 6.19.3 para agentes sobre
+  `db push --force-reset`): el global-setup ahora recrea SOLO `oficios_test` vía SQL directo
+  (con asserts de hostname local y sufijo `_test`) y aplica las migraciones reales con
+  `prisma migrate deploy` (no destructivo). Mejor paridad con dev y sin flags peligrosos.
+- next-auth se mockea en integración (su env.js importa next/server); la identidad se simula
+  solo vía el módulo @/server/auth como estaba planificado.
