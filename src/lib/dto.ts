@@ -1,0 +1,129 @@
+// Mappers a DTOs públicos (puros y unit-testeables — la regla de privacidad auditable).
+// Entrada: shapes estructurales (compatibles con resultados de Prisma sin importarlo).
+// Salida: SOLO tipos de src/types/dto.ts. Decimal SIEMPRE convertido a number.
+import type {
+  ProfessionalCardDTO,
+  ProfessionalProfileDTO,
+  PublicReviewDTO,
+} from "@/types/dto";
+import { semiAnonymousName } from "@/lib/format";
+
+/** Prisma Decimal llega como objeto con toNumber(); acá lo normalizamos SIEMPRE. */
+export type DecimalLike = number | string | { toNumber(): number };
+
+export function toNumber(value: DecimalLike): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string") return Number(value);
+  return value.toNumber();
+}
+
+// ---------- Shapes de entrada (estructurales, sin depender de @prisma/client) ----------
+export interface ProfessionalCardInput {
+  slug: string;
+  businessName: string;
+  bio: string | null;
+  verificationStatus: string;
+  acceptsUrgent: boolean;
+  ratingAvg: DecimalLike;
+  ratingCount: number;
+  user: { avatarUrl: string | null };
+  categories: Array<{ category: { slug: string; name: string; icon: string | null } }>;
+  serviceAreas: Array<{ city: { name: string } }>;
+}
+
+export interface ProfessionalProfileInput extends ProfessionalCardInput {
+  yearsExperience: number;
+  phone: string | null;
+  phoneVisible: boolean;
+  baseCity: { name: string } | null;
+  portfolioItems: Array<{ title: string; imageUrl: string; description: string | null }>;
+}
+
+export interface PublicReviewInput {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: Date;
+  author: { name: string };
+}
+
+// ---------- Mappers ----------
+const BIO_EXCERPT_LENGTH = 120;
+
+export function toProfessionalCardDTO(p: ProfessionalCardInput): ProfessionalCardDTO {
+  const ratingCount = p.ratingCount;
+  return {
+    slug: p.slug,
+    businessName: p.businessName,
+    avatarUrl: p.user.avatarUrl,
+    verified: p.verificationStatus === "VERIFICADO",
+    acceptsUrgent: p.acceptsUrgent,
+    categories: p.categories.map((c) => ({
+      slug: c.category.slug,
+      name: c.category.name,
+      icon: c.category.icon,
+    })),
+    cities: p.serviceAreas.map((a) => a.city.name),
+    ratingAvg: ratingCount === 0 ? null : toNumber(p.ratingAvg),
+    ratingCount,
+    bioExcerpt: p.bio
+      ? p.bio.length > BIO_EXCERPT_LENGTH
+        ? `${p.bio.slice(0, BIO_EXCERPT_LENGTH).trimEnd()}…`
+        : p.bio
+      : null,
+  };
+}
+
+export function toProfessionalProfileDTO(
+  p: ProfessionalProfileInput,
+  opts: { respondsFast: boolean }
+): ProfessionalProfileDTO {
+  const card = toProfessionalCardDTO(p);
+  return {
+    slug: card.slug,
+    businessName: card.businessName,
+    avatarUrl: card.avatarUrl,
+    verified: card.verified,
+    acceptsUrgent: card.acceptsUrgent,
+    respondsFast: opts.respondsFast,
+    bio: p.bio,
+    yearsExperience: p.yearsExperience,
+    // Regla dura de privacidad: el teléfono SOLO viaja si el pro eligió mostrarlo
+    phone: p.phoneVisible ? p.phone : null,
+    categories: card.categories,
+    cities: card.cities,
+    baseCity: p.baseCity?.name ?? null,
+    ratingAvg: card.ratingAvg,
+    ratingCount: card.ratingCount,
+    portfolio: p.portfolioItems.map((i) => ({
+      title: i.title,
+      imageUrl: i.imageUrl,
+      description: i.description,
+    })),
+  };
+}
+
+export function toPublicReviewDTO(r: PublicReviewInput): PublicReviewDTO {
+  return {
+    id: r.id,
+    rating: r.rating,
+    comment: r.comment,
+    authorName: semiAnonymousName(r.author.name),
+    createdAt: r.createdAt.toISOString(),
+  };
+}
+
+/** "Responde rápido": mediana de demora en cotizar < 24 h sobre las últimas cotizaciones. */
+export function computeRespondsFast(
+  pairs: Array<{ quoteCreatedAt: Date; requestCreatedAt: Date }>,
+  minSamples = 3
+): boolean {
+  if (pairs.length < minSamples) return false;
+  const delays = pairs
+    .map((p) => p.quoteCreatedAt.getTime() - p.requestCreatedAt.getTime())
+    .sort((a, b) => a - b);
+  const mid = Math.floor(delays.length / 2);
+  const median =
+    delays.length % 2 === 0 ? (delays[mid - 1]! + delays[mid]!) / 2 : delays[mid]!;
+  return median < 24 * 3_600_000;
+}

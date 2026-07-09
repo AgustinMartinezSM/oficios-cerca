@@ -102,3 +102,28 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
   promedio), mensajes con no-leídos, favoritos, 3 reportes (abierto/resuelto/descartado), log admin.
 - Checks: lint ✅ typecheck ✅ build ✅ seed idempotente ✅ invariantes verificadas ✅.
 - Próximo: Hito 3 — UI base + landing + búsqueda + perfil público.
+
+---
+
+## 2026-07-09 — Hito 3 COMPLETADO: landing + búsqueda + perfil público
+
+- Aislamiento verificado (`pwd` ok, todo dentro del proyecto).
+- **Lógica pura** (`src/lib`): constants (mapa único enum→label/color/icono + ayudas en lenguaje
+  humano), format (ARS, fechas relativas, iniciales, semianonimizado), haversine, rating
+  (contrato count 0 → "Nuevo"), search (parseo tolerante de searchParams, relevancia documentada,
+  orden por puntuación/cercanía, paginación), dto (mappers puros con conversión Decimal→number y
+  reglas de privacidad testeables), images/avatar determinístico.
+- **Providers**: MapProvider (interfaz + StaticMapProvider sobre lib/data/cities) con factory.
+- **Server**: db singleton (server-only), data/categories, data/professionals (select público
+  con lista blanca, búsqueda+orden+paginación, destacados, perfil con "responde rápido"
+  computado, reseñas públicas semianonimizadas), data/cities.
+- **UI base**: Button (+buttonStyles para links), Badge, Card, Avatar (iniciales
+  determinísticas), Skeleton, EmptyState, RatingStars, Select nativo estilizado, CategoryIcon.
+- **Páginas**: layout público (Navbar/Footer), landing comercial completa (8 secciones incl.
+  confianza, sección pro y FAQ con <details> nativo), /buscar (filtros GET sin JS con <details>
+  en mobile y sidebar en desktop, chips de orden, paginación, empty state con salida),
+  /profesionales/[slug] (badges, rating con distribución, portfolio, notas de privacidad, CTA
+  sticky con "qué pasa después"), 404s propios y error.tsx global.
+- Checks: 42 unit tests ✅ lint ✅ typecheck ✅ build ✅ + verificación visual mobile 390px con
+  el preview (:3010) y chequeo de privacidad sobre el HTML servido.
+- Próximo: Hito 4 — Auth.js v5 + roles + guards + rate limit.

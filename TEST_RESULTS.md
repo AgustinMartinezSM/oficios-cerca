@@ -45,3 +45,21 @@ Notas:
 - Fix durante el hito: default de `expiresAt` (7 días desde creación) — el valor inicial vencía
   cotizaciones ENVIADA viejas sin querer; y pool de ratings del pro destacado (4.0 → 4.75).
 - test: N/A (los primeros unit tests llegan con la lógica del Hito 3).
+
+## Hito 3 — Landing + búsqueda + perfil público — 2026-07-09
+
+Entorno: Windows 11 Home, Node v24.14.0, DB embebida corriendo (:5433)
+
+| Paso | Comando | Resultado | Detalle |
+|---|---|---|---|
+| unit | npm run test:unit | PASS | 4 archivos, 42 tests, 361ms (haversine, search/orden/paginación, DTOs/privacidad, formatos/rating) |
+| lint | npm run lint | PASS | 0 errores |
+| typecheck | npm run typecheck | PASS | tras fixes: .next stale, buttonStyles() opcional, passWithNoTests a nivel raíz |
+| build | npm run build | PASS | /, /buscar, /profesionales/[slug] dinámicas (ƒ) |
+| visual mobile 390px | preview en :3010 | PASS | landing (hero, buscador, categorías con conteos reales, destacados, cómo funciona, confianza, sección pro, FAQ), /buscar con filtros/orden/badges/rating, perfil con badges + portfolio + CTA sticky |
+| privacidad en HTML real | fetch /profesionales/pinturas-benitez (teléfono OCULTO) | PASS | HTML sin teléfono (4555) ni emails (@oficios.local) |
+
+Revisión BRAND.md del hito: CTAs específicos ("Buscar profesionales", "Pedir presupuesto"),
+subtítulos orientativos en cada página, empty state de búsqueda con acción, badges con
+color+texto+icono (nunca solo color), sin lorem ipsum ni placeholders técnicos, foco visible,
+selects nativos con label. Sin hallazgos pendientes.
