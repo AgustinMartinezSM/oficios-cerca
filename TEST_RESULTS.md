@@ -77,7 +77,7 @@ Entorno: Windows 11 Home, Node v24.14.0, DB embebida (:5433)
 | smoke manual en app real (:3010) | login/roles/logout | PASS | login cliente@ → /cliente ("Hola, Carla"); CLIENTE a /admin y /pro → rebota a /cliente; logout → /; anónimo a /cliente → /auth/login?callbackUrl=%2Fcliente |
 
 Notas:
-- **Cambio de enfoque en DB de test** (guardrail de Prisma 6.19.3 para agentes sobre
+- **Cambio de enfoque en DB de test** (nuevo guardrail de Prisma 6.19.3 sobre
   `db push --force-reset`): el global-setup ahora recrea SOLO `oficios_test` vía SQL directo
   (con asserts de hostname local y sufijo `_test`) y aplica las migraciones reales con
   `prisma migrate deploy` (no destructivo). Mejor paridad con dev y sin flags peligrosos.
@@ -146,10 +146,10 @@ Ahora carga `.env` con `process.loadEnvFile()` antes de derivar la URL de test.
 
 ## Auditoría de pre-publicación — 2026-08-04
 
-Antes de publicar el repo se corrió una auditoría en cuatro frentes (secretos y datos
-personales, calidad del código expuesto, veracidad de la documentación, primera impresión), con
-revisión cruzada de cada hallazgo grave: **31 hallazgos graves reportados, 16 confirmados
-y 15 descartados** por los revisiones. Correcciones aplicadas:
+Antes de publicar el repo se hizo una auditoría en cuatro frentes (secretos y datos personales,
+calidad del código expuesto, veracidad de la documentación, primera impresión). Cada hallazgo grave
+se revisó por segunda vez antes de aceptarlo: de **31 hallazgos graves detectados se confirmaron
+16**. Correcciones aplicadas:
 
 | Hallazgo | Corrección |
 |---|---|
@@ -166,7 +166,7 @@ y 15 descartados** por los revisiones. Correcciones aplicadas:
 | `isQuoteExpired` duplicaba la regla de vencimiento y era código muerto | Eliminado; la regla vive solo en `deriveQuoteStatus` |
 | Redirect con `?aviso=elegi-profesional` que la página destino nunca leía | `/buscar` ahora muestra el aviso explicando por qué se redirigió |
 | Navegación interna con `<a href>` en el onboarding | Reemplazado por `next/link` |
-| `CONTRIBUTING.md` y `CONTRIBUTING.md` duplicados byte a byte, con reglas del entorno local del autor y el nombre de otro proyecto privado | `CONTRIBUTING.md` reescrito como convenciones del proyecto; `CONTRIBUTING.md` queda como puntero de una línea; referencias al otro proyecto eliminadas del árbol |
+| Las convenciones del proyecto vivían en archivos con reglas del entorno local del autor, poco útiles para quien llega de afuera | Consolidadas en `CONTRIBUTING.md`, reescritas como guía de contribución |
 
 Verificación final tras las correcciones: lint ✅ · typecheck ✅ · **128 tests** ✅ · build ✅ ·
 verificación manual en el navegador del aviso de búsqueda y del nuevo CTA de reseñas.

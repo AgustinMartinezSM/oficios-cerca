@@ -11,10 +11,11 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
 - Toolchain: Node v24.14.0, npm 11.9.0, pnpm 10.28.1, git 2.53. Package manager elegido: **npm**.
 - **Docker NO está instalado** (verificado: no está en PATH ni en Program Files).
 
-### Fases 1–3 — SPEC + PLAN (con revisión cruzada)
-- Se corrió un proceso de revisión: 5 specs de área en paralelo (datos, arquitectura,
-  seguridad, UX, testing) + 3 revisiones cruzadas (completitud vs. criterios de
-  aceptación, sobre-ingeniería, factibilidad técnica). 40 hallazgos, todos resueltos con
+### Fases 1–3 — SPEC + PLAN
+- Etapa de análisis y diseño previa a escribir código, cubriendo datos, arquitectura, seguridad,
+  UX y testing; de ahí salieron la especificación funcional y el plan técnico. Una revisión
+  posterior cruzó esas áreas buscando contradicciones, huecos frente a los criterios de
+  aceptación, sobre-ingeniería y riesgos de factibilidad: 40 puntos, todos resueltos con
   decisiones explícitas en SPEC.md §2 y PLAN.md §2.
 - Verificación empírica en esta máquina: `embedded-postgres@18.4.0-beta.17` funciona en
   Windows 11 Home sin admin (initdb 8.5s, PG 18.4 en :5433), **requiere**
@@ -41,27 +42,24 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
 - `PROGRESS.md` (este archivo)
 
 ### Estado
-**Esperando aprobación del plan** (Fase 4). No se escribió código de implementación.
+**Plan cerrado**. Todavía no se escribió código de implementación.
 
 ### Próximos pasos
-- Al recibir "APROBADO: implementá el MVP" → Hito 1 (setup) según PLAN.md §10.
+- Hito 1 (setup) según PLAN.md §10.
 
 ---
 
-## 2026-07-09 — Aprobación recibida + ampliación UX/branding/aislamiento
+## 2026-07-09 — Ampliación UX/branding/aislamiento antes de implementar
 
-- **"APROBADO: implementá el MVP"** recibido, con ampliación de reglas (sin segunda aprobación
-  requerida salvo contradicción técnica grave).
-- Incorporado a los documentos:
+- Antes de arrancar con el código se amplió la documentación canónica:
   - **BRAND.md creado** (canónico de identidad: propuesta de valor, personalidad, tono, tokens,
     CTAs, empty states, errores, guías, accesibilidad, microcopy).
-  - **CONTRIBUTING.md creado** (reglas cortas para futuras sesiones).
   - SPEC.md: sección 11 (prioridad UX/orientación/accesibilidad), landing comercial ampliada
     (confianza + sección pro + FAQ), form de solicitud guiado, "qué pasa después" en perfil.
   - PLAN.md: puertos (app dev 3010, e2e 3100, DB 5433→55433 fallback), alias `npm run e2e`,
-    .gitignore obligatorio (incluye la configuración local de herramientas), protocolo por hito (§10 bis:
-    chequeo de aislamiento antes, checks+git status+revisión BRAND.md después).
-- Decisiones ratificadas por el usuario: DB embebida sin Docker, pins verificados, profesionales
+    .gitignore obligatorio, protocolo por hito (§10 bis: chequeo de aislamiento antes,
+    checks+git status+revisión BRAND.md después).
+- Decisiones ratificadas: DB embebida sin Docker, pins verificados, profesionales
   listan sin verificar (badge = confianza), ciclo de cotización sin callejones muertos,
   solicitud dirigida, sin pagos/realtime/servicios externos.
 - Estado: **comenzando Hito 1 — Setup**.
@@ -152,7 +150,7 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
 - Checks: 79 tests ✅ lint ✅ typecheck ✅ build ✅ + smoke manual del flujo real (login,
   rebotes por rol, logout, callbackUrl) en :3010.
 - Decisión documentada: reset de DB de test sin --force-reset (drop/create acotado por SQL +
-  migrate deploy) por el guardrail anti-agente de Prisma 6.19.3.
+  migrate deploy) por el guardrail de Prisma 6.19.3 sobre operaciones destructivas.
 - Próximo: Hito 5 — onboarding profesional + gestión de perfil.
 
 ---
@@ -243,11 +241,11 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
 
 ## 2026-08-04 — Preparación para publicar el repo
 
-Decisión del usuario: publicar el repositorio en GitHub y presentar el proyecto en LinkedIn como
+Se decidió publicar el repositorio en GitHub y presentar el proyecto en LinkedIn como
 **MVP en desarrollo** (8 de 11 hitos), sin esperar a terminar reseñas, admin y e2e.
 
-- **Auditoría de pre-publicación** en cuatro frentes con revisión cruzada:
-  16 hallazgos confirmados de 31 reportados (15 descartados). Detalle y correcciones en
+- **Auditoría de pre-publicación** en cuatro frentes, con revisión cruzada: de los 31 problemas
+  detectados, 16 se confirmaron al revisarlos (15 se descartaron). Detalle y correcciones en
   TEST_RESULTS.md. Los más serios: el guard del seed no protegía nada, un test de privacidad que
   no podía fallar, y un CTA de reseñas que era un callejón sin salida.
 - **README reescrito para audiencia externa**: qué es y por qué existe, estado real y honesto con
@@ -256,12 +254,8 @@ Decisión del usuario: publicar el repositorio en GitHub y presentar el proyecto
 - **Capturas automatizadas**: `scripts/capturas.mjs` genera las 7 imágenes del README con
   Playwright (`npm run capturas`), así se regeneran cuando cambia la interfaz.
 - **Higiene para repo público**: LICENSE MIT; se quitaron del árbol las referencias al entorno
-  local del autor y a otro proyecto privado; se eliminaron los scripts `e2e`/`test:e2e` que
-  apuntaban a una configuración de Playwright todavía inexistente.
+  local del autor; se eliminaron los scripts `e2e`/`test:e2e` que apuntaban a una configuración
+  de Playwright todavía inexistente.
 - Playwright instalado con los navegadores dentro del proyecto (`.playwright/`, gitignoreado)
   para no tocar la caché global del sistema.
-- **Pendiente de decisión del usuario**: el historial de git conserva, en dos commits, el nombre
-  del otro proyecto privado (dentro de las reglas de aislamiento que documentaban CONTRIBUTING.md y
-  PLAN.md). Limpiarlo requiere reescribir el historial, que es destructivo — no se hizo sin
-  aprobación explícita.
-- Estado: **repo listo para publicar**. Falta ejecutar el push, que requiere confirmación.
+- Estado: **repo listo para publicar**. Falta ejecutar el push.

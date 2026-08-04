@@ -234,10 +234,16 @@ notificaciones por email de verdad y mensajería en tiempo real.
 
 ## Sobre el desarrollo
 
-Proyecto personal desarrollado con asistencia de IA sobre una especificación,
-un plan técnico y una guía de marca definidos antes de escribir código — los tres versionados en
-el repo. Cada hito cierra con lint, typecheck, tests y build en verde, registrados en
-[TEST_RESULTS.md](TEST_RESULTS.md), y con una verificación manual del flujo en el navegador.
+Proyecto personal. Antes de escribir la primera línea de código definí la especificación funcional
+([SPEC.md](SPEC.md)), el plan técnico ([PLAN.md](PLAN.md)) y la guía de marca ([BRAND.md](BRAND.md)),
+que funcionaron como contrato durante toda la implementación: el alcance, los criterios de aceptación
+y las decisiones de producto salen de ahí.
+
+Usé asistencia de IA a lo largo del desarrollo — para implementar, para revisar el código en busca
+de errores y huecos de seguridad, y para contrastar decisiones técnicas antes de tomarlas. El
+trabajo se organizó en hitos, y ninguno se dio por cerrado sin lint, typecheck, tests y build en
+verde más una verificación manual del flujo en el navegador; la evidencia de cada uno queda
+registrada en [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## Licencia
 

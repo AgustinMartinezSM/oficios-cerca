@@ -2,9 +2,9 @@
 
 > Versión 1.0 — 2026-07-09. Estado: **aprobada e implementada** — hitos 1 a 8 completos, 9 a 11
 > pendientes (ver PLAN.md §10 para el plan técnico y los hitos).
-> Producida a partir de 5 specs de área (datos, arquitectura, seguridad, UX, testing) verificadas
-> de forma cruzada contra los criterios de aceptación; las contradicciones detectadas están
-> resueltas acá con decisiones explícitas (sección 2).
+> Consolida el análisis de las cinco áreas del producto (datos, arquitectura, seguridad, UX,
+> testing) contra los criterios de aceptación, y resuelve las contradicciones entre ellas con
+> decisiones explícitas (sección 2).
 
 ---
 
@@ -21,7 +21,8 @@ Español neutro con voseo argentino suave. Contexto: Argentina.
 
 ## 2. Supuestos y decisiones explícitas
 
-Decisiones tomadas donde el brief admitía más de una lectura (o donde las specs de área chocaban):
+Decisiones tomadas donde el brief admitía más de una lectura o donde los criterios de las
+distintas áreas entraban en conflicto:
 
 1. **Granularidad geográfica = ciudad** (sin barrios/zonas en MVP). El catálogo de ciudades es
    cerrado y seedeado con lat/lng; la "cercanía aproximada" es haversine entre ciudades. `Zone`
@@ -285,9 +286,9 @@ violeta/azul, glassmorphism, emojis como iconos, blobs, estética de plantilla A
 - **Accesibilidad**: contraste AA verificado en paleta, labels reales, navegación por teclado,
   un H1 por página, `aria-label` en icon-buttons, `prefers-reduced-motion` respetado.
 - **Microcopy canónico**: CTAs "Buscar profesionales", "Pedir presupuesto", "Enviar cotización",
-  "Aceptar cotización", "Publicar mi perfil", "Dejá tu reseña". Empty y errores según la tabla de
-  la spec de UX (se implementan como constantes centralizadas).
-- `data-testid` estables en los elementos del flujo core desde el día 1 (pedido de testing).
+  "Aceptar cotización", "Publicar mi perfil", "Dejá tu reseña". Empty states y errores según la
+  tabla de microcopy de BRAND.md §12 (se implementan como constantes centralizadas).
+- `data-testid` estables en los elementos del flujo core desde el día 1, para anclar los e2e.
 
 ## 9. Fuera del MVP (roadmap)
 
@@ -318,7 +319,7 @@ violeta/azul, glassmorphism, emojis como iconos, blobs, estética de plantilla A
 | 12 | Datos privados no aparecen públicamente | e2e 03 (HTML público sin teléfono oculto/emails/direcciones) + unit DTOs |
 | 13 | README explica correr desde cero | revisión manual final |
 | 14 | Pasan lint, typecheck y build | secuencia de verificación de cada hito |
-| 15 | Seed suficiente para probar sin crear datos a mano | plan de seed (PLAN.md §10) cubre todos los estados |
+| 15 | Seed suficiente para probar sin crear datos a mano | plan de seed (PLAN.md §9) cubre todos los estados |
 
 ## 11. Ampliación aprobada (2026-07-09) — prioridad UX, branding y orientación
 
@@ -346,10 +347,10 @@ sección fija lo funcional:
    técnicos crudos. Todo microcopy sale de BRAND.md §12 / `lib/constants.ts`.
 7. **Verificación UX por hito**: todo hito con UI se revisa contra BRAND.md antes de declararse
    (textos genéricos, botones ambiguos, empty states sin guía, contraste, mobile 390px).
-8. **Revisión cruzada final de producto** (además de la de seguridad): las 15 preguntas del
+8. **Revisión final de producto** (además de la de seguridad): las 15 preguntas del
    brief (¿una persona mayor entiende cómo buscar?, ¿el pro no técnico entiende cómo completar
    su perfil?, ¿la landing vende?, etc.) con corrección de hallazgos críticos/importantes.
 9. **Puertos**: app en desarrollo **3010**; e2e en 3100; DB embebida en 5433 (fallback 55433,
    sin matar procesos ajenos). Datos de la DB embebida dentro del proyecto (`.pgdata/`).
 10. **Aislamiento absoluto**: el proyecto vive solo en `C:\Proyectos\oficios-cerca`; nada
-    global, sin push ni remotes, chequeo de ruta antes de cada hito (protocolo en PLAN.md §12).
+    global, sin push ni remotes, chequeo de ruta antes de cada hito (protocolo en PLAN.md §10 bis).

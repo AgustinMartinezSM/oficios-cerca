@@ -23,6 +23,8 @@ test-results/
 *.log
 logs/
 
-# sistema / sesión
+# sistema y configuración local de herramientas
 .DS_Store
+.idea/
+.vscode/
 .claude/

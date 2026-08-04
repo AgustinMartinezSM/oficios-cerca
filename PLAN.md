@@ -51,7 +51,7 @@ con flat config (lo que scaffoldea la CLI de Next 15.5) — `next lint` está de
    SOLO `AuthError` (mapear a mensaje genérico) y **re-lanzar todo lo demás** (incl.
    `NEXT_REDIRECT`). Plan B si el split edge da fricción: Next 15.5 soporta `runtime: 'nodejs'`
    estable en middleware.
-5. **Paths canónicos** (cierran las divergencias entre specs de área):
+5. **Paths canónicos** (única fuente de verdad sobre dónde vive cada cosa):
    - Prisma singleton: `src/server/db.ts` (patrón globalThis, `import 'server-only'`).
    - Guards: `src/server/auth/guards.ts` → `requireSession()`, `requireRole(role)`,
      `requireProProfile()`. Los tests de integración mockean **solo** `@/server/auth`.
@@ -147,8 +147,8 @@ página dedicada. No hay `/categorias/*` ni `/pro/cotizaciones` (tabs y links cu
 
 ## 5. Modelo de datos — `schema.prisma` definitivo
 
-Validado con `prisma validate` (Prisma 6). Cambios vs. el borrador de datos, por decisiones de
-SPEC §2: `QuoteStatus` sin `VENCIDA` (derivado de `expiresAt`), `Quote.rejectReason` agregado.
+Validado con `prisma validate` (Prisma 6). Ajustes derivados de las decisiones de SPEC §2:
+`QuoteStatus` sin `VENCIDA` (derivado de `expiresAt`), `Quote.rejectReason` agregado.
 
 ```prisma
 generator client { provider = "prisma-client-js" }
@@ -402,7 +402,7 @@ procesos ajenos: se cambia a **55433** vía `DB_PORT`/`DATABASE_URL` y se docume
 
 `.gitignore` (mínimo obligatorio): `.env`, `node_modules/`, `.next/`, `.pgdata/`, `.data/`,
 `*.log`, `logs/`, `coverage/`, `playwright-report/`, `test-results/`,
-la configuración local de herramientas.
+la configuración local de editores y herramientas.
 
 Flujo desde cero: `cp .env.example .env` → `npm install` → `npm run db:start` (terminal 1, o
 `docker compose up -d`) → `npm run db:migrate && npm run db:seed` → `npm run dev`.
