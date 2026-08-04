@@ -9,7 +9,22 @@ import pg from "pg";
 
 const TEST_DB = "oficios_test";
 
+/**
+ * Vitest no carga .env por su cuenta. Sin esto, cambiar el puerto de la base en
+ * .env (p. ej. a 55433 porque 5433 está ocupado) rompía los tests con un error
+ * de conexión confuso.
+ */
+function loadEnvFile() {
+  if (process.env.DATABASE_URL) return;
+  try {
+    process.loadEnvFile(".env");
+  } catch {
+    // Sin .env: se usa el valor por defecto de abajo.
+  }
+}
+
 export default async function globalSetup() {
+  loadEnvFile();
   const base = process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5433/oficios_dev";
   const baseUrl = new URL(base);
 

@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { ChevronLeft, Lock, MapPin, Tag, User } from "lucide-react";
 import { requireProProfile } from "@/server/auth/guards";
 import { getRequestDetailForPro } from "@/server/data/job-requests";
+import { getConversationForParticipant } from "@/server/data/messages";
+import { MessagesSection } from "@/components/feature/messages/messages-section";
 import { cambiarEstadoTrabajo } from "@/server/actions/quotes";
 import { RequestStatusBadge, UrgencyBadge } from "@/components/feature/requests/status-badge";
 import { QuoteCard } from "@/components/feature/quotes/quote-card";
@@ -27,6 +29,7 @@ export default async function ProSolicitudDetallePage({
 
   const request = await getRequestDetailForPro(id, ctx.profileId);
   if (!request) notFound();
+  const conversation = await getConversationForParticipant(id, ctx.user.id);
 
   const quote = request.quote;
   const canQuoteFresh = request.status === "ABIERTA" && (!quote || quote.status === "RECHAZADA");
@@ -149,6 +152,9 @@ export default async function ProSolicitudDetallePage({
           </p>
         )}
       </section>
+
+      {/* Mensajes con el cliente */}
+      {conversation && <MessagesSection jobRequestId={request.id} conversation={conversation} />}
     </div>
   );
 }

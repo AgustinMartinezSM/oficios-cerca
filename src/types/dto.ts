@@ -112,6 +112,22 @@ export interface JobRequestDetailDTO {
   clientName: string | null;
 }
 
+// ---------- Mensajería ----------
+
+export interface MessageDTO {
+  id: string;
+  body: string;
+  mine: boolean;
+  senderName: string;
+  createdAt: string;
+}
+
+export interface ConversationViewDTO {
+  messages: MessageDTO[];
+  /** false = solicitud CANCELADA: solo lectura */
+  open: boolean;
+}
+
 export interface ProfessionalProfileDTO {
   slug: string;
   businessName: string;

@@ -217,3 +217,24 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
   enviadas, puntuación, % perfil) con CTAs de siguiente paso, últimos leads.
 - Checks: 122 tests ✅ lint ✅ typecheck ✅ build ✅ + smoke visual mobile.
 - Próximo: Hito 8 — mensajería.
+
+---
+
+## 2026-08-04 — Hito 8 COMPLETADO: mensajería
+
+- `server/data/messages.ts`: `getParticipantContext` resuelve "¿este usuario es parte de esta
+  solicitud?" (cliente dueño o user del profesional destinatario) y devuelve null si no —
+  única fuente de autorización de la mensajería, usada por lectura y escritura.
+- Actions: `enviarMensaje` (guard de participante, conversación creada lazy con el primer
+  mensaje vía upsert, bloqueo si la solicitud está CANCELADA, rate limit de escritura) y
+  `marcarMensajesLeidos` (marca solo los mensajes del OTRO participante, silencioso ante
+  no-participantes para no confirmar existencia).
+- UI: hilo estilo chat con burbujas propias/ajenas, atribución "Vos"/nombre, fechas relativas,
+  composer accesible, botón de actualización manual (sin realtime, decisión ratificada #7) y
+  marcado de leídos al montar. Integrado en el detalle de solicitud de cliente y de profesional.
+- **Incidencia de entorno**: el puerto 5433 quedó tomado por otro PostgreSQL ajeno al proyecto;
+  no se mató ningún proceso (regla de aislamiento) y se levantó el cluster en 55433.
+- **Bug corregido**: el global-setup de los tests no leía `.env`, por lo que el fallback de
+  puerto documentado no funcionaba para la suite. Ahora usa `process.loadEnvFile()`.
+- Checks: 127 tests ✅ lint ✅ typecheck ✅ build ✅ + envío real de mensaje verificado en la app.
+- Próximo: preparación del repo para publicación (auditoría + README público).

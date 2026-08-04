@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, FileText, Lock, MapPin, Tag } from "lucide-react";
 import { requireRoleOrRedirect } from "@/server/auth/guards";
 import { getRequestDetailForClient } from "@/server/data/job-requests";
+import { getConversationForParticipant } from "@/server/data/messages";
+import { MessagesSection } from "@/components/feature/messages/messages-section";
 import { cancelarSolicitud } from "@/server/actions/job-requests";
 import { RequestStatusBadge, UrgencyBadge } from "@/components/feature/requests/status-badge";
 import { QuoteCard } from "@/components/feature/quotes/quote-card";
@@ -31,6 +33,7 @@ export default async function ClienteSolicitudDetallePage({
 
   const request = await getRequestDetailForClient(id, user.id);
   if (!request) notFound(); // 404 uniforme: existe-ajena y no-existe se ven igual
+  const conversation = await getConversationForParticipant(id, user.id);
 
   const statusInfo = JOB_REQUEST_STATUS[request.status];
 
@@ -149,6 +152,9 @@ export default async function ClienteSolicitudDetallePage({
           )}
         </div>
       </section>
+
+      {/* Mensajes con el profesional */}
+      {conversation && <MessagesSection jobRequestId={request.id} conversation={conversation} />}
 
       {/* Cancelar (solo mientras se puede) */}
       {CANCELABLE_STATES.includes(request.status) && (

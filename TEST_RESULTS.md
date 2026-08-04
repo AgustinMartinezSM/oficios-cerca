@@ -125,3 +125,21 @@ estado con perspectiva del pro que se mostraba al cliente.
 Revisión BRAND.md: cada página de dashboard con subtítulo orientativo; lo accionable primero
 (reseñas pendientes arriba); stat-cards del pro con próximos pasos ("Responder ahora →",
 "Completar mi perfil →"); favoritos con corazón optimista accesible (aria-pressed).
+
+## Hito 8 — Mensajería — 2026-08-04
+
+| Paso | Comando | Resultado | Detalle |
+|---|---|---|---|
+| test | npm run test | PASS | 14 archivos, **127 tests**. Nuevos (mensajes): conversación lazy con el primer mensaje, ida y vuelta cliente↔pro con atribución correcta, tercero excluido de lectura Y escritura, bloqueo de escritura con solicitud CANCELADA (lectura sigue disponible), marcado de leídos solo de mensajes ajenos, validación de cuerpo vacío/excedido |
+| lint / typecheck / build | — | PASS | build limpio tras `rm -rf .next`, 19 rutas |
+| smoke manual (:3010) | envío real de mensaje | PASS | hilo renderiza con "Vos"/nombre del otro y fecha relativa; mensaje enviado aparece como 5ª burbuja atribuida a "Vos · hoy"; input se limpia solo; seed restaurado después |
+
+Incidencia de entorno resuelta durante el hito: el puerto 5433 quedó ocupado por **otro**
+PostgreSQL ajeno al proyecto (PIDs 480/25592, credenciales distintas). Siguiendo la regla de
+aislamiento no se mató ningún proceso: el cluster se levantó en **55433** vía `DB_PORT=55433`
+y se actualizó el `.env` local.
+
+**Bug corregido a raíz de eso**: `tests/integration/global-setup.ts` no cargaba `.env`, así que
+ignoraba el puerto configurado y fallaba con un error de conexión confuso — el fallback
+documentado en el README ("si 5433 está ocupado, usá otro puerto") estaba roto para los tests.
+Ahora carga `.env` con `process.loadEnvFile()` antes de derivar la URL de test.
