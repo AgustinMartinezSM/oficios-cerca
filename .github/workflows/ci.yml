@@ -1,0 +1,68 @@
+# Integración continua: lint, typecheck, tests (unitarios + integración) y build.
+# Los e2e (Playwright) no corren todavía: no hay specs hasta el Hito 11.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verificacion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      # En CI no se usa el PostgreSQL embebido (ese es para desarrollo local en Windows):
+      # un service container da la misma versión que docker-compose.yml.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: oficios_dev
+          # Paridad con el cluster local (UTF8 + locale C): la colación afecta el orden de los text.
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+        # 5433 en el runner para que valga la misma DATABASE_URL que en local.
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      # tests/integration/global-setup.ts deriva de acá la base oficios_test (y exige host local).
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5433/oficios_dev
+      # Auth.js exige un secreto para buildear. Valor de relleno: CI no autentica a nadie.
+      AUTH_SECRET: ci-secret-de-relleno-no-usar-en-produccion
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # El cliente de Prisma es generado: sin esto fallan typecheck y tests.
+      - name: Generar cliente de Prisma
+        run: npx prisma generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Los de integración recrean oficios_test y aplican las migraciones reales.
+      - name: Tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build

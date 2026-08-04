@@ -21,7 +21,9 @@ export default async function BuscarPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const filters = parseSearchParams(await searchParams);
+  const params = await searchParams;
+  const filters = parseSearchParams(params);
+  const avisoElegirPro = params.aviso === "elegi-profesional";
   const [result, categories, cities] = await Promise.all([
     searchProfessionals(filters),
     getCategoryRefs(),
@@ -42,6 +44,13 @@ export default async function BuscarPage({
       <p className="mt-1 text-sm text-ink-500">
         Compará perfiles, mirá reseñas y pedí presupuesto gratis al que más te convenza.
       </p>
+
+      {/* Explica el redirect desde /cliente/solicitudes/nueva sin un profesional válido */}
+      {avisoElegirPro && (
+        <p className="mt-3 rounded-lg border border-warning/20 bg-warning-soft p-3 text-sm text-ink-800">
+          Para pedir un presupuesto, elegí primero un profesional de la lista y entrá a su perfil.
+        </p>
+      )}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[260px_1fr]">
         <SearchFiltersPanel categories={categories} cities={cities} filters={filters} />

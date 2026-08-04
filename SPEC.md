@@ -1,6 +1,7 @@
 # OficiosCerca — Especificación funcional (MVP)
 
-> Versión 1.0 — 2026-07-09. Estado: **pendiente de aprobación** (ver PLAN.md para el plan técnico).
+> Versión 1.0 — 2026-07-09. Estado: **aprobada e implementada** — hitos 1 a 8 completos, 9 a 11
+> pendientes (ver PLAN.md §10 para el plan técnico y los hitos).
 > Producida a partir de 5 specs de área (datos, arquitectura, seguridad, UX, testing) verificadas
 > de forma cruzada contra los criterios de aceptación; las contradicciones detectadas están
 > resueltas acá con decisiones explícitas (sección 2).
@@ -134,7 +135,9 @@ compromiso." Favorito (corazón) solo cliente logueado.
 Registro con selector de rol (cards radio: cliente / profesional; `?rol=` preselecciona).
 Campos: nombre, email, contraseña (checklist visible: 8+ caracteres, 1 letra y 1 número).
 PROFESIONAL → crea perfil esqueleto y redirige a `/pro/onboarding`; CLIENTE → `returnTo || /cliente`.
-Login con mensaje de error único genérico (anti-enumeración) y redirect por rol. Logout con confirm.
+Login con mensaje de error único genérico (anti-enumeración: nunca revela si el email existe) y
+redirect por rol. En el registro el compromiso es el inverso y deliberado: si el email ya está
+tomado se lo decimos, porque si no la persona no sabe qué corregir. Logout con confirm.
 Errores de Auth.js legibles en español. Rate limit: login 5/15min por IP+email, registro 5/h por IP.
 
 ### 5.5 Onboarding profesional (`/pro/onboarding`)

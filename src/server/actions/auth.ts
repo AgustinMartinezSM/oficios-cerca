@@ -13,7 +13,10 @@ import { slugify, shortSuffix } from "@/lib/slugs";
 import type { ActionResult } from "@/types/actions";
 
 const CREDENTIALS_ERROR = "Email o contraseña incorrectos. Revisá los datos e intentá de nuevo.";
-// Mensaje genérico anti-enumeración (amenaza A6): no confirma si el email existe.
+// Fallback para conflictos no atribuibles a un campo (p. ej. carrera de unicidad). Cuando sí
+// sabemos que el email está tomado lo decimos explícito (fieldErrors.email, más abajo): sin eso
+// la persona no sabe qué corregir. Compromiso deliberado — la no-enumeración (amenaza A6) se
+// respeta estricta en el login; en el registro pesa más la usabilidad.
 const REGISTER_CONFLICT =
   "No pudimos completar el registro con esos datos. Si ya tenés cuenta, iniciá sesión.";
 

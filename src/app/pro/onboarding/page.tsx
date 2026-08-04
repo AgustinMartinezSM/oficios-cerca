@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { clsx } from "clsx";
 import { requireProProfile } from "@/server/auth/guards";
 import { getOwnProfile, completenessOf } from "@/server/data/pro-profile";
@@ -124,9 +125,9 @@ export default async function OnboardingPage({
 
       {paso > 1 && (
         <p className="mt-4 text-center">
-          <a href={`/pro/onboarding?paso=${paso - 1}`} className="text-sm font-medium text-ink-500 hover:text-ink-800">
+          <Link href={`/pro/onboarding?paso=${paso - 1}`} className="text-sm font-medium text-ink-500 hover:text-ink-800">
             ← Volver al paso anterior
-          </a>
+          </Link>
         </p>
       )}
     </div>

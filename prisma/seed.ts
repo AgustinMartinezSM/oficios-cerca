@@ -11,6 +11,41 @@ import { CITIES } from "../src/lib/data/cities";
 const prisma = new PrismaClient();
 const BCRYPT_COST = 10;
 
+// Mismo criterio que tests/integration/global-setup.ts: solo clusters locales.
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "::1"];
+
+/**
+ * El chequeo de NODE_ENV no alcanza: ningún script, .env ni config del repo la define,
+ * así que en la práctica llega `undefined` y nunca frena nada. El guard real es el
+ * DESTINO — el seed borra y regenera datos transaccionales, y crea usuarios con
+ * contraseñas publicadas en el README.
+ */
+function assertLocalTarget() {
+  const raw = process.env.DATABASE_URL;
+  if (!raw) {
+    throw new Error(
+      "Falta DATABASE_URL. Copiá .env.example a .env (cp .env.example .env), ajustá el puerto si hace falta y volvé a correr npm run db:seed."
+    );
+  }
+
+  let hostname: string;
+  try {
+    // URL devuelve las IPv6 entre corchetes ("[::1]"); se quitan para comparar.
+    hostname = new URL(raw).hostname.replace(/^\[|\]$/g, "");
+  } catch {
+    throw new Error(
+      "DATABASE_URL no es una URL válida. Usá el formato de .env.example: postgresql://postgres:postgres@localhost:5433/oficios_dev"
+    );
+  }
+
+  if (!LOCAL_HOSTS.includes(hostname) && process.env.SEED_CONFIRM !== "1") {
+    throw new Error(
+      `El seed borra datos y crea usuarios con contraseñas de ejemplo: solo corre contra una base local, y DATABASE_URL apunta a "${hostname}". ` +
+        "Apuntá DATABASE_URL a localhost, o si de verdad querés sembrar ese destino volvé a correr con SEED_CONFIRM=1."
+    );
+  }
+}
+
 const daysAgo = (n: number, hours = 0) =>
   new Date(Date.now() - n * 86_400_000 - hours * 3_600_000);
 
@@ -120,6 +155,7 @@ async function main() {
   if (process.env.NODE_ENV === "production") {
     throw new Error("El seed es solo para desarrollo: se niega a correr con NODE_ENV=production.");
   }
+  assertLocalTarget();
   console.log("[seed] Iniciando…");
 
   // ---------- Hashes (4 en total, reutilizados) ----------

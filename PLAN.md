@@ -1,6 +1,7 @@
 # OficiosCerca — Plan técnico (MVP)
 
-> Versión 1.0 — 2026-07-09. Estado: **pendiente de aprobación**. Complementa SPEC.md.
+> Versión 1.0 — 2026-07-09. Estado: **aprobado e implementado** — hitos 1 a 8 completos,
+> 9 a 11 pendientes (ver §10 y `PROGRESS.md`). Complementa SPEC.md.
 
 ---
 
@@ -12,12 +13,12 @@ Verificado contra el ecosistema real a julio 2026; los pins evitan breaking chan
 |---|---|---|
 | next | **15.5.20** | `create-next-app@latest` hoy scaffoldea Next 16 (con `proxy.ts`); 15.5 es la línea mantenida que calza con la documentación de Auth.js v5 e incluye el fix de CVE-2025-29927. Migrar a 16 después = solo `middleware.ts`→`proxy.ts`. |
 | next-auth | **5.0.0-beta.31** | v5 nunca salió de beta pero es el camino oficial para App Router (peerDeps: next ^14\|\|^15\|\|^16). Pin exacto porque el comportamiento cambió entre betas. |
-| prisma / @prisma/client | **6.19.2 / 6.19.3** | Prisma 7 (latest) rompe el plan: `url` fuera del datasource, `prisma.config.ts` y driver adapter obligatorios, generator nuevo. Prisma 6 es la rama estable madura; el schema ya fue validado con `prisma validate` en 6. Bonus: no importa `pg` (esquiva la regresión de Vitest 4.1). |
+| prisma / @prisma/client | **6.19.3 / 6.19.3** | Prisma 7 (latest) rompe el plan: `url` fuera del datasource, `prisma.config.ts` y driver adapter obligatorios, generator nuevo. Prisma 6 es la rama estable madura; el schema ya fue validado con `prisma validate` en 6. Bonus: no importa `pg`. **Bump 6.19.2→6.19.3 en el Hito 1** por una vulnerabilidad de su dependencia `effect` (npm audit; ver TEST_RESULTS.md, Hito 1). |
 | tailwindcss | 4.x (scaffold) | v4 es CSS-first: **no existe `tailwind.config`**; todos los tokens van en `globals.css` con `@theme`. |
 | zod | 4.x (pin exacto al instalar) | Validación de todo input. |
 | bcryptjs | **3.0.3** | JS puro (sin binarios nativos en Windows), rewrite 2025 dual ESM/CJS. |
 | embedded-postgres | **18.4.0-beta.17** | PostgreSQL 18.4 real vía npm, sin Docker. **Probado empíricamente en esta máquina** (Win11 Home, Node 24, sin admin): install 7s, initdb 8.5s, arranca OK. Solo publica versiones beta → pin exacto obligatorio (el major del paquete = major de PG; un salto rompería el datadir). |
-| vitest | **4.0.18** | 4.1.x tiene regresión CJS abierta con `pg` (dependencia de embedded-postgres). |
+| vitest | **4.1.10** | Se planificó 4.0.18 (4.1.x tiene una regresión CJS abierta con `pg`, dependencia de embedded-postgres). **Bump 4.0.18→4.1.10 en el Hito 1** por la CVE crítica del UI server (npm audit; ver TEST_RESULTS.md, Hito 1). La regresión de 4.1 no nos afecta: solo golpea a quien importa `pg` directamente y nuestros tests no lo hacen (Prisma 6 usa su propio engine). |
 | @playwright/test | estable actual (pin al instalar) | Solo Chromium, `workers: 1`. |
 | lucide-react, clsx, tsx, cross-env, vite-tsconfig-paths | estables (pin al instalar) | Iconos, classnames, runner de seed, env vars en Windows, alias `@/` en Vitest. |
 
@@ -448,11 +449,10 @@ Cada hito termina con la secuencia de verificación (§7) y actualización de PR
 | 10 | **Admin** | Las 6 páginas admin, DataTable, acciones con confirm + logAdminAction, moderar reseña recalcula rating, suspensión | integración: actions admin denegadas a no-admin, moderación recalcula; e2e 02 |
 | 11 | **E2E + polish + entrega** | Los 3 specs e2e completos; **checklist de seguridad de §6 ítem por ítem**; revisión final de seguridad y producto contra SPEC.md; README completo; limpieza de temporales | lint+typecheck+test+build+**test:e2e** todo en verde; TEST_RESULTS.md final; reporte de entrega |
 
-## 10 bis. Protocolo por hito (ampliación aprobada 2026-07-09)
+## 10 bis. Protocolo por hito
 
-**Antes de cada hito**: (1) `pwd` confirma `C:\Proyectos\oficios-cerca`; (2) confirmar que no
-estamos dentro de otro proyecto ni carpeta compartida; (3) confirmar que los cambios planificados
-solo escriben dentro del root del proyecto.
+**Antes de cada hito**: confirmar que los cambios planificados solo escriben dentro del root del
+proyecto.
 
 **Después de cada hito**: (1) actualizar PROGRESS.md; (2) actualizar TEST_RESULTS.md con los
 checks corridos y conteos; (3) `git status --short` y confirmación de que todo lo modificado
@@ -460,11 +460,11 @@ está dentro del proyecto; (4) si el hito tiene UI: revisión contra BRAND.md �
 genéricos/lorem ipsum, botones específicos, empty states con guía, subtítulos orientativos,
 contraste/foco/targets, prueba manual mobile 390px.
 
-**Reglas técnicas de aislamiento permanentes**: sin instalaciones globales (`npm install -g`
-prohibido), sin cambios a config global de npm/Node/Git/PATH/variables del sistema, sin secretos
-ni API keys reales, sin `git push` ni remotes, comandos destructivos solo dentro del proyecto,
-datos de DB embebida en `./.pgdata`. Si algo requiriera tocar fuera del proyecto → detenerse y
-pedir aprobación explícita.
+**Reglas de entorno permanentes**: sin instalaciones globales (`npm install -g` prohibido), sin
+cambios a configuración global de npm/Node/Git/PATH ni variables del sistema, sin secretos ni API
+keys reales en el repo, comandos destructivos solo dentro del proyecto, datos de la base embebida
+en `./.pgdata`. Si el puerto de la base está ocupado por otro proceso, no se lo mata: se usa otro
+puerto (`DB_PORT=55433`).
 
 ## 11. Riesgos conocidos y mitigaciones
 

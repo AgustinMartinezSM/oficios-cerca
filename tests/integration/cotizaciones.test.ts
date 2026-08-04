@@ -198,17 +198,46 @@ describe("cambiarEstadoTrabajo", () => {
     expect(after.status).toBe("FINALIZADA");
   });
 
-  it("no se puede saltar ACEPTADA → FINALIZADA; sin quote ACEPTADA no hay cambios", async () => {
+  it("no se puede saltar ACEPTADA → FINALIZADA", async () => {
     const f = await fixtureMarketplace();
     const request = await hastaAceptada(f);
 
     const salto = await cambiarEstadoTrabajo(null, fd({ jobRequestId: request.id, nuevoEstado: "FINALIZADA" }));
     expect(salto.ok).toBe(false);
     if (!salto.ok) expect(salto.error).toContain("no está permitido");
+  });
 
-    // Solicitud sin quote aceptada (recién creada)
-    const otra = await nuevaSolicitud(f);
-    const sinQuote = await cambiarEstadoTrabajo(null, fd({ jobRequestId: otra.id, nuevoEstado: "EN_PROGRESO" }));
-    expect(sinQuote.ok).toBe(false);
+  it("sin cotización ACEPTADA no se avanza, aunque la solicitud esté ACEPTADA", async () => {
+    const f = await fixtureMarketplace();
+    // Estado inconsistente a propósito: la solicitud está ACEPTADA (ACEPTADA→EN_PROGRESO
+    // es una transición válida) pero la cotización sigue ENVIADA. Lo único que puede
+    // frenar el cambio es el guard de "tengo una quote ACEPTADA", no la máquina de estados.
+    const request = await crearSolicitudDb({
+      clientId: f.cliente.id,
+      professionalId: f.pro.profile.id,
+      categoryId: f.category.id,
+      cityId: f.city.id,
+      status: "ACEPTADA",
+    });
+    await db.quote.create({
+      data: {
+        jobRequestId: request.id,
+        professionalId: f.pro.profile.id,
+        price: 85000,
+        description: "Incluye materiales y mano de obra.",
+        availability: "El jueves a la mañana",
+        status: "ENVIADA",
+        expiresAt: new Date(Date.now() + 7 * 86_400_000),
+      },
+    });
+    actuarComo({ id: f.pro.user.id, role: "PROFESIONAL" });
+
+    const result = await cambiarEstadoTrabajo(null, fd({ jobRequestId: request.id, nuevoEstado: "EN_PROGRESO" }));
+    expect(result.ok).toBe(false);
+    // mensaje del guard de ownership/quote, distinto al de la máquina de estados
+    if (!result.ok) expect(result.error).toContain("No tenés permiso");
+
+    const after = await db.jobRequest.findUniqueOrThrow({ where: { id: request.id } });
+    expect(after.status).toBe("ACEPTADA");
   });
 });

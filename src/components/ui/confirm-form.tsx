@@ -3,7 +3,7 @@
 // Confirmación de acciones importantes (BRAND.md §7): <dialog> nativo con showModal()
 // — focus-trap, Escape y backdrop sin dependencias. El dialog contiene el form real
 // que ejecuta la server action; el error se muestra adentro sin cerrar.
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { Button, type ButtonVariant } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -45,6 +45,9 @@ export function ConfirmForm({
 }: ConfirmFormProps) {
   const [state, formAction, pending] = useActionState(action, null);
   const ref = useRef<HTMLDialogElement>(null);
+  // Una misma página monta varios ConfirmForm (aceptar/rechazar/cancelar): el id del
+  // título debe ser único o aria-labelledby apunta al diálogo equivocado.
+  const titleId = useId();
 
   useEffect(() => {
     if (state?.ok) ref.current?.close();
@@ -61,13 +64,13 @@ export function ConfirmForm({
         {trigger.label}
       </Button>
       {state?.ok && onSuccessMessage && <FormAlert kind="success">{onSuccessMessage}</FormAlert>}
-      <dialog ref={ref} aria-labelledby="confirm-title">
+      <dialog ref={ref} aria-labelledby={titleId}>
         <form action={formAction} className="space-y-4 p-5" noValidate>
           {Object.entries(hidden).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
           <div>
-            <h2 id="confirm-title" className="text-lg font-bold text-ink-900">
+            <h2 id={titleId} className="text-lg font-bold text-ink-900">
               {title}
             </h2>
             <p className="mt-1 text-sm text-ink-600">{description}</p>

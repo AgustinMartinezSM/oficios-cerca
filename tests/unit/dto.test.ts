@@ -33,6 +33,35 @@ function profileInput(overrides: Partial<ProfessionalProfileInput> = {}): Profes
   };
 }
 
+// Valores peligrosos concretos: se chequea que NINGUNO llegue al JSON del DTO.
+// El teléfono queda afuera a propósito: es opt-in del pro y sí puede viajar.
+const PRIVADO = {
+  email: "pro.privado@test.local",
+  passwordHash: "$2b$12$hashquejamasdebesalir",
+  approxAddress: "Av. Siempreviva 742, Springfield",
+} as const;
+
+/**
+ * Fila "sucia" estilo Prisma: lo que llega con un `include: { user: true }`
+ * descuidado, que arrastra la fila entera de User y la dirección de la solicitud.
+ * El mapper tipado no los acepta, por eso el cast: la gracia es que si alguien
+ * agrega esos campos al DTO, el test de abajo falla.
+ */
+function filaConCamposPrivados(): ProfessionalProfileInput {
+  return {
+    ...profileInput(),
+    user: {
+      avatarUrl: null,
+      email: PRIVADO.email,
+      passwordHash: PRIVADO.passwordHash,
+      role: "PROFESIONAL",
+      isActive: true,
+    },
+    approxAddress: PRIVADO.approxAddress,
+    jobRequests: [{ title: "Arreglo de prueba", approxAddress: PRIVADO.approxAddress }],
+  } as unknown as ProfessionalProfileInput;
+}
+
 describe("privacidad de DTOs", () => {
   it("teléfono OCULTO jamás viaja en el DTO (phoneVisible=false → phone null)", () => {
     const dto = toProfessionalProfileDTO(profileInput({ phoneVisible: false }), { respondsFast: false });
@@ -44,15 +73,23 @@ describe("privacidad de DTOs", () => {
     expect(dto.phone).toBe("+54 11 4555-0100");
   });
 
-  it("ningún DTO expone email, passwordHash ni dirección", () => {
-    const card = toProfessionalCardDTO(profileInput());
-    const profile = toProfessionalProfileDTO(profileInput(), { respondsFast: true });
+  it("ningún DTO expone email, passwordHash ni dirección aunque la fila los traiga", () => {
+    const fila = filaConCamposPrivados();
+    // Precondición: si el fixture dejara de traer datos peligrosos, el test
+    // pasaría por vacío y no garantizaría nada.
+    const entrada = JSON.stringify(fila).toLowerCase();
+    for (const valor of Object.values(PRIVADO)) expect(entrada).toContain(valor.toLowerCase());
+
+    const card = toProfessionalCardDTO(fila);
+    const profile = toProfessionalProfileDTO(fila, { respondsFast: true });
     for (const dto of [card, profile]) {
-      const keys = JSON.stringify(dto).toLowerCase();
-      expect(keys).not.toContain("email");
-      expect(keys).not.toContain("password");
-      expect(keys).not.toContain("address");
-      expect(keys).not.toContain("approx");
+      const json = JSON.stringify(dto).toLowerCase();
+      // claves prohibidas ("approxaddress" cubre "approx" y "address")
+      for (const clave of ["email", "password", "address", "approx"]) {
+        expect(json).not.toContain(clave);
+      }
+      // y los valores concretos que venían en la fila
+      for (const valor of Object.values(PRIVADO)) expect(json).not.toContain(valor.toLowerCase());
     }
   });
 

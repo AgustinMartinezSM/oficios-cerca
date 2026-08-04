@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
@@ -25,8 +26,11 @@ export class AuthzError extends Error {
  * borrado o suspendido cuenta como "sin sesión" — si no, un token stale produce
  * loops de redirect entre el panel y el login (bug encontrado en smoke del Hito 6)
  * y usuarios suspendidos seguirían operando (amenaza A10).
+ *
+ * `cache()` deduplica por request: layout + página + cada requireRole de una action
+ * comparten una sola consulta, sin perder la verificación contra la DB.
  */
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const session = await auth();
   const u = session?.user;
   if (!u?.id || !u.role) return null;
@@ -37,7 +41,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   });
   if (!dbUser || !dbUser.isActive) return null;
   return { id: dbUser.id, role: dbUser.role, name: dbUser.name };
-}
+});
 
 /**
  * Guard para SERVER ACTIONS: sesión verificada en DB + rol REAL de DB.

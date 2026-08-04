@@ -143,3 +143,34 @@ y se actualizó el `.env` local.
 ignoraba el puerto configurado y fallaba con un error de conexión confuso — el fallback
 documentado en el README ("si 5433 está ocupado, usá otro puerto") estaba roto para los tests.
 Ahora carga `.env` con `process.loadEnvFile()` antes de derivar la URL de test.
+
+## Auditoría de pre-publicación — 2026-08-04
+
+Antes de publicar el repo se corrió una auditoría en cuatro frentes (secretos y datos
+personales, calidad del código expuesto, veracidad de la documentación, primera impresión), con
+revisión cruzada de cada hallazgo grave: **31 hallazgos graves reportados, 16 confirmados
+y 15 descartados** por los revisiones. Correcciones aplicadas:
+
+| Hallazgo | Corrección |
+|---|---|
+| El guard del seed dependía de `NODE_ENV`, que el proyecto nunca define: en la práctica nunca frenaba nada y el seed crea un ADMIN con contraseña publicada en el README | Guard de **destino**: aborta si `DATABASE_URL` no apunta a un host local, salvo `SEED_CONFIRM=1`. Mismo criterio que ya usaba el global-setup de tests |
+| Test de privacidad de DTOs que no podía fallar: el fixture no contenía los campos que decía verificar | El fixture ahora trae email, hash y dirección reales; se asserta que no aparezcan ni las claves ni los valores, con una precondición que impide volver al test vacío |
+| Test de `cambiarEstadoTrabajo` que pasaba por la razón equivocada (fallaba por la máquina de estados, no por el guard que decía probar) | Separado en dos: el nuevo crea una solicitud ACEPTADA con cotización ENVIADA, donde solo el guard puede frenar |
+| La interfaz ofrecía «Dejá tu reseña» y llevaba a una página sin formulario (Hito 9 pendiente): callejón sin salida | CTA cambiado a «Ver solicitud» + aviso honesto de que las reseñas están en camino, en los dos puntos de entrada |
+| `ConfirmForm` con `id="confirm-title"` fijo: hasta tres diálogos con el mismo id rompían `aria-labelledby` | Id generado con `useId()` |
+| `getSessionUser()` consultaba la base una vez por llamada (layout + página + cada guard) | Envuelto en `cache()` de React: una consulta por request, sin perder la verificación contra la base |
+| `PLAN.md` declaraba versiones fijadas que ya no coincidían con `package.json` | Tabla actualizada (Prisma 6.19.3, Vitest 4.1.10) con la razón del bump |
+| `SPEC.md` y `PLAN.md` seguían encabezados como "pendiente de aprobación" con 8 hitos hechos | Encabezados actualizados al estado real |
+| Comentario que afirmaba que el registro no revela si un email existe, cuando sí lo hace | Comentario y SPEC corregidos: la no-enumeración es estricta en el login; en el registro se prioriza la usabilidad. Comportamiento sin cambios |
+| Sin integración continua que respalde los tests | `.github/workflows/ci.yml`: lint, typecheck, tests (con PostgreSQL de servicio) y build |
+| `isQuoteExpired` duplicaba la regla de vencimiento y era código muerto | Eliminado; la regla vive solo en `deriveQuoteStatus` |
+| Redirect con `?aviso=elegi-profesional` que la página destino nunca leía | `/buscar` ahora muestra el aviso explicando por qué se redirigió |
+| Navegación interna con `<a href>` en el onboarding | Reemplazado por `next/link` |
+| `CONTRIBUTING.md` y `CONTRIBUTING.md` duplicados byte a byte, con reglas del entorno local del autor y el nombre de otro proyecto privado | `CONTRIBUTING.md` reescrito como convenciones del proyecto; `CONTRIBUTING.md` queda como puntero de una línea; referencias al otro proyecto eliminadas del árbol |
+
+Verificación final tras las correcciones: lint ✅ · typecheck ✅ · **128 tests** ✅ · build ✅ ·
+verificación manual en el navegador del aviso de búsqueda y del nuevo CTA de reseñas.
+
+Nota de entorno: correr `npm run build` mientras `npm run dev` está activo corrompe el directorio
+`.next` compartido (la app queda sin estilos o tira `Unexpected end of JSON input`). No es un bug
+del código: se resuelve parando el servidor, borrando `.next` y reiniciando.

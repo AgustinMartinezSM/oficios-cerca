@@ -144,8 +144,5 @@ export const SORT_OPTIONS = [
 
 export type SortOption = (typeof SORT_OPTIONS)[number]["value"];
 
-/** Umbral para considerar "vencida" una cotización ENVIADA. */
-export function isQuoteExpired(status: QuoteStatus, expiresAt: Date | string | null): boolean {
-  if (status !== "ENVIADA" || !expiresAt) return false;
-  return new Date(expiresAt).getTime() < Date.now();
-}
+// La regla de "cotización vencida" vive en deriveQuoteStatus (src/lib/dto.ts), que es
+// la única fuente: duplicarla acá había quedado como código muerto y podía divergir.

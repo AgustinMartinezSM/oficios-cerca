@@ -238,3 +238,30 @@ Registro append-only de avance, decisiones, comandos y próximos pasos.
   puerto documentado no funcionaba para la suite. Ahora usa `process.loadEnvFile()`.
 - Checks: 127 tests ✅ lint ✅ typecheck ✅ build ✅ + envío real de mensaje verificado en la app.
 - Próximo: preparación del repo para publicación (auditoría + README público).
+
+---
+
+## 2026-08-04 — Preparación para publicar el repo
+
+Decisión del usuario: publicar el repositorio en GitHub y presentar el proyecto en LinkedIn como
+**MVP en desarrollo** (8 de 11 hitos), sin esperar a terminar reseñas, admin y e2e.
+
+- **Auditoría de pre-publicación** en cuatro frentes con revisión cruzada:
+  16 hallazgos confirmados de 31 reportados (15 descartados). Detalle y correcciones en
+  TEST_RESULTS.md. Los más serios: el guard del seed no protegía nada, un test de privacidad que
+  no podía fallar, y un CTA de reseñas que era un callejón sin salida.
+- **README reescrito para audiencia externa**: qué es y por qué existe, estado real y honesto con
+  tabla de hitos, capturas, diagrama del modelo de datos (mermaid), decisiones técnicas con su
+  porqué, instrucciones de instalación desde cero y credenciales de prueba.
+- **Capturas automatizadas**: `scripts/capturas.mjs` genera las 7 imágenes del README con
+  Playwright (`npm run capturas`), así se regeneran cuando cambia la interfaz.
+- **Higiene para repo público**: LICENSE MIT; se quitaron del árbol las referencias al entorno
+  local del autor y a otro proyecto privado; se eliminaron los scripts `e2e`/`test:e2e` que
+  apuntaban a una configuración de Playwright todavía inexistente.
+- Playwright instalado con los navegadores dentro del proyecto (`.playwright/`, gitignoreado)
+  para no tocar la caché global del sistema.
+- **Pendiente de decisión del usuario**: el historial de git conserva, en dos commits, el nombre
+  del otro proyecto privado (dentro de las reglas de aislamiento que documentaban CONTRIBUTING.md y
+  PLAN.md). Limpiarlo requiere reescribir el historial, que es destructivo — no se hizo sin
+  aprobación explícita.
+- Estado: **repo listo para publicar**. Falta ejecutar el push, que requiere confirmación.

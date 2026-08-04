@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClipboardList, Search, Star } from "lucide-react";
+import { ClipboardList, Clock, Search } from "lucide-react";
 import { requireRoleOrRedirect } from "@/server/auth/guards";
 import { getClientRequests } from "@/server/data/job-requests";
 import { getPendingReviews } from "@/server/data/reviews";
@@ -42,19 +42,26 @@ export default async function ClienteDashboard() {
         </Link>
       </Card>
 
-      {/* Reseñas pendientes: lo más accionable primero */}
+      {/* Trabajos terminados que todavía no tienen reseña. Dejar reseñas aún no está
+          disponible, así que el CTA solo lleva al detalle de la solicitud. */}
       {pendingReviews.length > 0 && (
         <section aria-labelledby="pendientes">
           <h2 id="pendientes" className="text-lg font-bold text-ink-900">
             ¿Cómo te fue?
           </h2>
           <p className="mt-0.5 text-sm text-ink-500">
-            Tu reseña ayuda a otros vecinos a elegir con confianza.
+            Estos trabajos ya terminaron y todavía no tienen tu reseña.
+          </p>
+          <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-brand-50 px-2.5 py-2 text-xs text-ink-600">
+            <Clock aria-hidden className="mt-px size-3.5 shrink-0 text-ink-400" />
+            <span>
+              Las reseñas están en camino: muy pronto vas a poder contar acá cómo te fue.
+            </span>
           </p>
           <ul className="mt-3 space-y-2">
             {pendingReviews.map((p) => (
               <li key={p.requestId}>
-                <Card className="flex items-center justify-between gap-3 bg-brand-50/60 p-3.5">
+                <Card className="flex items-center justify-between gap-3 p-3.5">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={p.professionalName} imageUrl={p.professionalAvatarUrl} size="sm" />
                     <div className="min-w-0">
@@ -64,10 +71,10 @@ export default async function ClienteDashboard() {
                   </div>
                   <Link
                     href={`/cliente/solicitudes/${p.requestId}`}
-                    className={buttonStyles({ size: "sm" })}
-                    data-testid="dejar-resena-link"
+                    className={buttonStyles({ size: "sm", variant: "secondary" })}
+                    data-testid="ver-solicitud-link"
                   >
-                    <Star aria-hidden className="size-4" /> Dejá tu reseña
+                    Ver solicitud
                   </Link>
                 </Card>
               </li>
