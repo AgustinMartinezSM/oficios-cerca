@@ -1,5 +1,8 @@
 # OficiosCerca
 
+[![CI](https://github.com/AgustinMartinezSM/oficios-cerca/actions/workflows/ci.yml/badge.svg)](https://github.com/AgustinMartinezSM/oficios-cerca/actions/workflows/ci.yml)
+[![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-BC4A20)](LICENSE)
+
 **Marketplace local para encontrar profesionales de oficios** — electricistas, plomeros, gasistas,
 albañiles, pintores y más — buscando por oficio y ciudad. El cliente pide presupuesto gratis, el
 profesional cotiza, lo charlan por mensajes y el trabajo avanza con estados claros hasta la reseña.
