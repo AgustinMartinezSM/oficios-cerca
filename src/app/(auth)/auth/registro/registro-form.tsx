@@ -45,7 +45,13 @@ function PasswordChecklist({ password }: { password: string }) {
   );
 }
 
-export function RegistroForm({ defaultRole }: { defaultRole: "CLIENTE" | "PROFESIONAL" }) {
+export function RegistroForm({
+  defaultRole,
+  callbackUrl,
+}: {
+  defaultRole: "CLIENTE" | "PROFESIONAL";
+  callbackUrl: string;
+}) {
   const { state, pending, formProps } = useFormAction(registrarUsuario);
   const [password, setPassword] = useState("");
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
@@ -61,6 +67,7 @@ export function RegistroForm({ defaultRole }: { defaultRole: "CLIENTE" | "PROFES
           {state.error}
         </p>
       )}
+      {callbackUrl && <input type="hidden" name="callbackUrl" value={callbackUrl} />}
 
       <fieldset>
         <legend className="mb-2 text-sm font-medium text-ink-800">¿Cómo querés usar OficiosCerca?</legend>

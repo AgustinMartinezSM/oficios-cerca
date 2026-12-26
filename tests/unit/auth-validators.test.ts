@@ -68,6 +68,8 @@ describe("safeCallbackPath (anti open-redirect, A8)", () => {
     ["https://evil.com", "/"],
     ["//evil.com", "/"],
     ["/\\evil.com", "/"],
+    ["/\t/evil.com", "/"],
+    ["/\n/evil.com", "/"],
     ["javascript:alert(1)", "/"],
     [null, "/"],
     [undefined, "/"],

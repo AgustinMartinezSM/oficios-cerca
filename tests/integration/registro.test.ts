@@ -51,6 +51,28 @@ describe("registrarUsuario (AC 1 y 2)", () => {
     expect(user!.professionalProfile!.slug).toMatch(/^carla-test-/);
   });
 
+  it("el cliente vuelve al pedido que estaba haciendo antes de crear la cuenta", async () => {
+    const pedido = "/cliente/solicitudes/nueva?pro=electro-pro";
+    const destino = await esperarRedirect(
+      registrarUsuario(null, formDataDe({ ...base, callbackUrl: pedido }))
+    );
+    expect(destino).toBe(pedido);
+  });
+
+  it("el retorno no sirve para mandar a otro sitio, ni saltea el alta del profesional", async () => {
+    expect(
+      await esperarRedirect(registrarUsuario(null, formDataDe({ ...base, callbackUrl: "//evil.com" })))
+    ).toBe("/cliente");
+    expect(
+      await esperarRedirect(
+        registrarUsuario(
+          null,
+          formDataDe({ ...base, email: "pro2@test.local", role: "PROFESIONAL", callbackUrl: "/cliente" })
+        )
+      )
+    ).toBe("/pro/onboarding");
+  });
+
   it("email duplicado (case-insensitive) falla con mensaje claro y sin crear nada", async () => {
     await crearUsuario({ email: "carla@test.local" });
     const result = await registrarUsuario(null, formDataDe({ ...base, email: "CARLA@TEST.LOCAL" }));

@@ -8,7 +8,7 @@ import { db } from "@/server/db";
 import { hashPassword } from "@/server/auth/password";
 import { checkRateLimit, getClientIp, RATE_LIMIT_MESSAGE } from "@/server/rate-limit";
 import { loginSchema, registerSchema } from "@/validators/auth";
-import { HOME_BY_ROLE, safeCallbackPath } from "@/lib/routes";
+import { HOME_BY_ROLE, safeCallbackPath, withCallback } from "@/lib/routes";
 import { slugify, shortSuffix } from "@/lib/slugs";
 import type { ActionResult } from "@/types/actions";
 
@@ -43,6 +43,8 @@ export async function registrarUsuario(
     };
   }
   const { name, email, password, role } = parsed.data;
+  const callbackRaw = formData.get("callbackUrl");
+  const callbackUrl = safeCallbackPath(typeof callbackRaw === "string" ? callbackRaw : null, "");
 
   const existing = await db.user.findUnique({ where: { email }, select: { id: true } });
   if (existing) {
@@ -81,12 +83,13 @@ export async function registrarUsuario(
   } catch (err) {
     if (err instanceof AuthError) {
       // Muy raro (recién creado): que ingrese manualmente.
-      redirect("/auth/login");
+      redirect(withCallback("/auth/login", callbackUrl));
     }
     throw err; // NEXT_REDIRECT y otros se re-lanzan SIEMPRE
   }
 
-  redirect(role === "PROFESIONAL" ? "/pro/onboarding" : "/cliente");
+  // El profesional siempre completa su perfil; el cliente vuelve a lo que estaba haciendo.
+  redirect(role === "PROFESIONAL" ? "/pro/onboarding" : callbackUrl || "/cliente");
 }
 
 export async function iniciarSesion(
