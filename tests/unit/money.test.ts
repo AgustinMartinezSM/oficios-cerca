@@ -23,6 +23,14 @@ describe("parsePesos", () => {
   );
 });
 
+describe("ciudad sin elegir", () => {
+  it("explica qué falta en vez de un error técnico en inglés", () => {
+    const result = crearSolicitudSchema.safeParse({ citySlug: null });
+    const issue = result.error?.issues.find((i) => i.path[0] === "citySlug");
+    expect(issue?.message).toBe("Elegí tu ciudad.");
+  });
+});
+
 describe("precio en los formularios", () => {
   const cotizacion = {
     jobRequestId: "x",

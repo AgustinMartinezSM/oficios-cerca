@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { AlertCircle, Check, HardHat, House } from "lucide-react";
 import { registrarUsuario } from "@/server/actions/auth";
+import { useFormAction } from "@/hooks/use-form-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { ActionResult } from "@/types/actions";
 import { clsx } from "clsx";
 
 const ROLES = [
@@ -46,15 +46,12 @@ function PasswordChecklist({ password }: { password: string }) {
 }
 
 export function RegistroForm({ defaultRole }: { defaultRole: "CLIENTE" | "PROFESIONAL" }) {
-  const [state, formAction, pending] = useActionState<ActionResult<never> | null, FormData>(
-    registrarUsuario,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(registrarUsuario);
   const [password, setPassword] = useState("");
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (
-    <form action={formAction} className="mt-5 space-y-4" noValidate>
+    <form {...formProps} className="mt-5 space-y-4" noValidate>
       {state && !state.ok && (
         <p
           role="alert"

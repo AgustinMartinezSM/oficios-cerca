@@ -1,22 +1,19 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw, Send } from "lucide-react";
 import { enviarMensaje, marcarMensajesLeidos } from "@/server/actions/messages";
+import { useFormAction } from "@/hooks/use-form-action";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
-import type { ActionResult } from "@/types/actions";
 
-/** Input de mensaje (React 19 resetea el form al completar la action). */
+/** Input de mensaje: se vacía al enviarse y conserva el texto si falla. */
 export function MessageComposer({ jobRequestId }: { jobRequestId: string }) {
-  const [state, formAction, pending] = useActionState<ActionResult<void> | null, FormData>(
-    enviarMensaje,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(enviarMensaje);
 
   return (
-    <form action={formAction} className="space-y-2" noValidate>
+    <form {...formProps} className="space-y-2" noValidate>
       {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
       <input type="hidden" name="jobRequestId" value={jobRequestId} />
       <div className="flex items-end gap-2">

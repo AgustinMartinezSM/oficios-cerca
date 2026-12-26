@@ -1,21 +1,18 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { iniciarSesion } from "@/server/actions/auth";
+import { useFormAction } from "@/hooks/use-form-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { ActionResult } from "@/types/actions";
 
 export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
-  const [state, formAction, pending] = useActionState<ActionResult<never> | null, FormData>(
-    iniciarSesion,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(iniciarSesion);
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form action={formAction} className="mt-5 space-y-4" noValidate>
+    <form {...formProps} className="mt-5 space-y-4" noValidate>
       {state && !state.ok && (
         <p
           role="alert"

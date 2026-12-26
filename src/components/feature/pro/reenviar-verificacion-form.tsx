@@ -1,17 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
 import { reenviarVerificacion } from "@/server/actions/professional-profile";
+import { useFormAction } from "@/hooks/use-form-action";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { FormAlert } from "@/components/ui/form-alert";
-import type { ActionResult } from "@/types/actions";
 
 export function ReenviarVerificacionForm() {
-  const [state, formAction, pending] = useActionState<ActionResult<void> | null, FormData>(
-    reenviarVerificacion,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(reenviarVerificacion);
 
   if (state?.ok) {
     return (
@@ -22,7 +18,7 @@ export function ReenviarVerificacionForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-3" noValidate>
+    <form {...formProps} className="space-y-3" noValidate>
       {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
       <Textarea
         id="reenviar-mensaje"

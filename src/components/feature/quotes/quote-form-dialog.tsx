@@ -1,14 +1,14 @@
 "use client";
 
 // Cotizar / re-cotizar: dialog nativo con el form completo (vista del profesional).
-import { useActionState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { FileText } from "lucide-react";
 import { enviarCotizacion } from "@/server/actions/quotes";
+import { useFormAction } from "@/hooks/use-form-action";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { FormAlert } from "@/components/ui/form-alert";
-import type { ActionResult } from "@/types/actions";
 
 export function QuoteFormDialog({
   jobRequestId,
@@ -18,10 +18,7 @@ export function QuoteFormDialog({
   /** true cuando ya hubo una cotización rechazada/vencida (cambia el copy) */
   requote?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState<ActionResult<void> | null, FormData>(
-    enviarCotizacion,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(enviarCotizacion);
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -40,7 +37,7 @@ export function QuoteFormDialog({
         </FormAlert>
       )}
       <dialog ref={ref} aria-labelledby="cotizar-titulo">
-        <form action={formAction} className="space-y-4 p-5" noValidate>
+        <form {...formProps} className="space-y-4 p-5" noValidate>
           <input type="hidden" name="jobRequestId" value={jobRequestId} />
           <div>
             <h2 id="cotizar-titulo" className="text-lg font-bold text-ink-900">

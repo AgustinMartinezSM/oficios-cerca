@@ -20,7 +20,7 @@ export const pasoOficioSchema = z.strictObject({
 });
 
 export const pasoZonasSchema = z.strictObject({
-  baseCitySlug: z.string().min(1, "Elegí tu ciudad principal."),
+  baseCitySlug: z.string("Elegí tu ciudad principal.").min(1, "Elegí tu ciudad principal."),
   citySlugs: z
     .array(z.string().min(1))
     .min(1, "Elegí al menos una zona de trabajo.")

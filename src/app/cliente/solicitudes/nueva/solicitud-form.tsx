@@ -1,15 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
 import { Lock, Zap } from "lucide-react";
 import { clsx } from "clsx";
 import { crearSolicitud } from "@/server/actions/job-requests";
+import { useFormAction } from "@/hooks/use-form-action";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Select } from "@/components/ui/select";
 import { FormAlert } from "@/components/ui/form-alert";
-import type { ActionResult } from "@/types/actions";
 import type { CityRefDTO } from "@/types/dto";
 
 export function SolicitudForm({
@@ -21,14 +20,11 @@ export function SolicitudForm({
   categories: Array<{ slug: string; name: string }>;
   cities: CityRefDTO[];
 }) {
-  const [state, formAction, pending] = useActionState<ActionResult<void> | null, FormData>(
-    crearSolicitud,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(crearSolicitud);
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form {...formProps} className="space-y-5" noValidate>
       {state && !state.ok && (
         <FormAlert>
           {state.error} Tus datos siguen acá: corregí lo marcado y probá de nuevo.
@@ -40,6 +36,7 @@ export function SolicitudForm({
         label="¿Qué oficio necesitás?"
         name="categorySlug"
         defaultValue={categories[0]?.slug ?? ""}
+        error={fieldErrors?.categorySlug?.[0]}
         data-testid="solicitud-categoria"
       >
         {categories.map((c) => (
@@ -71,7 +68,14 @@ export function SolicitudForm({
         data-testid="solicitud-descripcion"
       />
 
-      <Select label="¿En qué ciudad?" name="citySlug" defaultValue="" required data-testid="solicitud-ciudad">
+      <Select
+        label="¿En qué ciudad?"
+        name="citySlug"
+        defaultValue=""
+        required
+        error={fieldErrors?.citySlug?.[0]}
+        data-testid="solicitud-ciudad"
+      >
         <option value="" disabled>
           Elegí tu ciudad
         </option>

@@ -2,7 +2,7 @@
 
 // Formularios del onboarding profesional (4 pasos, server action por paso).
 // También se reutilizan en /pro/perfil para editar cada sección (_next="perfil").
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Check, Lock } from "lucide-react";
 import { clsx } from "clsx";
@@ -12,11 +12,11 @@ import {
   guardarPasoZonas,
   publicarPerfil,
 } from "@/server/actions/professional-profile";
+import { useFormAction } from "@/hooks/use-form-action";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { FormAlert } from "@/components/ui/form-alert";
-import type { ActionResult } from "@/types/actions";
 import type { CategoryRefDTO, CityRefDTO } from "@/types/dto";
 
 const DAY_LABELS: Array<{ value: string; label: string }> = [
@@ -86,15 +86,12 @@ export function PasoOficioForm({
   categories: CategoryRefDTO[];
   defaults: { businessName: string; categorySlugs: string[]; yearsExperience: number };
 }) {
-  const [state, formAction, pending] = useActionState<ActionResult<never> | null, FormData>(
-    guardarPasoOficio,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(guardarPasoOficio);
   const [selectedCount, setSelectedCount] = useState(defaults.categorySlugs.length);
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form {...formProps} className="space-y-5" noValidate>
       {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
       {next && <input type="hidden" name="_next" value={next} />}
 
@@ -114,7 +111,7 @@ export function PasoOficioForm({
           ¿De qué trabajás? <span className="font-normal text-ink-500">(hasta 3 oficios)</span>
         </legend>
         {fieldErrors?.categorySlugs?.[0] && (
-          <p className="mt-1 text-xs font-medium text-danger" role="alert">
+          <p className="mt-1 text-xs font-medium text-danger" role="alert" data-field-error tabIndex={-1}>
             {fieldErrors.categorySlugs[0]}
           </p>
         )}
@@ -144,6 +141,7 @@ export function PasoOficioForm({
         label="Años de experiencia"
         name="yearsExperience"
         defaultValue={String(defaults.yearsExperience || "")}
+        error={fieldErrors?.yearsExperience?.[0]}
         data-testid="ob-years"
       >
         <option value="" disabled>
@@ -178,14 +176,11 @@ export function PasoZonasForm({
     availabilityWindows: string[];
   };
 }) {
-  const [state, formAction, pending] = useActionState<ActionResult<never> | null, FormData>(
-    guardarPasoZonas,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(guardarPasoZonas);
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form {...formProps} className="space-y-5" noValidate>
       {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
       {next && <input type="hidden" name="_next" value={next} />}
 
@@ -194,6 +189,7 @@ export function PasoZonasForm({
         name="baseCitySlug"
         defaultValue={defaults.baseCitySlug ?? ""}
         required
+        error={fieldErrors?.baseCitySlug?.[0]}
         data-testid="ob-base-city"
       >
         <option value="" disabled>
@@ -214,7 +210,7 @@ export function PasoZonasForm({
           Tu ciudad y las vecinas donde estés dispuesto a ir.
         </p>
         {fieldErrors?.citySlugs?.[0] && (
-          <p className="mt-1 text-xs font-medium text-danger" role="alert">
+          <p className="mt-1 text-xs font-medium text-danger" role="alert" data-field-error tabIndex={-1}>
             {fieldErrors.citySlugs[0]}
           </p>
         )}
@@ -245,7 +241,7 @@ export function PasoZonasForm({
       <fieldset>
         <legend className="text-sm font-medium text-ink-800">¿Qué días trabajás?</legend>
         {fieldErrors?.availabilityDays?.[0] && (
-          <p className="mt-1 text-xs font-medium text-danger" role="alert">
+          <p className="mt-1 text-xs font-medium text-danger" role="alert" data-field-error tabIndex={-1}>
             {fieldErrors.availabilityDays[0]}
           </p>
         )}
@@ -265,7 +261,7 @@ export function PasoZonasForm({
       <fieldset>
         <legend className="text-sm font-medium text-ink-800">¿En qué horarios?</legend>
         {fieldErrors?.availabilityWindows?.[0] && (
-          <p className="mt-1 text-xs font-medium text-danger" role="alert">
+          <p className="mt-1 text-xs font-medium text-danger" role="alert" data-field-error tabIndex={-1}>
             {fieldErrors.availabilityWindows[0]}
           </p>
         )}
@@ -296,15 +292,12 @@ export function PasoPresentacionForm({
 }: StepFormProps & {
   defaults: { bio: string; phone: string; phoneVisible: boolean };
 }) {
-  const [state, formAction, pending] = useActionState<ActionResult<never> | null, FormData>(
-    guardarPasoPresentacion,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(guardarPasoPresentacion);
   const [bioLength, setBioLength] = useState(defaults.bio.length);
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form {...formProps} className="space-y-5" noValidate>
       {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
       {next && <input type="hidden" name="_next" value={next} />}
 
@@ -371,13 +364,10 @@ export function PublicarForm({
   readyToPublish: boolean;
   missing: string[];
 }) {
-  const [state, formAction, pending] = useActionState<ActionResult<never> | null, FormData>(
-    publicarPerfil,
-    null
-  );
+  const { state, pending, formProps } = useFormAction(publicarPerfil);
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form {...formProps} className="space-y-5" noValidate>
       {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
 
       <dl className="divide-y divide-ink-100 rounded-xl border border-ink-200 bg-white">

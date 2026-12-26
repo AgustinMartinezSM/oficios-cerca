@@ -4,7 +4,7 @@ import { pesosSchema } from "@/validators/money";
 
 export const crearSolicitudSchema = z.strictObject({
   proSlug: z.string().min(1, "Elegí primero un profesional."),
-  categorySlug: z.string().min(1, "Elegí el oficio que necesitás."),
+  categorySlug: z.string("Elegí el oficio que necesitás.").min(1, "Elegí el oficio que necesitás."),
   title: z
     .string()
     .trim()
@@ -15,7 +15,7 @@ export const crearSolicitudSchema = z.strictObject({
     .trim()
     .min(20, "Contanos un poco más: mínimo 20 caracteres.")
     .max(1000, "Máximo 1000 caracteres."),
-  citySlug: z.string().min(1, "Elegí tu ciudad."),
+  citySlug: z.string("Elegí tu ciudad.").min(1, "Elegí tu ciudad."),
   approxAddress: z
     .string()
     .trim()
