@@ -1,5 +1,6 @@
 // Schemas de solicitudes de presupuesto. Strict: clientId/status/etc. NO existen acá.
 import { z } from "zod";
+import { pesosSchema } from "@/validators/money";
 
 export const crearSolicitudSchema = z.strictObject({
   proSlug: z.string().min(1, "Elegí primero un profesional."),
@@ -24,9 +25,12 @@ export const crearSolicitudSchema = z.strictObject({
   urgency: z.enum(["NORMAL", "URGENTE_24H"]),
   timeWindow: z.enum(["MANANA", "TARDE", "NOCHE", "FLEXIBLE"]),
   estimatedBudget: z
-    .union([z.literal(""), z.coerce.number().positive("Ingresá un precio válido, solo números.").max(99_999_999)])
+    .string()
+    .trim()
     .optional()
-    .transform((v) => (v === "" || v === undefined ? null : v)),
+    .transform((v) => v || undefined)
+    .pipe(pesosSchema.optional())
+    .transform((v) => v ?? null),
 });
 
 export const cancelarSolicitudSchema = z.strictObject({

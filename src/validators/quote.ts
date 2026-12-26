@@ -1,12 +1,10 @@
 // Schemas de cotizaciones. Strict.
 import { z } from "zod";
+import { pesosSchema } from "@/validators/money";
 
 export const enviarCotizacionSchema = z.strictObject({
   jobRequestId: z.string().min(1),
-  price: z.coerce
-    .number()
-    .positive("Ingresá un precio válido, solo números.")
-    .max(99_999_999, "El precio supera el máximo permitido."),
+  price: pesosSchema,
   description: z
     .string()
     .trim()

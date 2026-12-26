@@ -6,6 +6,7 @@ import { clsx } from "clsx";
 import { crearSolicitud } from "@/server/actions/job-requests";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Select } from "@/components/ui/select";
 import { FormAlert } from "@/components/ui/form-alert";
 import type { ActionResult } from "@/types/actions";
@@ -134,14 +135,12 @@ export function SolicitudForm({
         <option value="FLEXIBLE">Cualquier horario</option>
       </Select>
 
-      <Input
+      <MoneyInput
         id="sol-budget"
         label="Presupuesto estimado (opcional)"
         name="estimatedBudget"
-        type="number"
-        inputMode="numeric"
-        min={1}
-        placeholder="Ej.: 80000"
+        placeholder="Ej.: 80.000"
+        previewLabel="El profesional va a ver"
         hint="Si no sabés, dejalo vacío. El profesional te va a cotizar."
         error={fieldErrors?.estimatedBudget?.[0]}
       />

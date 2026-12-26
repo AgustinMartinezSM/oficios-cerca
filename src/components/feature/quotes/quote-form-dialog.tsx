@@ -6,6 +6,7 @@ import { FileText } from "lucide-react";
 import { enviarCotizacion } from "@/server/actions/quotes";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { FormAlert } from "@/components/ui/form-alert";
 import type { ActionResult } from "@/types/actions";
 
@@ -50,16 +51,13 @@ export function QuoteFormDialog({
             </p>
           </div>
           {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
-          <Input
+          <MoneyInput
             id="quote-price"
             label="Precio total"
             name="price"
-            type="number"
-            inputMode="numeric"
-            min={1}
             required
-            placeholder="Ej.: 85000"
-            hint="En pesos, sin puntos ni comas."
+            placeholder="Ej.: 85.000"
+            previewLabel="El cliente va a ver"
             error={state && !state.ok ? state.fieldErrors?.price?.[0] : undefined}
             data-testid="quote-price-input"
           />
