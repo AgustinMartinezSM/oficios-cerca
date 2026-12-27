@@ -7,10 +7,10 @@
 albañiles, pintores y más — buscando por oficio y ciudad. El cliente pide presupuesto gratis, el
 profesional cotiza, lo charlan por mensajes y el trabajo avanza con estados claros hasta la reseña.
 
-> **Estado: MVP en desarrollo activo — 8 de 11 hitos completados.**
+> **Estado: MVP en desarrollo activo — 9 de 11 hitos completados.**
 > El flujo principal funciona de punta a punta (buscar → pedir presupuesto → cotizar → aceptar →
-> ejecutar → mensajería). Faltan: escritura de reseñas, panel de administración y tests
-> end-to-end. Ver [Estado y hoja de ruta](#estado-y-hoja-de-ruta).
+> ejecutar → reseñar), y el equipo verifica profesionales y modera reportes desde su panel.
+> Faltan: gestión de usuarios y categorías, y tests end-to-end. Ver [Estado y hoja de ruta](#estado-y-hoja-de-ruta).
 
 <p align="center">
   <img src="docs/capturas/01-landing.png" alt="Landing de OficiosCerca con el buscador por oficio y ciudad" width="820">
@@ -153,7 +153,7 @@ reseñas — alcanza para recorrer la aplicación entera sin cargar nada a mano.
 ```bash
 npm run lint
 npm run typecheck
-npm run test        # 157 tests: unitarios + integración contra PostgreSQL real
+npm run test        # 175 tests: unitarios + integración contra PostgreSQL real
 npm run build
 ```
 
@@ -204,7 +204,7 @@ la capa de datos (por eso los datos siempre pasan por un DTO).
 
 ## Testing
 
-**157 tests** en dos niveles:
+**175 tests** en dos niveles:
 
 - **Unitarios** — lógica pura: máquina de estados, cálculo de puntuaciones, orden de resultados de
   búsqueda, distancia entre ciudades, validadores y las reglas de privacidad de los DTOs.
@@ -227,8 +227,8 @@ usa hoy para generar las capturas de este README (`node scripts/capturas.mjs`).
 | 6 | Solicitudes y cotizaciones | ✅ |
 | 7 | Paneles de cliente y profesional | ✅ |
 | 8 | Mensajería | ✅ |
-| 9 | Reseñas | ⏳ lectura lista, falta la escritura |
-| 10 | Panel de administración | ⏳ rutas protegidas, falta el contenido |
+| 9 | Reseñas | ✅ |
+| 10 | Panel de administración | ⏳ hoy, verificaciones, reportes y reseñas; faltan usuarios y categorías |
 | 11 | Tests end-to-end y auditoría de seguridad | ⏳ |
 
 Fuera del alcance de este MVP, anotado como posible evolución: pagos y monetización, difusión de una
