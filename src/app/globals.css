@@ -163,3 +163,15 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* Hojas para imprimir: tamaño A4 y con los colores del cartel */
+@page {
+  size: A4;
+  margin: 16mm;
+}
+@media print {
+  body {
+    background: #fff;
+    print-color-adjust: exact;
+  }
+}

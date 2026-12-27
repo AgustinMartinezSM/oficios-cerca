@@ -62,7 +62,7 @@ export function DashboardNav({ items }: { items: NavItem[] }) {
       {/* Mobile: bottom-nav fija */}
       <nav
         aria-label="Secciones"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-ink-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+        className="print:hidden fixed inset-x-0 bottom-0 z-30 flex border-t border-ink-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
       >
         {items.map((item) => {
           const Icon = ICONS[item.icon] ?? House;
@@ -87,7 +87,7 @@ export function DashboardNav({ items }: { items: NavItem[] }) {
         })}
       </nav>
       {/* Desktop: sidebar */}
-      <nav aria-label="Secciones" className="hidden w-56 shrink-0 md:block">
+      <nav aria-label="Secciones" className="hidden w-56 shrink-0 md:block print:hidden">
         <ul className="sticky top-20 space-y-1">
           {items.map((item) => {
             const Icon = ICONS[item.icon] ?? House;

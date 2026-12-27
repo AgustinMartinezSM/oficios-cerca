@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ExternalLink, LogOut } from "lucide-react";
+import { QrCode, ExternalLink, LogOut } from "lucide-react";
 import { requireProProfile } from "@/server/auth/guards";
 import { getOwnProfile } from "@/server/data/pro-profile";
 import { getCategoryRefs } from "@/server/data/categories";
@@ -60,6 +60,13 @@ export default async function ProPerfilPage() {
               className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4"
             >
               <ExternalLink aria-hidden className="size-4" /> Verlo como un cliente
+            </Link>
+            <Link
+              href="/pro/cartel"
+              className={buttonStyles({ variant: "light", className: "mt-2 flex w-fit" })}
+              data-testid="ir-a-cartel"
+            >
+              <QrCode aria-hidden className="size-5" /> Imprimir mi cartel con QR
             </Link>
           </div>
           <Cartel pro={profile.sign} className="block h-auto w-56 sm:w-full" />

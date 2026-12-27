@@ -23,7 +23,7 @@ export async function Navbar() {
   return (
     <>
       <DemoBar role={user?.role} />
-      <header className="sticky top-0 z-40 sobre-color bg-porton-800 text-cal">
+      <header className="print:hidden sticky top-0 z-40 sobre-color bg-porton-800 text-cal">
         <nav
           aria-label="Principal"
           className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6"

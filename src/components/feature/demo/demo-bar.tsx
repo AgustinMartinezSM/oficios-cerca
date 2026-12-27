@@ -5,7 +5,7 @@ import { DEMO_ACCOUNTS, isDemo } from "@/lib/demo";
 export function DemoBar({ role }: { role?: string }) {
   if (!isDemo()) return null;
   return (
-    <section aria-label="Demo" className="bg-crema text-ink-900" data-testid="demo-bar">
+    <section aria-label="Demo" className="print:hidden bg-crema text-ink-900" data-testid="demo-bar">
       <form
         action={entrarDemo}
         className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-1 sm:px-6"
