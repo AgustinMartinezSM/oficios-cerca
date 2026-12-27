@@ -11,7 +11,7 @@ const NAV = [
 ];
 
 export default async function ClienteLayout({ children }: { children: React.ReactNode }) {
-  // Capa 2 de defensa (además del middleware): guard real con DB.
+  // Capa 2 de defensa (además del proxy): guard real con DB.
   await requireRoleOrRedirect("CLIENTE");
   return (
     <div className="flex min-h-dvh flex-col">

@@ -1,4 +1,4 @@
-// Config edge-safe de Auth.js: SIN Prisma ni bcrypt (la usa el middleware).
+// Config edge-safe de Auth.js: SIN Prisma ni bcrypt (la usa el proxy).
 // La config completa (con Credentials) vive en ./index.ts.
 import type { NextAuthConfig } from "next-auth";
 

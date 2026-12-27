@@ -41,7 +41,7 @@ en el diseño, no en la letra chica.
 
 ## Stack
 
-Next.js 15 (App Router, Server Actions) · TypeScript estricto · Tailwind CSS v4 · Prisma 6 +
+Next.js 16 (App Router, Server Actions) · TypeScript estricto · Tailwind CSS v4 · Prisma 6 +
 PostgreSQL · Auth.js v5 (credenciales + JWT) · Zod · Vitest · Playwright
 
 **Sin dependencias externas para correrlo**: la base de datos es un PostgreSQL real embebido que se

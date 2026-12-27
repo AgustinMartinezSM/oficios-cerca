@@ -2,7 +2,7 @@
 
 Estas son las convenciones que sigue el proyecto. Conviene leerlas antes de tocar código: varias
 están forzadas por ESLint o por los tests, así que saltearlas rompe la verificación.
-Next.js 15 App Router + TypeScript estricto + Tailwind v4 + Prisma 6 + PostgreSQL + Auth.js v5.
+Next.js 16 App Router + TypeScript estricto + Tailwind v4 + Prisma 6 + PostgreSQL + Auth.js v5.
 
 ## Cómo levantar el entorno
 

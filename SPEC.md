@@ -213,7 +213,7 @@ Toda acción admin escribe en AdminActionLog (helper único, sin UI propia).
 Validación Zod `.strict()` server-side en toda mutación; guards de sesión/rol en la primera línea
 de cada action; ownership dentro del `where` de Prisma (anti-IDOR, 404 genérico); DTOs con
 `select` explícito (nunca entidades crudas al cliente); rol solo server-side; rate limiting en
-memoria; sin secretos en el repo; middleware solo como UX, nunca como barrera.
+memoria; sin secretos en el repo; proxy (antes middleware) solo como UX, nunca como barrera.
 
 ## 6. Matriz de autorización (resumen operativo)
 

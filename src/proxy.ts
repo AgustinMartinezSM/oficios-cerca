@@ -1,4 +1,4 @@
-// Middleware = SOLO UX (primera barrera). La autorización REAL vive en los
+// Proxy (antes "middleware") = SOLO UX (primera barrera). La autorización REAL vive en los
 // guards de cada layout y cada server action (defensa en profundidad, amenaza A9).
 import NextAuth from "next-auth";
 import { authConfig } from "@/server/auth/config";
