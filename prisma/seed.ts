@@ -77,7 +77,7 @@ const CLIENTS = [
   { email: "cliente6@oficios.local", name: "Verónica Aguirre", city: "buenos-aires" },
 ] as const;
 
-// ---------- Profesionales (24: 18 VERIFICADO / 4 PENDIENTE / 2 RECHAZADO) ----------
+// ---------- Profesionales (32: 26 VERIFICADO / 4 PENDIENTE / 2 RECHAZADO) ----------
 type ProSpec = {
   email: string; name: string; businessName: string; slug: string; bio: string;
   years: number; cats: string[]; base: string; areas: string[];
@@ -111,6 +111,15 @@ const PROS: ProSpec[] = [
   { email: "pro22@oficios.local", name: "Andrés Ibarra", businessName: "Cerrajería Ibarra", slug: "cerrajeria-ibarra", bio: "Cerrajero en Salta capital. Urgencias, cerraduras electrónicas y llaves codificadas.", years: 8, cats: ["cerrajeria"], base: "salta", areas: ["salta"], verif: "VERIFICADO", phoneVisible: true, urgent: true },
   { email: "pro23@oficios.local", name: "Luciana Prieto", businessName: "Durlock Prieto", slug: "durlock-prieto", bio: "Construcción en seco: tabiques, cielorrasos, revestimientos y pintura de terminación.", years: 6, cats: ["durlock", "pintura"], base: "santa-fe", areas: ["santa-fe"], verif: "PENDIENTE", phoneVisible: true },
   { email: "pro24@oficios.local", name: "Walter Leiva", businessName: "Refrigeración Leiva", slug: "refrigeracion-leiva", bio: "Service de heladeras comerciales y aires acondicionados.", years: 7, cats: ["aire-acondicionado", "electrodomesticos"], base: "neuquen", areas: ["neuquen"], verif: "RECHAZADO", phoneVisible: false, rejectNote: "Los datos de contacto no coinciden con los declarados. Revisalos y volvé a enviar la solicitud." },
+  // Varios del mismo oficio en la misma ciudad: hacen falta para pedir y comparar presupuestos.
+  { email: "pro25@oficios.local", name: "Nadia Olivera", businessName: "Electricidad del Puerto", slug: "electricidad-del-puerto", bio: "Electricista matriculada en Mar del Plata. Instalaciones que aguantan la humedad y el salitre, tableros y puesta a tierra.", years: 11, cats: ["electricidad", "montajes"], base: "mar-del-plata", areas: ["mar-del-plata"], verif: "VERIFICADO", phoneVisible: true, urgent: true },
+  { email: "pro26@oficios.local", name: "Tomás Roldán", businessName: "Instalaciones Roldán", slug: "instalaciones-roldan", bio: "Electricidad domiciliaria y de comercios. Paso el presupuesto por escrito y dejo el plano de lo que hago.", years: 8, cats: ["electricidad"], base: "mar-del-plata", areas: ["mar-del-plata"], verif: "VERIFICADO", phoneVisible: true },
+  { email: "pro27@oficios.local", name: "Cecilia Duarte", businessName: "Electro Duarte", slug: "electro-duarte", bio: "Electricidad y aire acondicionado. Arreglos chicos en el día y obras completas con fecha de entrega.", years: 5, cats: ["electricidad", "aire-acondicionado"], base: "mar-del-plata", areas: ["mar-del-plata"], verif: "VERIFICADO", phoneVisible: false },
+  { email: "pro28@oficios.local", name: "Raúl Ortega", businessName: "Plomería Ortega", slug: "plomeria-ortega", bio: "Pérdidas, destapaciones y baños completos en Mar del Plata. Detecto filtraciones sin romper de más.", years: 17, cats: ["plomeria"], base: "mar-del-plata", areas: ["mar-del-plata"], verif: "VERIFICADO", phoneVisible: true, urgent: true },
+  { email: "pro29@oficios.local", name: "Mónica Farías", businessName: "Gas y Agua Farías", slug: "gas-y-agua-farias", bio: "Gasista matriculada y plomera. Estufas, calefones y termotanques, con certificado de lo que instalo.", years: 13, cats: ["gas", "plomeria"], base: "mar-del-plata", areas: ["mar-del-plata"], verif: "VERIFICADO", phoneVisible: true },
+  { email: "pro30@oficios.local", name: "Iván Correa", businessName: "Sanitarios Correa", slug: "sanitarios-correa", bio: "Plomería y gas para casas y edificios. Coordino con el consorcio si hace falta cortar el agua.", years: 9, cats: ["plomeria", "gas"], base: "mar-del-plata", areas: ["mar-del-plata"], verif: "VERIFICADO", phoneVisible: true },
+  { email: "pro31@oficios.local", name: "Lorena Vidal", businessName: "Electricidad Vidal", slug: "electricidad-vidal", bio: "Instalaciones nuevas y recableados. El precio incluye materiales y garantía de un año por escrito.", years: 14, cats: ["electricidad"], base: "buenos-aires", areas: ["buenos-aires", "la-plata"], verif: "VERIFICADO", phoneVisible: true },
+  { email: "pro32@oficios.local", name: "Franco Mansilla", businessName: "Electro Mansilla", slug: "electro-mansilla", bio: "Electricista de barrio. Arreglos, tomas y luminarias, con horarios de tarde y sábados.", years: 4, cats: ["electricidad"], base: "buenos-aires", areas: ["buenos-aires"], verif: "VERIFICADO", phoneVisible: true },
 ];
 
 // ---------- Pool de reseñas (rating + comentario realista) ----------
@@ -143,6 +152,11 @@ const REVIEWS_PER_PRO: Record<string, number> = {
   "pintura-ferreyra": 3,
   "electro-medina": 2,
   "carpinteria-rios": 1,
+  "electricidad-del-puerto": 4,
+  "instalaciones-roldan": 2,
+  "plomeria-ortega": 5,
+  "gas-y-agua-farias": 3,
+  "electricidad-vidal": 4,
 };
 
 const HISTORICAL_TITLES = [
@@ -300,6 +314,7 @@ async function main() {
     quote?: { price: number; description: string; availability: string; estimatedTime?: string; status: "ENVIADA" | "ACEPTADA" | "RECHAZADA"; rejectReason?: string; expiredDaysAgo?: number };
     messages?: Array<{ from: "cliente" | "pro"; body: string; unread?: boolean }>;
     review?: { rating: number; comment: string; hidden?: boolean };
+    groupId?: string; // mismo pedido a varios profesionales
   };
 
   const createdRequests: Array<{ id: string; spec: ReqSpec }> = [];
@@ -317,6 +332,7 @@ async function main() {
         urgency: spec.urgency ?? "NORMAL", timeWindow: spec.timeWindow ?? "FLEXIBLE",
         estimatedBudget: spec.estimatedBudget ?? null,
         status: spec.status, cancelReason: spec.cancelReason ?? null,
+        groupId: spec.groupId ?? null,
         createdAt: created,
         // El último cambio de estado: sin esto, todo trabajo viejo figura terminado hoy.
         updatedAt: daysAgo(Math.max(spec.ageDays - 2, 0)),
@@ -367,6 +383,8 @@ async function main() {
     return req;
   }
 
+  const GRUPO_TOMAS = "seed-tomas";
+
   // ---------- 6a. Las 8 solicitudes del par seed (cliente@ ↔ profesional@) ----------
   await createRequest({
     clientEmail: "cliente@oficios.local", proSlug: "electricidad-perez", catSlug: "electricidad", citySlug: "buenos-aires",
@@ -376,7 +394,7 @@ async function main() {
   });
   await createRequest({
     clientEmail: "cliente@oficios.local", proSlug: "electricidad-perez", catSlug: "electricidad", citySlug: "buenos-aires",
-    title: "Instalar 4 tomas nuevas", status: "COTIZADA", ageDays: 3, estimatedBudget: 90000,
+    groupId: GRUPO_TOMAS, title: "Instalar 4 tomas nuevas", status: "COTIZADA", ageDays: 3, estimatedBudget: 90000,
     description: "Quiero agregar 4 tomas en el living y el escritorio (2 y 2). Las paredes son de ladrillo hueco. Tengo los módulos comprados, faltaría el resto del material.",
     quote: { price: 85000, description: "Incluye canalización, cableado normalizado y colocación de los 4 módulos. Materiales menores incluidos.", availability: "Puedo ir el jueves a la mañana", estimatedTime: "1 día", status: "ENVIADA" },
     messages: [
@@ -385,6 +403,21 @@ async function main() {
       { from: "cliente", body: "Listo, apenas pueda te las paso. ¿El jueves a qué hora podrías venir?" },
       { from: "pro", body: "Entre las 9 y las 10 estaría llegando. Te acabo de enviar la cotización, cualquier duda me decís.", unread: true },
     ],
+  });
+  // El mismo pedido a otros dos → prueba la comparación de presupuestos
+  const tomas = {
+    clientEmail: "cliente@oficios.local", catSlug: "electricidad", citySlug: "buenos-aires", groupId: GRUPO_TOMAS,
+    title: "Instalar 4 tomas nuevas", status: "COTIZADA" as const, ageDays: 3, estimatedBudget: 90000,
+    description: "Quiero agregar 4 tomas en el living y el escritorio (2 y 2). Las paredes son de ladrillo hueco. Tengo los módulos comprados, faltaría el resto del material.",
+  };
+  await createRequest({
+    ...tomas, proSlug: "electricidad-vidal",
+    quote: { price: 98000, description: "Precio cerrado con todos los materiales, terminación de pared lista para pintar y garantía de un año por escrito.", availability: "Mañana a las 8", estimatedTime: "1 día", status: "ENVIADA" },
+  });
+  await createRequest({
+    ...tomas, proSlug: "electro-mansilla",
+    quote: { price: 62000, description: "Solo mano de obra. Los cables y caños se compran aparte, te paso la lista. No incluye arreglar la pared.", availability: "El sábado a la tarde", estimatedTime: "2 tardes", status: "ENVIADA" },
+    messages: [{ from: "pro", body: "Hola Carla, ¿las paredes tienen caño pasado o hay que picar?", unread: true }],
   });
   await createRequest({
     clientEmail: "cliente@oficios.local", proSlug: "electricidad-perez", catSlug: "electricidad", citySlug: "buenos-aires",
