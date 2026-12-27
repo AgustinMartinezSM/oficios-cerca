@@ -19,7 +19,7 @@ const ROLES = [
     value: "PROFESIONAL",
     icon: HardHat,
     title: "Ofrezco mis servicios",
-    subtitle: "Soy profesional: quiero recibir solicitudes de clientes.",
+    subtitle: "Soy profesional: quiero recibir pedidos de clientes.",
   },
 ] as const;
 
@@ -35,7 +35,7 @@ function PasswordChecklist({ password }: { password: string }) {
       {rules.map((rule) => (
         <li
           key={rule.text}
-          className={clsx("flex items-center gap-1.5 text-xs", rule.ok ? "text-trust-700" : "text-ink-500")}
+          className={clsx("flex items-center gap-1.5 text-xs", rule.ok ? "text-trust-700" : "text-ink-600")}
         >
           <Check aria-hidden className={clsx("size-3.5", rule.ok ? "opacity-100" : "opacity-30")} />
           {rule.text}
@@ -90,7 +90,7 @@ export function RegistroForm({
                   <role.icon aria-hidden className="size-4 text-brand-600" />
                   {role.title}
                 </span>
-                <span className="mt-0.5 block text-xs leading-snug text-ink-500">{role.subtitle}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-ink-600">{role.subtitle}</span>
               </span>
             </label>
           ))}
@@ -143,7 +143,7 @@ export function RegistroForm({
       >
         Crear cuenta
       </Button>
-      <p className="text-center text-xs text-ink-500">
+      <p className="text-center text-xs text-ink-600">
         Tus datos están protegidos: tu email nunca se muestra en público.
       </p>
     </form>

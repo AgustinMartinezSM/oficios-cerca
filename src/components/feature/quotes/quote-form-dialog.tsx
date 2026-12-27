@@ -29,11 +29,11 @@ export function QuoteFormDialog({
     <>
       <Button onClick={() => ref.current?.showModal()} fullWidth data-testid="abrir-cotizar">
         <FileText aria-hidden className="size-4" />
-        {requote ? "Enviar un presupuesto actualizado" : "Enviar cotización"}
+        {requote ? "Enviar un presupuesto actualizado" : "Pasarle mi precio"}
       </Button>
       {state?.ok && (
         <FormAlert kind="success">
-          Cotización enviada. Le avisamos al cliente — te va a responder por acá.
+          Presupuesto enviado. El cliente te va a responder por acá.
         </FormAlert>
       )}
       <dialog ref={ref} aria-labelledby="cotizar-titulo">
@@ -89,7 +89,7 @@ export function QuoteFormDialog({
               Volver
             </Button>
             <Button type="submit" loading={pending} loadingText="Enviando…" data-testid="quote-submit">
-              Enviar cotización
+              Enviar presupuesto
             </Button>
           </div>
         </form>

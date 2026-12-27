@@ -22,10 +22,10 @@ export default async function AuthErrorPage({
   const message = MESSAGES[code] ?? MESSAGES.Default;
 
   return (
-    <div className="rounded-xl border border-danger-border bg-danger-soft p-6 text-center">
+    <div className="rounded-md bg-cal p-6 text-center shadow-raised sm:p-8">
       <AlertCircle aria-hidden className="mx-auto size-8 text-danger" />
-      <h1 className="mt-2 font-semibold text-ink-900">No pudimos completar el ingreso</h1>
-      <p className="mt-1 text-sm text-ink-600">{message}</p>
+      <h1 className="mt-2 font-display text-2xl text-ink-900">No pudimos completar el ingreso</h1>
+      <p className="mt-1 text-ink-600">{message}</p>
       <Link href="/auth/login" className={buttonStyles({ variant: "secondary", className: "mt-4" })}>
         Volver a intentar
       </Link>

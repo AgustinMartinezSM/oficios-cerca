@@ -24,7 +24,7 @@ export function RatingSummary({ avg, count, ratings }: RatingSummaryProps) {
             />
           ))}
         </div>
-        <p className="mt-1 text-sm text-ink-600">
+        <p className="mt-1 text-ink-600">
           {count} {count === 1 ? "reseña" : "reseñas"}
         </p>
       </div>

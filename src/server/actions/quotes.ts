@@ -96,8 +96,8 @@ export async function enviarCotizacion(
           ok: false as const,
           error:
             existingStatus === "ENVIADA"
-              ? "Ya enviaste una cotización para esta solicitud. Esperá la respuesta del cliente."
-              : "Esta solicitud ya no se puede cotizar.",
+              ? "Ya enviaste un presupuesto para este pedido. Esperá la respuesta del cliente."
+              : "Este pedido ya no acepta presupuestos.",
         };
       }
 

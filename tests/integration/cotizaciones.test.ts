@@ -73,7 +73,7 @@ describe("enviarCotizacion (AC 6)", () => {
     await enviarCotizacion(null, fd({ jobRequestId: request.id, ...quoteBase }));
     const second = await enviarCotizacion(null, fd({ jobRequestId: request.id, ...quoteBase, price: "90000" }));
     expect(second.ok).toBe(false);
-    if (!second.ok) expect(second.error).toContain("Ya enviaste una cotización");
+    if (!second.ok) expect(second.error).toContain("Ya enviaste un presupuesto");
     expect(await db.quote.count()).toBe(1);
   });
 });

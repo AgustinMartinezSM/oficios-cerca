@@ -31,10 +31,10 @@ export default async function AdminResenasPage({
   const hecho = HECHO[String(sp.hecho)];
 
   return (
-    <div className="space-y-5">
+    <div className="max-w-3xl space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-ink-900">Reseñas</h1>
-        <p className="mt-1 text-sm text-ink-600">
+        <h1 className="font-display text-3xl text-ink-900">Reseñas</h1>
+        <p className="mt-1 text-ink-600">
           Ocultá solo las que tengan insultos, datos privados o no hablen del trabajo. Una mala
           puntuación no alcanza.
         </p>
@@ -72,8 +72,8 @@ export default async function AdminResenasPage({
                   </Link>
                   <Stars rating={r.rating} />
                 </div>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-800">{r.comment}</p>
-                <p className="mt-1.5 text-xs text-ink-600">
+                <p className="mt-2 whitespace-pre-wrap leading-relaxed text-ink-800">{r.comment}</p>
+                <p className="mt-1.5 text-sm text-ink-600">
                   {r.authorName} por “{r.jobTitle}” · {formatRelativeDate(r.createdAt)}
                 </p>
                 {r.hiddenReason && (

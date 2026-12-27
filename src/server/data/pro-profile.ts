@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
+import { toSignDTO } from "@/lib/dto";
 import { profileCompleteness, type CompletenessResult } from "@/lib/profile-completeness";
 
 /** Perfil PROPIO del profesional (vista de dueño: incluye estado real y motivo de rechazo). */
@@ -22,7 +23,10 @@ export async function getOwnProfile(profileId: string) {
       ratingAvg: true,
       ratingCount: true,
       baseCity: { select: { slug: true, name: true } },
-      categories: { select: { category: { select: { slug: true, name: true } } } },
+      categories: {
+        orderBy: { category: { sortOrder: "asc" } },
+        select: { category: { select: { slug: true, name: true } } },
+      },
       serviceAreas: { select: { city: { select: { slug: true, name: true } } } },
       verificationRequests: {
         orderBy: { createdAt: "desc" },
@@ -37,6 +41,7 @@ export async function getOwnProfile(profileId: string) {
   return {
     id: p.id,
     businessName: p.businessName,
+    sign: toSignDTO(p),
     slug: p.slug,
     bio: p.bio,
     signPhrase: p.signPhrase,

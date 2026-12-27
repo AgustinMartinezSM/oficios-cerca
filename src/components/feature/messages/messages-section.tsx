@@ -28,7 +28,7 @@ export function MessagesSection({
 
       <div className="mt-3 space-y-3 rounded-xl border border-ink-200 bg-white p-4 shadow-card">
         {conversation.messages.length === 0 ? (
-          <p className="flex items-center gap-2 py-4 text-sm text-ink-500">
+          <p className="flex items-center gap-2 py-4 text-sm text-ink-600">
             <MessageCircle aria-hidden className="size-4 text-ink-400" />
             Todavía no hay mensajes. Escribí para coordinar detalles.
           </p>
@@ -43,7 +43,7 @@ export function MessagesSection({
                   )}
                 >
                   <p className="whitespace-pre-wrap text-sm leading-relaxed">{m.body}</p>
-                  <p className={clsx("mt-0.5 text-[11px]", m.mine ? "text-brand-100" : "text-ink-500")}>
+                  <p className={clsx("mt-0.5 text-[11px]", m.mine ? "text-brand-100" : "text-ink-600")}>
                     {m.mine ? "Vos" : m.senderName} · {formatRelativeDate(m.createdAt)}
                   </p>
                 </div>
@@ -55,7 +55,7 @@ export function MessagesSection({
         {conversation.open ? (
           <MessageComposer jobRequestId={jobRequestId} />
         ) : (
-          <p className="rounded-lg bg-ink-100 p-3 text-sm text-ink-500">
+          <p className="rounded-lg bg-ink-100 p-3 text-sm text-ink-600">
             Esta conversación está cerrada porque el pedido se canceló.
           </p>
         )}

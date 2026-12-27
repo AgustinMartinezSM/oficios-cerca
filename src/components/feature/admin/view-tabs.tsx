@@ -16,10 +16,10 @@ export function ViewTabs({ tabs, active, basePath }: { tabs: ViewTab[]; active: 
           href={i === 0 ? basePath : `${basePath}?ver=${tab.value}`}
           aria-current={active === tab.value ? "page" : undefined}
           className={clsx(
-            "whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors",
+            "whitespace-nowrap border-b-2 px-3 py-2.5 font-medium transition-colors",
             active === tab.value
               ? "border-brand-600 text-brand-700"
-              : "border-transparent text-ink-500 hover:text-ink-800"
+              : "border-transparent text-ink-600 hover:text-ink-800"
           )}
         >
           {tab.label}

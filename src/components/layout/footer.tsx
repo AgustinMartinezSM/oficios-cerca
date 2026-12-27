@@ -31,7 +31,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="border-t border-porton-600 py-4 text-center text-xs text-porton-50">
-        OficiosCerca — hecho en Argentina
+        OficiosCerca, hecho en Argentina
       </div>
     </footer>
   );

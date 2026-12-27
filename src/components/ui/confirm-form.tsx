@@ -73,10 +73,10 @@ export function ConfirmForm({
             <input key={name} type="hidden" name={name} value={value} />
           ))}
           <div>
-            <h2 id={titleId} className="text-lg font-bold text-ink-900">
+            <h2 id={titleId} className="font-display text-xl text-ink-900">
               {title}
             </h2>
-            <p className="mt-1 text-sm text-ink-600">{description}</p>
+            <p className="mt-1 text-ink-600">{description}</p>
           </div>
           {field && (
             <Textarea

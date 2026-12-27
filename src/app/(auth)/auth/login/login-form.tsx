@@ -47,7 +47,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
           type="button"
           onClick={() => setShowPassword((v) => !v)}
           aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-          className="absolute right-3 top-[34px] text-ink-500 hover:text-ink-800"
+          className="absolute right-3 top-[34px] text-ink-600 hover:text-ink-800"
         >
           {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
         </button>

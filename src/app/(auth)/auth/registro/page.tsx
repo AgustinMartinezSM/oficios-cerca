@@ -16,9 +16,9 @@ export default async function RegistroPage({
   const callbackUrl = safeCallbackPath(raw, "");
 
   return (
-    <div className="rounded-xl border border-ink-200 bg-white p-6 shadow-card">
-      <h1 className="text-xl font-bold text-ink-900">Creá tu cuenta gratis</h1>
-      <p className="mt-1 text-sm text-ink-500">
+    <div className="rounded-md bg-cal p-6 shadow-raised sm:p-8">
+      <h1 className="font-display text-2xl text-ink-900">Creá tu cuenta gratis</h1>
+      <p className="mt-1 text-ink-600">
         {isQuoteRequestPath(callbackUrl)
           ? "Creala en menos de un minuto y seguís con el pedido de presupuesto."
           : "En menos de un minuto. Sin tarjetas ni costos ocultos."}

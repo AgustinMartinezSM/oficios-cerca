@@ -10,7 +10,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   if (user) redirect(HOME_BY_ROLE[user.role] ?? "/");
 
   return (
-    <div className="flex min-h-dvh flex-col bg-cal">
+    <div className="porton flex min-h-dvh flex-col">
       <header className="flex h-14 items-center justify-center bg-porton-800 text-cal sobre-color">
         <Link href="/" aria-label="OficiosCerca, ir al inicio">
           <Wordmark className="text-lg" />

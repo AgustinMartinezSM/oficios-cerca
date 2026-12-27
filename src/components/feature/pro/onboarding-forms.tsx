@@ -2,7 +2,7 @@
 
 // Formularios del onboarding profesional (4 pasos, server action por paso).
 // También se reutilizan en /pro/perfil para editar cada sección (_next="perfil").
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Lock } from "lucide-react";
 import { clsx } from "clsx";
@@ -18,7 +18,8 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { FormAlert } from "@/components/ui/form-alert";
 import type { CategoryRefDTO, CityRefDTO } from "@/types/dto";
-import { SIGN_PHRASE_MAX } from "@/lib/cartel";
+import { Cartel } from "@/components/feature/cartel/cartel";
+import { SIGN_PHRASE_MAX, type SignInput } from "@/lib/cartel";
 
 const DAY_LABELS: Array<{ value: string; label: string }> = [
   { value: "lun", label: "Lunes" },
@@ -73,7 +74,19 @@ function CheckboxChip({
   );
 }
 
+/** El cartel, tal como lo van a ver los clientes, mientras se completan los datos. */
+function CartelPreview({ sign }: { sign: SignInput }) {
+  return (
+    <div className="rounded-md bg-crema p-4" data-testid="cartel-previa">
+      <p className="font-semibold text-ink-900">Así se ve tu cartel</p>
+      <Cartel pro={sign} className="mx-auto mt-2 block h-auto w-full max-w-xs" />
+    </div>
+  );
+}
+
 interface StepFormProps {
+  /** Para mostrar el cartel mientras se edita. Antes de publicar, el nombre todavía le cambia los colores. */
+  sign?: SignInput;
   /** "perfil" cuando se edita desde /pro/perfil (vuelve ahí en vez de al paso siguiente) */
   next?: "perfil";
 }
@@ -83,12 +96,14 @@ export function PasoOficioForm({
   categories,
   defaults,
   next,
+  sign,
 }: StepFormProps & {
   categories: CategoryRefDTO[];
   defaults: { businessName: string; categorySlugs: string[]; yearsExperience: number };
 }) {
   const { state, pending, formProps } = useFormAction(guardarPasoOficio);
-  const [selectedCount, setSelectedCount] = useState(defaults.categorySlugs.length);
+  const [selected, setSelected] = useState(defaults.categorySlugs);
+  const [name, setName] = useState(defaults.businessName);
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (
@@ -104,12 +119,23 @@ export function PasoOficioForm({
         hint="Es el nombre que van a ver los clientes. Puede ser tu nombre o el de tu emprendimiento."
         error={fieldErrors?.businessName?.[0]}
         required
+        onChange={(e) => setName(e.target.value)}
         data-testid="ob-business-name"
       />
 
+      {sign && (
+        <CartelPreview
+          sign={{
+            ...sign,
+            businessName: name.trim() || defaults.businessName,
+            categories: categories.filter((c) => selected.includes(c.slug)),
+          }}
+        />
+      )}
+
       <fieldset>
         <legend className="text-sm font-medium text-ink-800">
-          ¿De qué trabajás? <span className="font-normal text-ink-500">(hasta 3 oficios)</span>
+          ¿De qué trabajás? <span className="font-normal text-ink-600">(hasta 3 oficios)</span>
         </legend>
         {fieldErrors?.categorySlugs?.[0] && (
           <p className="mt-1 text-xs font-medium text-danger" role="alert" data-field-error tabIndex={-1}>
@@ -126,13 +152,15 @@ export function PasoOficioForm({
                 value={cat.slug}
                 label={cat.name}
                 defaultChecked={isChecked}
-                onChange={(checked) => setSelectedCount((c) => c + (checked ? 1 : -1))}
+                onChange={(checked) =>
+                  setSelected((s) => (checked ? [...s, cat.slug] : s.filter((slug) => slug !== cat.slug)))
+                }
               />
             );
           })}
         </div>
-        {selectedCount >= 3 && (
-          <p className="mt-1.5 text-xs text-ink-500">
+        {selected.length >= 3 && (
+          <p className="mt-1.5 text-xs text-ink-600">
             Llegaste al máximo de 3 oficios. Destildá uno si querés cambiar.
           </p>
         )}
@@ -205,9 +233,9 @@ export function PasoZonasForm({
 
       <fieldset>
         <legend className="text-sm font-medium text-ink-800">
-          ¿A qué otras ciudades vas? <span className="font-normal text-ink-500">(opcional, hasta 5)</span>
+          ¿A qué otras ciudades vas? <span className="font-normal text-ink-600">(opcional, hasta 5)</span>
         </legend>
-        <p className="mt-0.5 text-xs text-ink-500">
+        <p className="mt-0.5 text-xs text-ink-600">
           Tu ciudad principal ya cuenta. Marcá las vecinas donde también tomes trabajos.
         </p>
         {fieldErrors?.citySlugs?.[0] && (
@@ -290,12 +318,22 @@ export function PasoZonasForm({
 export function PasoPresentacionForm({
   defaults,
   next,
+  sign,
 }: StepFormProps & {
   defaults: { bio: string; signPhrase: string; phone: string; phoneVisible: boolean };
 }) {
   const { state, pending, formProps } = useFormAction(guardarPasoPresentacion);
+  const [phrase, setPhrase] = useState(defaults.signPhrase);
   const [bioLength, setBioLength] = useState(defaults.bio.length);
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
+
+  // Con conexión lenta se puede escribir antes de que cargue el código
+  const bioRef = useRef<HTMLTextAreaElement>(null);
+  const phraseRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (bioRef.current) setBioLength(bioRef.current.value.length);
+    if (phraseRef.current) setPhrase(phraseRef.current.value);
+  }, []);
 
   return (
     <form {...formProps} className="space-y-5" noValidate>
@@ -304,6 +342,7 @@ export function PasoPresentacionForm({
 
       <div>
         <Textarea
+          ref={bioRef}
           id="ob-bio"
           label="Contá quién sos y cómo trabajás"
           name="bio"
@@ -315,12 +354,13 @@ export function PasoPresentacionForm({
           onChange={(e) => setBioLength(e.target.value.length)}
           data-testid="ob-bio"
         />
-        <p className={clsx("mt-1 text-right text-xs tabular", bioLength < 50 ? "text-ink-500" : "text-trust-700")}>
+        <p className={clsx("mt-1 text-right text-xs tabular", bioLength < 50 ? "text-ink-600" : "text-trust-700")}>
           {bioLength < 50 ? `${bioLength}/50 caracteres (mínimo)` : `${bioLength}/600`}
         </p>
       </div>
 
       <Input
+        ref={phraseRef}
         id="ob-frase"
         label="La frase de tu cartel (opcional)"
         name="signPhrase"
@@ -329,8 +369,11 @@ export function PasoPresentacionForm({
         placeholder="Ej.: Tableros y puesta a tierra"
         hint="Va pintada abajo de tu nombre. Corta y concreta: qué hacés o qué te distingue."
         error={fieldErrors?.signPhrase?.[0]}
+        onChange={(e) => setPhrase(e.target.value)}
         data-testid="ob-frase"
       />
+
+      {sign && <CartelPreview sign={{ ...sign, phrase: phrase.trim() || null }} />}
 
       <Input
         id="ob-phone"
@@ -353,7 +396,7 @@ export function PasoPresentacionForm({
         />
         <span>
           Mostrar mi teléfono en el perfil público
-          <span className="mt-0.5 flex items-center gap-1 text-xs font-normal text-ink-500">
+          <span className="mt-0.5 flex items-center gap-1 text-xs font-normal text-ink-600">
             <Lock aria-hidden className="size-3.5" />
             Si lo ocultás, los clientes te contactan solo por la app.
           </span>
@@ -369,10 +412,12 @@ export function PasoPresentacionForm({
 
 // ---------- Paso 4: Revisá y publicá ----------
 export function PublicarForm({
+  sign,
   resumen,
   readyToPublish,
   missing,
 }: {
+  sign: SignInput;
   resumen: Array<{ label: string; value: string }>;
   readyToPublish: boolean;
   missing: string[];
@@ -383,20 +428,22 @@ export function PublicarForm({
     <form {...formProps} className="space-y-5" noValidate>
       {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
 
+      <Cartel pro={sign} className="cuelga mx-auto block h-auto w-full max-w-md" />
+
       <dl className="divide-y divide-ink-100 rounded-xl border border-ink-200 bg-white">
         {resumen.map((item) => (
           <div key={item.label} className="flex items-start justify-between gap-4 px-4 py-3">
-            <dt className="text-sm text-ink-500">{item.label}</dt>
+            <dt className="text-sm text-ink-600">{item.label}</dt>
             <dd className="max-w-[60%] text-right text-sm font-medium text-ink-800">{item.value}</dd>
           </div>
         ))}
       </dl>
 
       {readyToPublish ? (
-        <div className="rounded-lg border border-warning/20 bg-warning-soft p-3 text-sm text-ink-800">
-          Al publicar, tu perfil <strong>aparece en las búsquedas de tu zona</strong>. La insignia{" "}
-          <strong>Verificado</strong> la revisa nuestro equipo y puede demorar unos días — te
-          avisamos el resultado en tu panel.
+        <div className="rounded-lg bg-crema p-4 text-ink-800">
+          Al publicar, tu perfil <strong>aparece en las búsquedas de tu zona</strong>. La chapita de{" "}
+          <strong>Verificado</strong> la revisa nuestro equipo y puede demorar unos días. El
+          resultado lo ves en tu panel.
         </div>
       ) : (
         <div className="rounded-lg border border-danger-border bg-danger-soft p-3 text-sm text-ink-800">
@@ -422,7 +469,7 @@ export function PublicarForm({
         data-testid="ob-publicar"
       >
         <Check aria-hidden className="size-5" />
-        Publicar mi perfil
+        Colgar mi cartel
       </Button>
     </form>
   );

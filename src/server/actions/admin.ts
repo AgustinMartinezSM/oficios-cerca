@@ -99,7 +99,7 @@ export async function verificarProfesional(
     await getEmailProvider().send({
       to: pro.user.email,
       subject: "Tu perfil ya está verificado",
-      text: `Hola ${pro.user.name.split(" ")[0]}:\nRevisamos tus datos y desde ahora tu perfil muestra la insignia Verificado.`,
+      text: `Hola ${pro.user.name.split(" ")[0]}:\nRevisamos tus datos y desde ahora tu perfil muestra la chapita de Verificado.`,
     });
     revalidateAll();
   } catch (err) {

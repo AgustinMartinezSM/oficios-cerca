@@ -46,7 +46,7 @@ export function RefreshMessages() {
     <button
       type="button"
       onClick={() => router.refresh()}
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-ink-600 hover:bg-ink-100 hover:text-ink-800"
     >
       <RefreshCw aria-hidden className="size-3.5" />
       Actualizar mensajes

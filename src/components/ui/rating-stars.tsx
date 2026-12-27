@@ -38,7 +38,7 @@ export function RatingStars({ avg, count, size = "sm", showCount = true }: Ratin
       <span className={clsx("tabular font-semibold text-ink-800", size === "sm" ? "text-sm" : "text-base")}>
         {formatRating(avg)}
       </span>
-      {showCount && <span className="text-sm text-ink-500">({count})</span>}
+      {showCount && <span className="text-sm text-ink-600">({count})</span>}
     </span>
   );
 }

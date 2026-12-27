@@ -52,7 +52,9 @@ export default async function NuevaSolicitudPage({
   return (
     <div className="space-y-6">
       <PortonHeader>
-        <h1 className="mt-1 font-display text-3xl leading-[1.1] text-balance sm:text-4xl">Contanos qué necesitás</h1>
+        <h1 className="mt-1 font-display text-3xl leading-[1.1] text-balance sm:text-4xl">
+          Contanos qué necesitás
+        </h1>
         <p className="mt-2 max-w-[52ch] text-lg">
           No hace falta que sea perfecto: si algo no se entiende, te preguntan por mensajes.
         </p>
@@ -60,7 +62,11 @@ export default async function NuevaSolicitudPage({
 
       <div className="max-w-2xl">
         <SolicitudForm
-          pro={{ slug: professional.slug, businessName: professional.businessName, sign: toSignDTO(professional) }}
+          pro={{
+            slug: professional.slug,
+            businessName: professional.businessName,
+            sign: toSignDTO(professional),
+          }}
           categories={proCategories}
           cities={proCities}
           alternatives={alternatives}

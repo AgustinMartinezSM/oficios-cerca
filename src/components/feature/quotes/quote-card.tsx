@@ -27,10 +27,10 @@ export function QuoteCard({
   const statusInfo = QUOTE_STATUS[quote.status];
   return (
     <Card className="p-4">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div>
           <p className="text-ink-600">Presupuesto {professionalName ? `de ${professionalName}` : ""}</p>
-          <p className="font-display text-4xl text-ink-900" data-testid="quote-price">
+          <p className="font-display whitespace-nowrap text-3xl sm:text-4xl text-ink-900" data-testid="quote-price">
             {formatMoney(quote.price)}
           </p>
         </div>

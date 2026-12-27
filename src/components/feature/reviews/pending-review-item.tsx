@@ -13,7 +13,7 @@ export function PendingReviewItem({ item }: { item: PendingReviewDTO }) {
         <Avatar name={item.professionalName} imageUrl={item.professionalAvatarUrl} size="sm" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-ink-900">{item.title}</p>
-          <p className="truncate text-xs text-ink-500">
+          <p className="truncate text-xs text-ink-600">
             con {item.professionalName} · terminado {formatRelativeDate(item.finishedAt)}
           </p>
         </div>

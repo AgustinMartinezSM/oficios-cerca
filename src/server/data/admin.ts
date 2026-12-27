@@ -1,5 +1,7 @@
 import "server-only";
 import { db } from "@/server/db";
+import type { SignInput } from "@/lib/cartel";
+import { toSignDTO } from "@/lib/dto";
 import type { REPORT_REASON, REPORT_STATUS, VerificationStatus } from "@/lib/constants";
 
 // Vistas del equipo: el rol ADMIN sí ve email y motivos internos (SPEC §7).
@@ -87,6 +89,7 @@ export interface VerificationItem {
   categories: string[];
   cities: string[];
   openReports: number;
+  sign: SignInput;
 }
 
 /** Pendientes: primero quien más espera. Historial: lo último que se revisó. */
@@ -106,11 +109,16 @@ export async function getVerifications(ver: "pendientes" | "historial", take = A
         select: {
           slug: true,
           businessName: true,
+          signPhrase: true,
+          verificationStatus: true,
           phone: true,
           bio: true,
           yearsExperience: true,
           user: { select: { name: true, email: true } },
-          categories: { select: { category: { select: { name: true } } } },
+          categories: {
+            orderBy: { category: { sortOrder: "asc" } },
+            select: { category: { select: { slug: true, name: true } } },
+          },
           serviceAreas: { select: { city: { select: { name: true } } } },
           _count: { select: { reports: { where: { status: "ABIERTO" } } } },
         },
@@ -134,6 +142,7 @@ export async function getVerifications(ver: "pendientes" | "historial", take = A
     categories: p.categories.map((c) => c.category.name),
     cities: p.serviceAreas.map((a) => a.city.name),
     openReports: p._count.reports,
+    sign: toSignDTO(p),
   }));
 }
 

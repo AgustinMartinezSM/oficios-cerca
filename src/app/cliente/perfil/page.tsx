@@ -20,8 +20,8 @@ export default async function ClientePerfilPage() {
   return (
     <div className="mx-auto max-w-md space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-ink-900">Mi cuenta</h1>
-        <p className="mt-1 text-sm text-ink-500">Tus datos, visibles solo para vos.</p>
+        <h1 className="font-display text-3xl text-ink-900">Mi cuenta</h1>
+        <p className="mt-1 text-ink-600">Tus datos, visibles solo para vos.</p>
       </div>
 
       <Card className="space-y-4 p-5">
@@ -29,24 +29,23 @@ export default async function ClientePerfilPage() {
           <Avatar name={account.name} size="lg" />
           <div>
             <p className="text-lg font-semibold text-ink-900">{account.name}</p>
-            <p className="text-sm text-ink-500">Cliente</p>
+            <p className="text-sm text-ink-600">Cliente</p>
           </div>
         </div>
         <dl className="space-y-2 border-t border-ink-100 pt-4 text-sm">
           <div>
-            <dt className="text-ink-500">Email</dt>
+            <dt className="text-ink-600">Email</dt>
             <dd className="font-medium text-ink-800">{account.email}</dd>
           </div>
           <div>
-            <dt className="text-ink-500">Miembro desde</dt>
+            <dt className="text-ink-600">Miembro desde</dt>
             <dd className="font-medium text-ink-800">
               {new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(account.createdAt)}
             </dd>
           </div>
         </dl>
-        <p className="rounded-lg bg-ink-100 p-3 text-xs text-ink-500">
-          Tu email nunca se muestra en público ni se comparte con los profesionales. El cambio de
-          contraseña va a estar disponible próximamente.
+        <p className="rounded-lg bg-ink-100 p-3 text-xs text-ink-600">
+          Tu email nunca se muestra en público ni se comparte con los profesionales.
         </p>
       </Card>
 

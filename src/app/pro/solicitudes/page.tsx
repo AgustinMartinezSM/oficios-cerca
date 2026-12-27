@@ -9,7 +9,7 @@ import { RequestListTabs, parseListTab } from "@/components/feature/requests/lis
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Solicitudes recibidas" };
+export const metadata: Metadata = { title: "Pedidos recibidos" };
 
 export default async function ProSolicitudesPage({
   searchParams,
@@ -23,11 +23,11 @@ export default async function ProSolicitudesPage({
   const requests = await getProRequests(ctx.profileId, ctx.user.id, tab);
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-ink-900">Solicitudes recibidas</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          Clientes que te pidieron presupuesto. Respondé rápido: mejora tu reputación.
+        <h1 className="font-display text-3xl text-ink-900">Pedidos recibidos</h1>
+        <p className="mt-1 text-ink-600">
+          Clientes que te pidieron precio. Si respondés en el día, tu perfil lo muestra.
         </p>
       </div>
 
@@ -36,8 +36,8 @@ export default async function ProSolicitudesPage({
       {requests.length === 0 ? (
         <EmptyState
           icon={Inbox}
-          title="Todavía no recibiste solicitudes."
-          description="Cuando un cliente te contacte, las vas a ver acá. Un perfil completo y verificado aparece mejor en las búsquedas."
+          title="Todavía no recibiste pedidos."
+          description="Cuando un cliente te contacte, lo vas a ver acá. Un perfil completo y verificado aparece mejor en las búsquedas."
           action={
             <Link href="/pro/perfil" className={buttonStyles({ variant: "secondary" })}>
               Mejorar mi perfil

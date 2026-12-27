@@ -27,7 +27,7 @@ interface StatusStyle {
 
 export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
   ABIERTA: {
-    label: "Abierta",
+    label: "Nuevo",
     clientLabel: "Esperando precio",
     help: "Tu pedido ya le llegó. Te avisamos cuando responda.",
     text: "text-info",
@@ -35,7 +35,7 @@ export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
     icon: "mail-open",
   },
   COTIZADA: {
-    label: "Cotizada",
+    label: "Con tu precio",
     clientLabel: "Te pasó precio",
     help: "Ya te pasó su precio. Miralo y decidí con tranquilidad.",
     text: "text-brand-700",
@@ -43,7 +43,7 @@ export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
     icon: "file-text",
   },
   ACEPTADA: {
-    label: "Aceptada",
+    label: "Aceptado",
     clientLabel: "Aceptado",
     help: "Aceptaste el presupuesto. Coordiná los detalles por mensajes.",
     text: "text-trust-700",
@@ -59,7 +59,7 @@ export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
     icon: "hard-hat",
   },
   FINALIZADA: {
-    label: "Finalizada",
+    label: "Terminado",
     clientLabel: "Terminado",
     help: "El trabajo terminó. Contanos cómo te fue con una reseña.",
     text: "text-trust-700",
@@ -67,7 +67,7 @@ export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
     icon: "check-circle",
   },
   CANCELADA: {
-    label: "Cancelada",
+    label: "Cancelado",
     clientLabel: "Cancelado",
     help: "Cancelaste este pedido y el profesional ya no lo ve.",
     text: "text-ink-500",
@@ -128,7 +128,7 @@ export const VERIFICATION_STATUS: Record<VerificationStatus, StatusStyle> = {
   },
   VERIFICADO: {
     label: "Verificado",
-    help: "Este profesional fue revisado por nuestro equipo.",
+    help: "Nuestro equipo revisó tus datos. Tu cartel lleva la chapita azul.",
     text: "text-trust-700",
     bg: "bg-trust-50",
     icon: "badge-check",

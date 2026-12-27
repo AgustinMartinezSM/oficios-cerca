@@ -18,7 +18,7 @@ const bevan = Bevan({
 
 export const metadata: Metadata = {
   title: {
-    default: "OficiosCerca — Profesionales de confianza cerca tuyo",
+    default: "OficiosCerca: profesionales de confianza cerca tuyo",
     template: "%s · OficiosCerca",
   },
   description:

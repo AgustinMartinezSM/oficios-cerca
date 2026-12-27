@@ -32,10 +32,10 @@ export default async function ReportesPage({
   const items = await getReports(ver);
 
   return (
-    <div className="space-y-5">
+    <div className="max-w-3xl space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-ink-900">Reportes</h1>
-        <p className="mt-1 text-sm text-ink-600">
+        <h1 className="font-display text-3xl text-ink-900">Reportes</h1>
+        <p className="mt-1 text-ink-600">
           Lo que clientes y profesionales piden revisar. Nadie ve quién hizo el reporte, salvo el equipo.
         </p>
       </div>
@@ -80,9 +80,9 @@ function ReportCard({ r }: { r: ReportItem }) {
   return (
     <Card className="p-4" data-testid="reporte">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="font-semibold text-ink-900">{REPORT_REASON[r.reason]}</h2>
+        <h2 className="text-lg font-semibold text-ink-900">{REPORT_REASON[r.reason]}</h2>
         {r.status === "ABIERTO" ? (
-          <span className="text-xs text-ink-600">Avisó {formatRelativeDate(r.createdAt)}</span>
+          <span className="text-sm text-ink-600">Avisó {formatRelativeDate(r.createdAt)}</span>
         ) : (
           <Badge
             colorClasses={r.status === "RESUELTO" ? "bg-trust-50 text-trust-700" : "bg-ink-100 text-ink-600"}
@@ -91,20 +91,20 @@ function ReportCard({ r }: { r: ReportItem }) {
           </Badge>
         )}
       </div>
-      <p className="mt-0.5 text-sm text-ink-600">
+      <p className="mt-0.5 text-ink-600">
         {r.review ? "Sobre una reseña de " : "Sobre el perfil de "}
         <Link href={`/profesionales/${r.professional.slug}`} className="font-semibold text-brand-600">
           {r.professional.businessName}
         </Link>
         {!r.review && r.professional.verified && " (verificado)"}
       </p>
-      {r.detail && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink-800">{r.detail}</p>}
-      <p className="mt-1 text-xs text-ink-600">
+      {r.detail && <p className="mt-3 whitespace-pre-wrap leading-relaxed text-ink-800">{r.detail}</p>}
+      <p className="mt-1 text-sm text-ink-600">
         Lo reportó {r.reporterName}, {ROLE[r.reporterRole]}
       </p>
       {r.review && (
         <div className="mt-3 rounded-lg bg-ink-100 p-3">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-600">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-600">
             <Stars rating={r.review.rating} className="size-3.5" />
             {r.review.authorName} por “{r.review.jobTitle}”{r.review.hidden && " · Oculta"}
           </div>

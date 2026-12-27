@@ -3,19 +3,31 @@ import { clsx } from "clsx";
 import { completedSteps } from "@/lib/job-request-status";
 import type { JobRequestStatusValue } from "@/types/dto";
 
-const STEPS = ["Lo pediste", "Precio", "Trabajo", "Reseña"];
+const STEPS = {
+  cliente: ["Lo pediste", "Precio", "Trabajo", "Reseña"],
+  pro: ["Te lo piden", "Tu precio", "Trabajo", "Reseña"],
+};
 
 /** Por dónde va el pedido, de un vistazo. Va sobre el portón. */
-export function RequestSteps({ status, reviewed }: { status: JobRequestStatusValue; reviewed: boolean }) {
+export function RequestSteps({
+  status,
+  reviewed,
+  viewer,
+}: {
+  status: JobRequestStatusValue;
+  reviewed: boolean;
+  viewer: keyof typeof STEPS;
+}) {
+  const steps = STEPS[viewer];
   const done = completedSteps(status, reviewed);
   return (
     <ol className="grid max-w-lg grid-cols-4" aria-label="Avance del pedido" data-testid="avance">
-      {STEPS.map((step, i) => {
+      {steps.map((step, i) => {
         const isDone = i < done;
         const isCurrent = i === done;
         return (
           <li key={step} className="relative" aria-current={isCurrent ? "step" : undefined}>
-            {i < STEPS.length - 1 && (
+            {i < steps.length - 1 && (
               <span
                 aria-hidden
                 className={clsx("absolute left-7 right-0 top-3 h-1", isDone ? "bg-cal" : "bg-cal/30")}

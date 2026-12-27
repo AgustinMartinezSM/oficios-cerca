@@ -9,6 +9,7 @@ import {
   getVerifications,
   getWeekActivity,
 } from "@/server/data/admin";
+import { PortonHeader } from "@/components/layout/porton-header";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { REPORT_REASON } from "@/lib/constants";
@@ -51,19 +52,19 @@ export default async function AdminHoyPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-900">Hola, {user.name.split(" ")[0]}</h1>
-        <p className="mt-1 text-sm text-ink-600" data-testid="hoy-resumen">
+      <PortonHeader>
+        <h1 className="mt-1 font-display text-3xl leading-[1.1] sm:text-4xl">Hola, {user.name.split(" ")[0]}</h1>
+        <p className="mt-2 text-lg" data-testid="hoy-resumen">
           {total === 0
             ? "Hoy no hay nada esperándote."
             : total === 1
               ? "Hay una cosa esperándote."
               : `Hay ${total} cosas esperándote.`}
         </p>
-      </div>
+      </PortonHeader>
 
       <section aria-labelledby="hoy-pendientes">
-        <h2 id="hoy-pendientes" className="text-lg font-bold text-ink-900">
+        <h2 id="hoy-pendientes" className="font-display text-2xl text-ink-900">
           Para resolver
         </h2>
         {pendientes.length === 0 ? (
@@ -82,10 +83,10 @@ export default async function AdminHoyPage() {
                   className="flex min-h-14 items-center gap-3 px-4 py-3 first:rounded-t-xl last:rounded-b-xl hover:bg-ink-50"
                   data-testid="hoy-pendiente"
                 >
-                  <p.icon aria-hidden className="size-5 shrink-0 text-ink-500" />
+                  <p.icon aria-hidden className="size-5 shrink-0 text-brand-600" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-ink-900">{p.title}</span>
-                    <span className="block text-xs text-ink-600">
+                    <span className="block font-semibold text-ink-900">{p.title}</span>
+                    <span className="block text-sm text-ink-600">
                       {p.detail} · {formatRelativeDate(p.since)}
                     </span>
                   </span>
@@ -112,10 +113,10 @@ export default async function AdminHoyPage() {
 
       {sinRespuesta.total > 0 && (
         <section aria-labelledby="hoy-sin-respuesta">
-          <h2 id="hoy-sin-respuesta" className="text-lg font-bold text-ink-900">
+          <h2 id="hoy-sin-respuesta" className="font-display text-2xl text-ink-900">
             Clientes sin respuesta
           </h2>
-          <p className="mt-0.5 text-sm text-ink-600">
+          <p className="mt-0.5 text-ink-600">
             {sinRespuesta.total === 1 ? "Un pedido lleva" : `${sinRespuesta.total} pedidos llevan`} más de
             dos días sin presupuesto.
           </p>
@@ -124,8 +125,8 @@ export default async function AdminHoyPage() {
               <div key={r.id} className="flex items-center gap-3 px-4 py-3" data-testid="hoy-sin-respuesta">
                 <Hourglass aria-hidden className="size-5 shrink-0 text-warning" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-ink-900">{r.title}</p>
-                  <p className="text-xs text-ink-600">
+                  <p className="font-semibold text-ink-900">{r.title}</p>
+                  <p className="text-sm text-ink-600">
                     Le toca a{" "}
                     <Link href={`/profesionales/${r.professionalSlug}`} className="font-semibold text-brand-600">
                       {r.professionalName}
@@ -140,7 +141,7 @@ export default async function AdminHoyPage() {
       )}
 
       <section aria-labelledby="hoy-semana">
-        <h2 id="hoy-semana" className="text-lg font-bold text-ink-900">
+        <h2 id="hoy-semana" className="font-display text-2xl text-ink-900">
           Los últimos 7 días
         </h2>
         <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
@@ -151,8 +152,8 @@ export default async function AdminHoyPage() {
             ["Reseñas nuevas", semana.resenas],
           ].map(([label, value]) => (
             <div key={label} className="flex flex-col-reverse justify-end border-t-2 border-ink-200 pt-2">
-              <dt className="text-xs text-ink-600">{label}</dt>
-              <dd className="tabular text-2xl font-extrabold text-ink-900">{value}</dd>
+              <dt className="text-sm text-ink-600">{label}</dt>
+              <dd className="font-display text-3xl text-ink-900">{value}</dd>
             </div>
           ))}
         </dl>

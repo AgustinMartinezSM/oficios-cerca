@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 
 interface FieldChromeProps {
   label: string;
@@ -18,7 +18,7 @@ function FieldChrome({ label, hint, error, id, children }: FieldChromeProps) {
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-ink-500">
+        <p id={`${id}-hint`} className="text-xs text-ink-600">
           {hint}
         </p>
       )}
@@ -31,7 +31,7 @@ function FieldChrome({ label, hint, error, id, children }: FieldChromeProps) {
   );
 }
 
-export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends ComponentProps<"input"> {
   label: string;
   hint?: string;
   error?: string;
@@ -56,7 +56,7 @@ export function Input({ label, hint, error, id, className, ...rest }: InputProps
   );
 }
 
-export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps extends ComponentProps<"textarea"> {
   label: string;
   hint?: string;
   error?: string;

@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <div className="mx-auto flex w-full max-w-5xl flex-1 gap-6 px-4 py-6 pb-20 sm:px-6 md:pb-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-8 px-4 py-6 pb-20 sm:px-6 md:pb-6">
         <DashboardNav items={nav} />
         <main className="min-w-0 flex-1">{children}</main>
       </div>

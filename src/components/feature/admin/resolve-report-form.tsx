@@ -15,7 +15,7 @@ const DECISIONS: Record<Decision, { label: string; help: string }> = {
     help: "Sale del perfil y el promedio se recalcula. La podés volver a publicar.",
   },
   QUITAR_VERIFICACION: {
-    label: "Quitarle la insignia Verificado",
+    label: "Quitarle la chapita de Verificado",
     help: "El perfil sigue publicado. El profesional lee tu nota y puede volver a pedirla.",
   },
   SIN_CAMBIOS: { label: "Resolver sin cambiar nada", help: "Ya se arregló o lo hablaste con las partes." },
@@ -40,7 +40,7 @@ export function ResolveReportForm({ reportId, decisions }: { reportId: string; d
       <dialog ref={ref} aria-labelledby={`${id}-titulo`}>
         <form {...formProps} className="space-y-4 p-5" noValidate>
           <input type="hidden" name="reportId" value={reportId} />
-          <h2 id={`${id}-titulo`} className="text-lg font-bold text-ink-900">
+          <h2 id={`${id}-titulo`} className="font-display text-xl text-ink-900">
             ¿Qué hacemos con este reporte?
           </h2>
           {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
