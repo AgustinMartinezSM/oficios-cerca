@@ -318,6 +318,8 @@ async function main() {
         estimatedBudget: spec.estimatedBudget ?? null,
         status: spec.status, cancelReason: spec.cancelReason ?? null,
         createdAt: created,
+        // El último cambio de estado: sin esto, todo trabajo viejo figura terminado hoy.
+        updatedAt: daysAgo(Math.max(spec.ageDays - 2, 0)),
       },
     });
     if (spec.quote) {
