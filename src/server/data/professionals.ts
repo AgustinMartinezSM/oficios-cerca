@@ -114,6 +114,11 @@ export async function getPublicProfile(slug: string): Promise<ProfessionalProfil
   return toProfessionalProfileDTO(row, { respondsFast });
 }
 
+/** ¿Es el perfil de quien está mirando? (nadie se reporta a sí mismo) */
+export async function isOwnProfile(userId: string, slug: string): Promise<boolean> {
+  return (await db.professionalProfile.count({ where: { userId, slug } })) > 0;
+}
+
 /** Reseñas públicas de un perfil (solo VISIBLES, autor semianonimizado). */
 export async function getPublicReviews(slug: string, limit = 20): Promise<PublicReviewDTO[]> {
   const rows = await db.review.findMany({

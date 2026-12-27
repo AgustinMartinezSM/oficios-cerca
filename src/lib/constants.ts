@@ -136,6 +136,20 @@ export const TIME_WINDOW: Record<TimeWindow, string> = {
   FLEXIBLE: "Cualquier horario",
 };
 
+export const REPORT_REASON = {
+  DATOS_FALSOS: "Datos falsos o engañosos",
+  FRAUDE: "Estafa o intento de cobro raro",
+  CONTENIDO_INAPROPIADO: "Insultos o contenido inapropiado",
+  SPAM: "Publicidad o spam",
+  OTRO: "Otra cosa",
+} as const;
+
+export const REPORT_STATUS = {
+  ABIERTO: "Sin revisar",
+  RESUELTO: "Resuelto",
+  DESCARTADO: "Descartado",
+} as const;
+
 /** Lo que significa cada puntaje de una reseña (se lee al elegir las estrellas). */
 export const RATING_LABELS: Record<number, string> = {
   1: "Muy malo",

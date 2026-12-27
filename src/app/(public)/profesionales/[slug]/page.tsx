@@ -19,12 +19,15 @@ import { RatingStars } from "@/components/ui/rating-stars";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 import { ReviewCard } from "@/components/feature/reviews/review-card";
+import { ReportDialog } from "@/components/feature/reports/report-dialog";
 import { RatingSummary } from "@/components/feature/reviews/rating-summary";
 import {
   getPublicProfile,
   getPublicReviews,
   getRatingValues,
+  isOwnProfile,
 } from "@/server/data/professionals";
+import { withCallback } from "@/lib/routes";
 import { getSessionUser } from "@/server/auth/guards";
 import { isFavorite } from "@/server/data/favorites";
 import { FavoriteButton } from "@/components/feature/professionals/favorite-button";
@@ -56,6 +59,9 @@ export default async function PerfilProfesionalPage({ params }: Props) {
   const ctaHref = `/cliente/solicitudes/nueva?pro=${profile.slug}`;
   // Solo los clientes piden presupuesto; anónimos pasan por login con retorno.
   const canRequest = !session || session.role === "CLIENTE";
+
+  const canReport = session?.role === "CLIENTE" || session?.role === "PROFESIONAL";
+  const own = session?.role === "PROFESIONAL" && (await isOwnProfile(session.id, slug));
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 pb-28 sm:px-6 sm:pb-10">
@@ -207,12 +213,27 @@ export default async function PerfilProfesionalPage({ params }: Props) {
             <RatingSummary avg={profile.ratingAvg} count={profile.ratingCount} ratings={ratingValues} />
             <div>
               {reviews.map((review) => (
-                <ReviewCard key={review.id} review={review} />
+                <ReviewCard key={review.id} review={review} canReport={canReport} />
               ))}
             </div>
           </div>
         )}
       </section>
+
+      <div className="mt-8 border-t border-ink-200 pt-4">
+        {canReport && !own ? (
+          <ReportDialog targetType="PROFESIONAL" target={profile.slug} label="Reportar este perfil" />
+        ) : (
+          !session && (
+            <Link
+              href={withCallback("/auth/login", `/profesionales/${profile.slug}`)}
+              className="text-sm text-ink-600 underline hover:text-ink-900"
+            >
+              ¿Hay un problema con este perfil? Ingresá para avisarnos
+            </Link>
+          )
+        )}
+      </div>
 
       {/* CTA sticky mobile */}
       {canRequest && (
