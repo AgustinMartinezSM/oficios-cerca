@@ -16,7 +16,7 @@ export default async function FavoritosPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-ink-900">Mis favoritos</h1>
+        <h1 className="font-display text-3xl">Mis favoritos</h1>
         <p className="mt-1 text-sm text-ink-500">
           Los profesionales que guardaste para tener a mano.
         </p>
@@ -34,7 +34,7 @@ export default async function FavoritosPage() {
           }
         />
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-x-9 gap-y-10 sm:grid-cols-2">
           {favorites.map((pro) => (
             <li key={pro.slug}>
               <ProfessionalCard pro={pro} />

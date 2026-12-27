@@ -4,6 +4,7 @@ import { db } from "@/server/db";
 import { getAlternatives } from "@/server/data/professionals";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
+import { MAX_PROS_PER_REQUEST } from "@/lib/job-request-group";
 import { SolicitudForm } from "./solicitud-form";
 
 export const metadata: Metadata = { title: "Pedir presupuesto" };
@@ -14,13 +15,14 @@ export default async function NuevaSolicitudPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const proSlug = typeof params.pro === "string" ? params.pro : null;
+  // Desde la búsqueda pueden venir varios: el primero encabeza y los demás quedan ya marcados.
+  const proSlugs = [params.pro ?? []].flat().slice(0, MAX_PROS_PER_REQUEST);
 
   // La solicitud SIEMPRE va dirigida a un profesional elegido (SPEC §2.2).
-  if (!proSlug) redirect("/buscar?aviso=elegi-profesional");
+  if (proSlugs.length === 0) redirect("/buscar?aviso=elegi-profesional");
 
-  const professional = await db.professionalProfile.findFirst({
-    where: { slug: proSlug, onboardingCompleted: true, user: { isActive: true } },
+  const found = await db.professionalProfile.findMany({
+    where: { slug: { in: proSlugs }, onboardingCompleted: true, user: { isActive: true } },
     select: {
       slug: true,
       businessName: true,
@@ -32,6 +34,7 @@ export default async function NuevaSolicitudPage({
       },
     },
   });
+  const professional = proSlugs.map((slug) => found.find((p) => p.slug === slug)).find(Boolean);
   if (!professional) redirect("/buscar?aviso=elegi-profesional");
 
   const proCategories = professional.categories.map((c) => c.category);
@@ -65,6 +68,11 @@ export default async function NuevaSolicitudPage({
           categories={proCategories}
           cities={proCities}
           alternatives={alternatives}
+          defaults={{
+            category: proCategories.find((c) => c.slug === params.categoria)?.slug,
+            city: proCities.find((c) => c.slug === params.ciudad)?.slug,
+            others: proSlugs.filter((slug) => slug !== professional.slug),
+          }}
         />
       </div>
     </div>

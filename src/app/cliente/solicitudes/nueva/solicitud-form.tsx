@@ -23,6 +23,7 @@ export function SolicitudForm({
   categories,
   cities,
   alternatives,
+  defaults,
 }: {
   proSlug: string;
   proName: string;
@@ -31,12 +32,14 @@ export function SolicitudForm({
   cities: CityRefDTO[];
   /** Otros con algún oficio y alguna ciudad en común */
   alternatives: AlternativeProDTO[];
+  /** Lo que ya eligió en la búsqueda */
+  defaults: { category?: string; city?: string; others: string[] };
 }) {
   const { state, pending, formProps } = useFormAction(crearSolicitud);
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
-  const [category, setCategory] = useState(categories[0]?.slug ?? "");
-  const [city, setCity] = useState("");
-  const [others, setOthers] = useState<string[]>([]);
+  const [category, setCategory] = useState(defaults.category ?? categories[0]?.slug ?? "");
+  const [city, setCity] = useState(defaults.city ?? "");
+  const [others, setOthers] = useState<string[]>(defaults.others);
 
   // Con conexión lenta se puede elegir antes de que cargue el código: se toma lo que ya está elegido.
   const categoryRef = useRef<HTMLSelectElement>(null);
@@ -48,6 +51,8 @@ export function SolicitudForm({
 
   const options = alternatives
     .filter((p) => p.categorySlugs.includes(category) && p.citySlugs.includes(city))
+    // Los que ya venían elegidos van primero, para que no queden afuera de la lista
+    .sort((a, b) => Number(defaults.others.includes(b.slug)) - Number(defaults.others.includes(a.slug)))
     .slice(0, MAX_SUGGESTIONS);
   // Si cambia el oficio o la ciudad, quedan elegidos solo los que siguen en la lista.
   const selected = others.filter((slug) => options.some((p) => p.slug === slug));

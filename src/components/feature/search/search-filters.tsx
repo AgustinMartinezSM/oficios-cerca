@@ -1,7 +1,7 @@
-import { SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { Select } from "@/components/ui/select";
 import { buttonStyles } from "@/components/ui/button";
+import { SORT_OPTIONS } from "@/lib/constants";
 import type { SearchFilters as Filters } from "@/lib/search";
 import type { CategoryRefDTO, CityRefDTO } from "@/types/dto";
 
@@ -11,14 +11,20 @@ export interface SearchFiltersProps {
   filters: Filters;
 }
 
-/**
- * Panel de filtros: form GET (cero JS). En mobile vive dentro de un <details>
- * colapsable accesible; en desktop se muestra siempre como sidebar.
- */
-function FiltersForm({ categories, cities, filters }: SearchFiltersProps) {
+const CHECK = "flex min-h-11 cursor-pointer items-center gap-2.5";
+
+/** Filtros sobre el portón: un form GET (cero JS, la dirección se puede compartir). */
+export function SearchFiltersPanel({ categories, cities, filters }: SearchFiltersProps) {
+  const hasExtras = Boolean(filters.rating || filters.verificado || filters.urgencias);
   return (
-    <form action="/buscar" method="get" className="space-y-4" aria-label="Filtrar resultados">
-      <Select label="Oficio" name="categoria" defaultValue={filters.categoria ?? ""}>
+    <form
+      action="/buscar"
+      method="get"
+      role="search"
+      aria-label="Filtrar resultados"
+      className="campos-sobre-color grid grid-cols-2 items-end gap-3 lg:grid-cols-[1fr_1fr_1fr_auto]"
+    >
+      <Select label="Oficio" name="categoria" defaultValue={filters.categoria ?? ""} data-testid="search-categoria">
         <option value="">Todos los oficios</option>
         {categories.map((c) => (
           <option key={c.slug} value={c.slug}>
@@ -26,7 +32,7 @@ function FiltersForm({ categories, cities, filters }: SearchFiltersProps) {
           </option>
         ))}
       </Select>
-      <Select label="Ciudad" name="ciudad" defaultValue={filters.ciudad ?? ""}>
+      <Select label="Ciudad" name="ciudad" defaultValue={filters.ciudad ?? ""} data-testid="search-ciudad">
         <option value="">Todas las ciudades</option>
         {cities.map((c) => (
           <option key={c.slug} value={c.slug}>
@@ -34,69 +40,55 @@ function FiltersForm({ categories, cities, filters }: SearchFiltersProps) {
           </option>
         ))}
       </Select>
-      <Select label="Puntuación mínima" name="rating" defaultValue={filters.rating ? String(filters.rating) : ""}>
-        <option value="">Cualquiera</option>
-        <option value="3">3 estrellas o más</option>
-        <option value="4">4 estrellas o más</option>
-        <option value="4.5">4.5 estrellas o más</option>
+      <Select label="Ordenar por" name="orden" defaultValue={filters.orden}>
+        {SORT_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
       </Select>
-      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink-800">
-        <input
-          type="checkbox"
-          name="verificado"
-          value="1"
-          defaultChecked={filters.verificado}
-          className="size-5 rounded accent-brand-600"
-        />
-        Solo verificados
-      </label>
-      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink-800">
-        <input
-          type="checkbox"
-          name="urgencias"
-          value="1"
-          defaultChecked={filters.urgencias}
-          className="size-5 rounded accent-brand-600"
-        />
-        Atiende urgencias 24 h
-      </label>
-      {/* preservar orden elegido al re-filtrar */}
-      {filters.orden !== "relevancia" && <input type="hidden" name="orden" value={filters.orden} />}
-      <div className="flex gap-2">
-        <button type="submit" className={buttonStyles({ variant: "primary", fullWidth: true })}>
-          Aplicar filtros
-        </button>
-        <Link href="/buscar" className={buttonStyles({ variant: "ghost" })}>
-          Limpiar
-        </Link>
-      </div>
-    </form>
-  );
-}
-
-export function SearchFiltersPanel(props: SearchFiltersProps) {
-  return (
-    <>
-      {/* Mobile: colapsable nativo */}
-      <details className="group rounded-xl border border-ink-200 bg-white shadow-card lg:hidden">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-medium text-ink-800 [&::-webkit-details-marker]:hidden">
-          <SlidersHorizontal aria-hidden className="size-4 text-ink-500" />
-          Filtros
-          <span className="ml-auto text-sm text-ink-500 group-open:hidden">Tocá para abrir</span>
+      <button type="submit" className={buttonStyles({ className: "lg:px-8" })} data-testid="search-submit">
+        Buscar
+      </button>
+      <details open={hasExtras} className="group col-span-full">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded font-semibold [&::-webkit-details-marker]:hidden">
+          Más filtros
+          <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
         </summary>
-        <div className="border-t border-ink-200 p-4">
-          <FiltersForm {...props} />
+        <div className="grid gap-x-8 gap-y-1 sm:flex sm:flex-wrap sm:items-end">
+          <Select
+            label="Puntuación mínima"
+            name="rating"
+            defaultValue={filters.rating ? String(filters.rating) : ""}
+            className="mb-1 sm:mb-0 sm:w-56"
+          >
+            <option value="">Cualquiera</option>
+            <option value="3">3 estrellas o más</option>
+            <option value="4">4 estrellas o más</option>
+            <option value="4.5">4,5 estrellas o más</option>
+          </Select>
+          <label className={CHECK}>
+            <input
+              type="checkbox"
+              name="verificado"
+              value="1"
+              defaultChecked={filters.verificado}
+              className="size-5 accent-brand-600"
+            />
+            Solo verificados
+          </label>
+          <label className={CHECK}>
+            <input
+              type="checkbox"
+              name="urgencias"
+              value="1"
+              defaultChecked={filters.urgencias}
+              className="size-5 accent-brand-600"
+            />
+            Atiende urgencias 24 h
+          </label>
         </div>
       </details>
-      {/* Desktop: sidebar fija */}
-      <aside aria-label="Filtros" className="hidden lg:block">
-        <div className="sticky top-20 rounded-xl border border-ink-200 bg-white p-4 shadow-card">
-          <h2 className="mb-3 flex items-center gap-2 font-semibold text-ink-900">
-            <SlidersHorizontal aria-hidden className="size-4 text-ink-500" /> Filtros
-          </h2>
-          <FiltersForm {...props} />
-        </div>
-      </aside>
-    </>
+    </form>
   );
 }

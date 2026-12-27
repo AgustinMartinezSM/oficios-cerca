@@ -84,6 +84,11 @@ body {
   outline-color: #ffd9c7;
 }
 
+/* Las etiquetas de los campos son oscuras; sobre el portón van claras */
+.campos-sobre-color label {
+  color: inherit;
+}
+
 /* Portón de chapa: la pared verde de los encabezados */
 .porton {
   background-color: var(--color-porton-600);

@@ -5,9 +5,9 @@ export function formatMoney(value: number): string {
   return `$ ${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(value)}`;
 }
 
-/** Rating para mostrar: 1 decimal ("4.8"). Con count 0 la UI muestra "Nuevo" y no llama acá. */
+/** Rating para mostrar: 1 decimal ("4,8"). Con count 0 la UI muestra "Nuevo" y no llama acá. */
 export function formatRating(avg: number): string {
-  return (Math.round(avg * 10) / 10).toFixed(1);
+  return (Math.round(avg * 10) / 10).toFixed(1).replace(".", ",");
 }
 
 /** Fecha relativa corta en español: "hoy", "ayer", "hace 5 días", "hace 3 semanas". */

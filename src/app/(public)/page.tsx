@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { Cartel } from "@/components/feature/cartel/cartel";
 import { TuCartel } from "@/components/feature/cartel/tu-cartel";
+import { ProfessionalCard } from "@/components/feature/professionals/professional-card";
 import { HeroSearch } from "@/components/feature/search/hero-search";
 import { buttonStyles } from "@/components/ui/button";
-import { RatingStars } from "@/components/ui/rating-stars";
 import { getCategoryRefs } from "@/server/data/categories";
 import { getCityShowcase, getHomeSigns } from "@/server/data/professionals";
 import { getCities } from "@/server/data/cities";
-import type { ProfessionalCardDTO } from "@/types/dto";
 
 export const dynamic = "force-dynamic";
 
@@ -45,19 +43,6 @@ const FAQ = [
 ];
 
 const H2 = "font-display text-[1.7rem] leading-[1.12] text-balance sm:text-4xl";
-
-function ShowcaseSign({ pro }: { pro: ProfessionalCardDTO }) {
-  return (
-    <li>
-      <h3>
-        <Link href={`/profesionales/${pro.slug}`} className="block rounded-md" data-testid="home-cartel">
-          <Cartel pro={{ ...pro, phrase: pro.signPhrase }} className="cuelga-al-pasar block h-auto w-full" />
-        </Link>
-      </h3>
-      <RatingStars avg={pro.ratingAvg} count={pro.ratingCount} />
-    </li>
-  );
-}
 
 export default async function HomePage() {
   const [categories, cities, signs, showcase] = await Promise.all([
@@ -101,7 +86,9 @@ export default async function HomePage() {
           </p>
           <ul className="mt-6 grid gap-x-9 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {showcase.map((pro) => (
-              <ShowcaseSign key={pro.slug} pro={pro} />
+              <li key={pro.slug}>
+                <ProfessionalCard pro={pro} heading="h3" brief />
+              </li>
             ))}
           </ul>
           <Link

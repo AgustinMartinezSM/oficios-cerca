@@ -18,8 +18,8 @@ describe("formatMoney", () => {
 
 describe("formatRating", () => {
   it("muestra 1 decimal (contrato de display)", () => {
-    expect(formatRating(4.75)).toBe("4.8");
-    expect(formatRating(4)).toBe("4.0");
+    expect(formatRating(4.75)).toBe("4,8");
+    expect(formatRating(4)).toBe("4,0");
   });
 });
 
