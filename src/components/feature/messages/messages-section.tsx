@@ -20,7 +20,7 @@ export function MessagesSection({
   return (
     <section aria-labelledby="mensajes-titulo" id="mensajes">
       <div className="flex items-center justify-between">
-        <h2 id="mensajes-titulo" className="text-lg font-bold text-ink-900">
+        <h2 id="mensajes-titulo" className="font-display text-2xl">
           Mensajes
         </h2>
         <RefreshMessages />
@@ -56,7 +56,7 @@ export function MessagesSection({
           <MessageComposer jobRequestId={jobRequestId} />
         ) : (
           <p className="rounded-lg bg-ink-100 p-3 text-sm text-ink-500">
-            Esta conversación está cerrada porque la solicitud fue cancelada.
+            Esta conversación está cerrada porque el pedido se canceló.
           </p>
         )}
       </div>

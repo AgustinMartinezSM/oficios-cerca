@@ -129,8 +129,7 @@ export async function getAlternatives(
   return rows.map((r) => ({
     slug: r.slug,
     businessName: r.businessName,
-    avatarUrl: r.user.avatarUrl,
-    verified: r.verificationStatus === "VERIFICADO",
+    sign: toSignDTO(r),
     ratingAvg: r.ratingCount === 0 ? null : Number(r.ratingAvg),
     ratingCount: r.ratingCount,
     categorySlugs: r.categories.map((c) => c.category.slug),

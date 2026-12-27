@@ -29,34 +29,34 @@ export function QuoteCard({
     <Card className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-ink-500">Presupuesto {professionalName ? `de ${professionalName}` : ""}</p>
-          <p className="tabular text-3xl font-extrabold text-ink-900" data-testid="quote-price">
+          <p className="text-ink-600">Presupuesto {professionalName ? `de ${professionalName}` : ""}</p>
+          <p className="font-display text-4xl text-ink-900" data-testid="quote-price">
             {formatMoney(quote.price)}
           </p>
         </div>
-        <QuoteStatusBadge status={quote.status} />
+        {!(viewer === "cliente" && quote.status === "ENVIADA") && <QuoteStatusBadge status={quote.status} />}
       </div>
 
-      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink-600">{quote.description}</p>
+      <p className="mt-3 whitespace-pre-wrap leading-relaxed text-ink-800">{quote.description}</p>
 
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-600">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-ink-800">
         <span className="flex items-center gap-1.5">
-          <CalendarClock aria-hidden className="size-4 text-ink-400" /> {quote.availability}
+          <CalendarClock aria-hidden className="size-5 text-brand-600" /> {quote.availability}
         </span>
         {quote.estimatedTime && (
           <span className="flex items-center gap-1.5">
-            <Timer aria-hidden className="size-4 text-ink-400" /> {quote.estimatedTime}
+            <Timer aria-hidden className="size-5 text-brand-600" /> {quote.estimatedTime}
           </span>
         )}
-        <span className="text-ink-400">Enviado {formatRelativeDate(quote.createdAt)}</span>
+        <span className="text-ink-600">Enviado {formatRelativeDate(quote.createdAt)}</span>
       </div>
 
       {/* Explicación del estado en lenguaje humano (BRAND.md §10) — la ayuda del
           mapa está escrita para el PRO; al cliente el encabezado ya le explica. */}
-      {viewer === "pro" && <p className="mt-2 text-xs text-ink-500">{statusInfo.help}</p>}
+      {viewer === "pro" && <p className="mt-2 text-sm text-ink-600">{statusInfo.help}</p>}
 
       {quote.rejectReason && quote.status === "RECHAZADA" && (
-        <p className="mt-2 rounded-lg bg-ink-100 p-2.5 text-xs text-ink-600">
+        <p className="mt-2 rounded-lg bg-ink-100 p-2.5 text-sm text-ink-600">
           Motivo: {quote.rejectReason}
         </p>
       )}

@@ -48,7 +48,7 @@ export default async function ProSolicitudesPage({
         <ul className="space-y-3">
           {requests.map((r) => (
             <li key={r.id}>
-              <JobRequestCard request={r} href={`/pro/solicitudes/${r.id}`} viewer="pro" />
+              <JobRequestCard request={r} href={`/pro/solicitudes/${r.id}`} />
             </li>
           ))}
         </ul>

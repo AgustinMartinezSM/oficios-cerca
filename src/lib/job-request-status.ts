@@ -43,3 +43,10 @@ export function parseListTab(raw: string | string[] | undefined): ListTab {
   const value = Array.isArray(raw) ? raw[0] : raw;
   return value === "activas" || value === "finalizadas" || value === "canceladas" ? value : "todas";
 }
+
+/** Cuántos de los cuatro pasos (pedido, precio, trabajo, reseña) ya están. El precio, recién al aceptarlo. */
+export function completedSteps(status: JobRequestStatus, reviewed: boolean): number {
+  if (status === "ABIERTA" || status === "COTIZADA" || status === "CANCELADA") return 1;
+  if (status === "FINALIZADA") return reviewed ? 4 : 3;
+  return 2;
+}

@@ -7,6 +7,7 @@ import { requireRoleOrRedirect } from "@/server/auth/guards";
 import { getComparison } from "@/server/data/job-requests";
 import { cancelarGrupo } from "@/server/actions/job-requests";
 import { CompareCard } from "@/components/feature/quotes/compare-card";
+import { PortonHeader } from "@/components/layout/porton-header";
 import { ConfirmForm } from "@/components/ui/confirm-form";
 import { Flash } from "@/components/ui/flash";
 import { lowestPrice } from "@/lib/job-request-group";
@@ -45,13 +46,33 @@ export default async function CompararPage({
   const open = options.filter(isOpen);
 
   return (
-    <div className="space-y-5">
-      <Link
-        href="/cliente/solicitudes"
-        className="inline-flex items-center gap-1 text-sm font-medium text-ink-600 hover:text-ink-800"
-      >
-        <ChevronLeft aria-hidden className="size-4" /> Mis solicitudes
-      </Link>
+    <div className="space-y-6">
+      <PortonHeader>
+        <Link href="/cliente/solicitudes" className="-ml-1 inline-flex min-h-11 items-center gap-1 font-semibold">
+          <ChevronLeft aria-hidden className="size-5" /> Mis pedidos
+        </Link>
+        <h1 className="mt-1 font-display text-3xl leading-[1.1] text-balance">{comparison.title}</h1>
+        <p className="mt-2">
+          {comparison.categoryName} en {comparison.cityName}, pedido {formatRelativeDate(comparison.createdAt)}.{" "}
+          <strong role="status" data-testid="comparar-resumen">
+            {chosen
+              ? `Elegiste a ${chosen.professional.businessName}. Coordiná los detalles por mensajes.`
+              : open.length === 0
+                ? "Este pedido ya está cerrado."
+                : live.length === 0
+                  ? "Todavía no hay presupuestos para comparar."
+                  : live.length === options.length
+                    ? `${options.length === 2 ? "Los dos" : "Los tres"} ya te pasaron su precio.`
+                    : `${live.length} de ${options.length} ya te ${live.length === 1 ? "pasó" : "pasaron"} su precio.`}
+          </strong>
+        </p>
+        <details className="mt-1">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4">
+            Ver lo que pediste
+          </summary>
+          <p className="max-w-2xl whitespace-pre-wrap leading-relaxed">{comparison.description}</p>
+        </details>
+      </PortonHeader>
 
       {sp.creada === "1" && live.length === 0 && open.length > 0 && (
         <Flash>
@@ -59,35 +80,12 @@ export default async function CompararPage({
         </Flash>
       )}
 
-      <div>
-        <h1 className="text-2xl font-bold leading-tight text-ink-900">{comparison.title}</h1>
-        <p className="mt-1 text-sm text-ink-600">
-          {comparison.categoryName} en {comparison.cityName} · {formatRelativeDate(comparison.createdAt)}
-        </p>
-        <details className="mt-1 text-sm">
-          <summary className="cursor-pointer font-semibold text-brand-600">Ver lo que pediste</summary>
-          <p className="mt-1 max-w-2xl whitespace-pre-wrap leading-relaxed text-ink-600">
-            {comparison.description}
-          </p>
-        </details>
-      </div>
-
-      <p className="font-semibold text-ink-900" role="status" data-testid="comparar-resumen">
-        {chosen
-          ? `Elegiste a ${chosen.professional.businessName}. Coordiná los detalles por mensajes.`
-          : open.length === 0
-            ? "Este pedido ya está cerrado."
-            : live.length === 0
-              ? "Todavía no hay presupuestos para comparar."
-              : `${live.length} de ${options.length} ya te pasaron su precio.`}
-      </p>
-
       {/* En el celular las tarjetas van una abajo de la otra: esto las pone lado a lado */}
       {!chosen && live.length > 1 && (
-        <table className="w-full text-sm lg:hidden" data-testid="comparar-vistazo">
+        <table className="w-full text-[15px] lg:hidden" data-testid="comparar-vistazo">
           <caption className="sr-only">Precio y fecha de cada presupuesto</caption>
           <thead>
-            <tr className="border-b border-ink-300 text-left text-xs text-ink-600">
+            <tr className="border-b border-ink-300 text-left text-sm text-ink-600">
               <th scope="col" className="pb-1.5 font-medium">Profesional</th>
               <th scope="col" className="px-3 pb-1.5 text-right font-medium">Precio</th>
               <th scope="col" className="pb-1.5 font-medium">Puede ir</th>
@@ -96,12 +94,12 @@ export default async function CompararPage({
           <tbody>
             {live.map((o) => (
               <tr key={o.requestId} className="border-b border-ink-200 align-top">
-                <th scope="row" className="py-2.5 text-left font-medium">
-                  <a href={`#${o.requestId}`} className="text-brand-600">
+                <th scope="row" className="py-2.5 text-left font-semibold">
+                  <a href={`#${o.requestId}`} className="text-brand-700 underline underline-offset-2">
                     {o.professional.businessName}
                   </a>
                 </th>
-                <td className="tabular whitespace-nowrap px-3 py-2.5 text-right font-bold text-ink-900">
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-display text-ink-900">
                   {formatMoney(o.quote!.price)}
                 </td>
                 <td className="py-2.5 text-ink-600">{o.quote!.availability}</td>
@@ -114,8 +112,8 @@ export default async function CompararPage({
       {/* Las filas de las tarjetas se alinean entre sí (subgrid) para comparar de un vistazo */}
       <ul
         className={clsx(
-          "grid gap-4 lg:gap-y-0",
-          options.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3"
+          "grid gap-x-7 gap-y-12 lg:gap-y-0",
+          options.length === 2 ? "lg:max-w-2xl lg:grid-cols-2" : "lg:grid-cols-3"
         )}
       >
         {options.map((o) => (

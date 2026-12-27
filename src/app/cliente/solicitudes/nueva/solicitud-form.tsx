@@ -6,27 +6,28 @@ import { Lock, Zap } from "lucide-react";
 import { clsx } from "clsx";
 import { crearSolicitud } from "@/server/actions/job-requests";
 import { useFormAction } from "@/hooks/use-form-action";
+import { Cartel } from "@/components/feature/cartel/cartel";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Select } from "@/components/ui/select";
 import { FormAlert } from "@/components/ui/form-alert";
 import { OtrosProfesionales } from "./otros-profesionales";
+import type { SignInput } from "@/lib/cartel";
 import type { AlternativeProDTO, CityRefDTO } from "@/types/dto";
 
+const H2 = "font-display text-2xl text-ink-900";
 const MAX_SUGGESTIONS = 4;
 const listFormat = new Intl.ListFormat("es-AR", { type: "conjunction" });
 
 export function SolicitudForm({
-  proSlug,
-  proName,
+  pro,
   categories,
   cities,
   alternatives,
   defaults,
 }: {
-  proSlug: string;
-  proName: string;
+  pro: { slug: string; businessName: string; sign: SignInput };
   categories: Array<{ slug: string; name: string }>;
   /** Solo las ciudades donde trabaja este profesional */
   cities: CityRefDTO[];
@@ -57,11 +58,26 @@ export function SolicitudForm({
   // Si cambia el oficio o la ciudad, quedan elegidos solo los que siguen en la lista.
   const selected = others.filter((slug) => options.some((p) => p.slug === slug));
   const recipients = selected.length + 1;
+  const signs = [pro.sign, ...options.filter((p) => selected.includes(p.slug)).map((p) => p.sign)];
 
   return (
     <form {...formProps} className="space-y-5" noValidate>
       {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
-      <input type="hidden" name="proSlug" value={proSlug} />
+      <input type="hidden" name="proSlug" value={pro.slug} />
+
+      {/* Los carteles se suman a medida que elige a otros más abajo */}
+      <div>
+        <h2 className={H2}>{recipients > 1 ? "Les va a llegar a" : "Le va a llegar a"}</h2>
+        <ul className="mt-3 grid grid-cols-3 gap-3 sm:gap-5" data-testid="destinatarios">
+          {signs.map((sign) => (
+            <li key={sign.slug} className={clsx("cuelga", signs.length === 1 && "col-span-2 sm:col-span-1")}>
+              <Cartel pro={sign} />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <h2 className={H2}>El trabajo</h2>
 
       <Select
         label="¿Qué oficio necesitás?"
@@ -101,6 +117,8 @@ export function SolicitudForm({
         data-testid="solicitud-descripcion"
       />
 
+      <h2 className={H2}>Dónde</h2>
+
       <div>
         <Select
           label="¿En qué ciudad?"
@@ -121,8 +139,8 @@ export function SolicitudForm({
             </option>
           ))}
         </Select>
-        <p className="mt-1.5 text-xs text-ink-600">
-          {proName} trabaja en {listFormat.format(cities.map((c) => c.name))}. ¿Estás en otro lado?{" "}
+        <p className="mt-1.5 text-sm text-ink-600">
+          {pro.businessName} trabaja en {listFormat.format(cities.map((c) => c.name))}. ¿Estás en otro lado?{" "}
           <Link
             href={`/buscar${categories[0] ? `?categoria=${categories[0].slug}` : ""}`}
             className="font-semibold text-brand-600 hover:text-brand-700"
@@ -149,7 +167,7 @@ export function SolicitudForm({
           placeholder="Ej.: Av. Rivadavia al 4500, Caballito"
           error={fieldErrors?.approxAddress?.[0]}
         />
-        <p className="mt-1.5 flex items-center gap-1 text-xs text-ink-500">
+        <p className="mt-1.5 flex items-center gap-1 text-sm text-ink-600">
           <Lock aria-hidden className="size-3.5" />
           {recipients > 1
             ? `Solo la ven los ${recipients} profesionales que elegiste.`
@@ -158,24 +176,26 @@ export function SolicitudForm({
         </p>
       </div>
 
+      <h2 className={H2}>Cuándo</h2>
+
       <fieldset>
         <legend className="text-sm font-medium text-ink-800">¿Qué tan urgente es?</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <label
             className={clsx(
-              "flex cursor-pointer items-start gap-2.5 rounded-xl border border-ink-300 bg-white p-3",
+              "flex cursor-pointer items-start gap-2.5 rounded-lg border-2 border-ink-300 bg-white p-3",
               "has-checked:border-brand-600 has-checked:bg-brand-50"
             )}
           >
             <input type="radio" name="urgency" value="NORMAL" defaultChecked className="mt-1 size-4 accent-brand-600" />
             <span>
               <span className="block text-sm font-semibold text-ink-900">Puede esperar unos días</span>
-              <span className="text-xs text-ink-500">El profesional coordina el mejor momento con vos.</span>
+              <span className="text-sm text-ink-600">El profesional coordina el mejor momento con vos.</span>
             </span>
           </label>
           <label
             className={clsx(
-              "flex cursor-pointer items-start gap-2.5 rounded-xl border border-ink-300 bg-white p-3",
+              "flex cursor-pointer items-start gap-2.5 rounded-lg border-2 border-ink-300 bg-white p-3",
               "has-checked:border-brand-600 has-checked:bg-brand-50"
             )}
           >
@@ -184,7 +204,7 @@ export function SolicitudForm({
               <span className="flex items-center gap-1 text-sm font-semibold text-ink-900">
                 <Zap aria-hidden className="size-3.5 text-danger" /> Lo necesito dentro de 24 h
               </span>
-              <span className="text-xs text-ink-500">Para problemas que no pueden esperar.</span>
+              <span className="text-sm text-ink-600">Para problemas que no pueden esperar.</span>
             </span>
           </label>
         </div>
@@ -207,15 +227,10 @@ export function SolicitudForm({
         error={fieldErrors?.estimatedBudget?.[0]}
       />
 
-      {/* Adjuntos: preparado para el futuro, deshabilitado en MVP */}
-      <div className="rounded-xl border border-dashed border-ink-300 p-4 text-center text-sm text-ink-400">
-        Fotos del problema — muy pronto vas a poder adjuntarlas
-      </div>
-
       <Button type="submit" fullWidth size="lg" loading={pending} loadingText="Enviando…" data-testid="solicitud-submit">
-        {recipients > 1 ? `Enviar a ${recipients} profesionales` : "Enviar solicitud"}
+        {recipients > 1 ? `Enviar a ${recipients} profesionales` : "Enviar pedido"}
       </Button>
-      <p className="text-center text-xs text-ink-500">
+      <p className="text-center text-sm text-ink-600">
         Pedir presupuesto es gratis y no te compromete a contratar.
       </p>
     </form>

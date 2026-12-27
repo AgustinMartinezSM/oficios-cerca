@@ -16,6 +16,8 @@ export type TimeWindow = "MANANA" | "TARDE" | "NOCHE" | "FLEXIBLE";
 
 interface StatusStyle {
   label: string;
+  /** Cómo se lo decimos al cliente, si cambia */
+  clientLabel?: string;
   /** Explicación en lenguaje humano, para detalle de solicitud (BRAND.md §10) */
   help: string;
   text: string;
@@ -26,20 +28,23 @@ interface StatusStyle {
 export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
   ABIERTA: {
     label: "Abierta",
-    help: "Tu solicitud llegó al profesional. Te avisamos cuando responda.",
+    clientLabel: "Esperando precio",
+    help: "Tu pedido ya le llegó. Te avisamos cuando responda.",
     text: "text-info",
     bg: "bg-info-soft",
     icon: "mail-open",
   },
   COTIZADA: {
     label: "Cotizada",
-    help: "El profesional ya te envió un presupuesto. Revisalo y decidí con tranquilidad.",
+    clientLabel: "Te pasó precio",
+    help: "Ya te pasó su precio. Miralo y decidí con tranquilidad.",
     text: "text-brand-700",
     bg: "bg-brand-50",
     icon: "file-text",
   },
   ACEPTADA: {
     label: "Aceptada",
+    clientLabel: "Aceptado",
     help: "Aceptaste el presupuesto. Coordiná los detalles por mensajes.",
     text: "text-trust-700",
     bg: "bg-trust-50",
@@ -47,6 +52,7 @@ export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
   },
   EN_PROGRESO: {
     label: "En progreso",
+    clientLabel: "Trabajando",
     help: "El profesional está trabajando en tu pedido.",
     text: "text-warning",
     bg: "bg-warning-soft",
@@ -54,6 +60,7 @@ export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
   },
   FINALIZADA: {
     label: "Finalizada",
+    clientLabel: "Terminado",
     help: "El trabajo terminó. Contanos cómo te fue con una reseña.",
     text: "text-trust-700",
     bg: "bg-trust-100",
@@ -61,7 +68,8 @@ export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
   },
   CANCELADA: {
     label: "Cancelada",
-    help: "Esta solicitud fue cancelada y el profesional ya no la ve.",
+    clientLabel: "Cancelado",
+    help: "Cancelaste este pedido y el profesional ya no lo ve.",
     text: "text-ink-500",
     bg: "bg-ink-100",
     icon: "x-circle",
@@ -71,6 +79,7 @@ export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
 /** No es un estado guardado: CANCELADA porque el cliente eligió a otro del mismo pedido. */
 export const NOT_CHOSEN_STATUS: StatusStyle = {
   label: "Eligió a otro",
+  clientLabel: "Elegiste a otro",
   help: "Esta vez el cliente eligió otro presupuesto. No tenés que hacer nada.",
   text: "text-ink-600",
   bg: "bg-ink-100",
@@ -79,21 +88,21 @@ export const NOT_CHOSEN_STATUS: StatusStyle = {
 
 export const QUOTE_STATUS: Record<QuoteStatus | "VENCIDA", StatusStyle> = {
   ENVIADA: {
-    label: "Enviada",
+    label: "Enviado",
     help: "El cliente está revisando tu presupuesto.",
     text: "text-info",
     bg: "bg-info-soft",
     icon: "send",
   },
   ACEPTADA: {
-    label: "Aceptada",
+    label: "Aceptado",
     help: "El cliente aceptó tu presupuesto. Coordiná por mensajes.",
     text: "text-trust-700",
     bg: "bg-trust-50",
     icon: "check-circle",
   },
   RECHAZADA: {
-    label: "Rechazada",
+    label: "Rechazado",
     help: "El cliente no aceptó este presupuesto. Podés enviar uno nuevo.",
     text: "text-danger",
     bg: "bg-danger-soft",
@@ -101,7 +110,7 @@ export const QUOTE_STATUS: Record<QuoteStatus | "VENCIDA", StatusStyle> = {
   },
   // Derivado (status ENVIADA + expiresAt en el pasado), nunca persistido
   VENCIDA: {
-    label: "Vencida",
+    label: "Vencido",
     help: "El presupuesto venció. El profesional puede enviar uno actualizado.",
     text: "text-ink-500",
     bg: "bg-ink-100",

@@ -22,11 +22,11 @@ export default async function ClienteDashboard() {
   const recent = groupClientRequests(requests).slice(0, 3);
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-ink-900">Hola, {user.name.split(" ")[0]}</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          Desde acá seguís tus solicitudes, mensajes y presupuestos.
+        <h1 className="font-display text-3xl text-ink-900">Hola, {user.name.split(" ")[0]}</h1>
+        <p className="mt-1 text-ink-600">
+          Desde acá seguís tus pedidos, mensajes y presupuestos.
         </p>
       </div>
 
@@ -34,7 +34,7 @@ export default async function ClienteDashboard() {
       <Card className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-semibold text-ink-900">¿Necesitás resolver algo en tu casa?</h2>
-          <p className="mt-0.5 text-sm text-ink-500">
+          <p className="mt-0.5 text-ink-600">
             Buscá por oficio y ciudad, y pedí presupuesto gratis y sin compromiso.
           </p>
         </div>
@@ -46,10 +46,10 @@ export default async function ClienteDashboard() {
       {/* Trabajos terminados que todavía no tienen reseña */}
       {pendingReviews.length > 0 && (
         <section aria-labelledby="pendientes">
-          <h2 id="pendientes" className="text-lg font-bold text-ink-900">
+          <h2 id="pendientes" className="font-display text-2xl text-ink-900">
             ¿Cómo te fue?
           </h2>
-          <p className="mt-0.5 text-sm text-ink-500">
+          <p className="mt-0.5 text-ink-600">
             Tu opinión ayuda a otros vecinos a elegir bien.
           </p>
           <ul className="mt-3 space-y-2">
@@ -62,15 +62,15 @@ export default async function ClienteDashboard() {
         </section>
       )}
 
-      {/* Últimas solicitudes */}
+      {/* Últimos pedidos */}
       <section aria-labelledby="ultimas">
         <div className="flex items-center justify-between">
-          <h2 id="ultimas" className="text-lg font-bold text-ink-900">
-            Tus últimas solicitudes
+          <h2 id="ultimas" className="font-display text-2xl text-ink-900">
+            Tus últimos pedidos
           </h2>
           {requests.length > 0 && (
             <Link href="/cliente/solicitudes" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
-              Ver todas →
+              Ver todos
             </Link>
           )}
         </div>

@@ -36,7 +36,7 @@ export async function enviarMensaje(
     const ctx = await getParticipantContext(parsed.data.jobRequestId, user.id);
     if (!ctx) throw new AuthzError("FORBIDDEN");
     if (!conversationOpen(ctx.status)) {
-      return fail("Esta conversación está cerrada porque la solicitud fue cancelada.");
+      return fail("Esta conversación está cerrada porque el pedido se canceló.");
     }
 
     await db.$transaction(async (tx) => {

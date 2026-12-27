@@ -137,7 +137,7 @@ export default async function ProDashboard({
           <ul className="mt-3 space-y-3">
             {recentLeads.map((r) => (
               <li key={r.id}>
-                <JobRequestCard request={r} href={`/pro/solicitudes/${r.id}`} viewer="pro" />
+                <JobRequestCard request={r} href={`/pro/solicitudes/${r.id}`} />
               </li>
             ))}
           </ul>

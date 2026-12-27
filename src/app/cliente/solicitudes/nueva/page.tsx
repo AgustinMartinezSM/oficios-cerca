@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { db } from "@/server/db";
 import { getAlternatives } from "@/server/data/professionals";
-import { Avatar } from "@/components/ui/avatar";
-import { Card } from "@/components/ui/card";
+import { PortonHeader } from "@/components/layout/porton-header";
+import { toSignDTO } from "@/lib/dto";
 import { MAX_PROS_PER_REQUEST } from "@/lib/job-request-group";
 import { SolicitudForm } from "./solicitud-form";
 
@@ -26,8 +26,12 @@ export default async function NuevaSolicitudPage({
     select: {
       slug: true,
       businessName: true,
-      user: { select: { avatarUrl: true } },
-      categories: { select: { category: { select: { slug: true, name: true } } } },
+      signPhrase: true,
+      verificationStatus: true,
+      categories: {
+        orderBy: { category: { sortOrder: "asc" } },
+        select: { category: { select: { slug: true, name: true } } },
+      },
       serviceAreas: {
         select: { city: { select: { slug: true, name: true, province: true } } },
         orderBy: { city: { name: "asc" } },
@@ -46,25 +50,17 @@ export default async function NuevaSolicitudPage({
   );
 
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="text-2xl font-bold text-ink-900">Contanos qué necesitás</h1>
-      <p className="mt-1 text-sm text-ink-500">
-        No hace falta que sea perfecto: el profesional puede pedirte más detalles por mensajes.
-      </p>
+    <div className="space-y-6">
+      <PortonHeader>
+        <h1 className="mt-1 font-display text-3xl leading-[1.1] text-balance sm:text-4xl">Contanos qué necesitás</h1>
+        <p className="mt-2 max-w-[52ch] text-lg">
+          No hace falta que sea perfecto: si algo no se entiende, te preguntan por mensajes.
+        </p>
+      </PortonHeader>
 
-      {/* Destinatario concreto: le estás escribiendo a alguien real */}
-      <Card className="mt-4 flex items-center gap-3 p-3.5">
-        <Avatar name={professional.businessName} imageUrl={professional.user.avatarUrl} size="md" />
-        <div>
-          <p className="text-sm text-ink-500">Le vas a pedir presupuesto a</p>
-          <p className="font-semibold text-ink-900">{professional.businessName}</p>
-        </div>
-      </Card>
-
-      <div className="mt-5">
+      <div className="max-w-2xl">
         <SolicitudForm
-          proSlug={professional.slug}
-          proName={professional.businessName}
+          pro={{ slug: professional.slug, businessName: professional.businessName, sign: toSignDTO(professional) }}
           categories={proCategories}
           cities={proCities}
           alternatives={alternatives}

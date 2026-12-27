@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
-import { deriveQuoteStatus, toQuoteDTO } from "@/lib/dto";
+import { deriveQuoteStatus, toQuoteDTO, toSignDTO } from "@/lib/dto";
 import type { ComparisonDTO, JobRequestCardDTO, JobRequestDetailDTO, JobRequestStatusValue, RequestReviewDTO } from "@/types/dto";
 import { ACTIVE_STATES, type ListTab } from "@/lib/job-request-status";
 
@@ -17,6 +17,18 @@ function tabWhere(tab: ListTab) {
   }
 }
 
+/** Lo que hace falta para pintar el cartel. Mismo orden de oficios que en el resto del sitio. */
+const signSelect = {
+  slug: true,
+  businessName: true,
+  signPhrase: true,
+  verificationStatus: true,
+  categories: {
+    orderBy: { category: { sortOrder: "asc" } },
+    select: { category: { select: { slug: true, name: true } } },
+  },
+} as const;
+
 const cardSelect = {
   id: true,
   title: true,
@@ -27,7 +39,7 @@ const cardSelect = {
   category: { select: { name: true } },
   city: { select: { name: true } },
   quotes: {
-    select: { status: true, expiresAt: true },
+    select: { status: true, expiresAt: true, price: true },
     take: 1,
   },
   review: { select: { id: true } },
@@ -42,7 +54,7 @@ export async function getClientRequests(clientId: string, tab: ListTab = "todas"
     orderBy: { createdAt: "desc" },
     select: {
       ...cardSelect,
-      professional: { select: { businessName: true, user: { select: { avatarUrl: true } } } },
+      professional: { select: signSelect },
       conversation: {
         select: {
           messages: { where: { readAt: null, senderId: { not: clientId } }, select: { id: true } },
@@ -59,7 +71,9 @@ export async function getClientRequests(clientId: string, tab: ListTab = "todas"
     cityName: r.city.name,
     createdAt: r.createdAt.toISOString(),
     counterpartName: r.professional.businessName,
-    counterpartAvatarUrl: r.professional.user.avatarUrl,
+    counterpartAvatarUrl: null,
+    sign: toSignDTO(r.professional),
+    quotePrice: r.quotes[0] ? Number(r.quotes[0].price) : null,
     quoteStatus: r.quotes[0] ? deriveQuoteStatus(r.quotes[0].status, r.quotes[0].expiresAt) : null,
     unreadMessages: r.conversation?.messages.length ?? 0,
     hasReview: r.review !== null,
@@ -104,6 +118,8 @@ export async function getProRequests(
     createdAt: r.createdAt.toISOString(),
     counterpartName: r.client.name,
     counterpartAvatarUrl: null,
+    sign: null,
+    quotePrice: null,
     quoteStatus: r.quotes[0] ? deriveQuoteStatus(r.quotes[0].status, r.quotes[0].expiresAt) : null,
     unreadMessages: r.conversation?.messages.length ?? 0,
     hasReview: r.review !== null,
@@ -176,9 +192,7 @@ export async function getRequestDetailForClient(
     where: { id, clientId },
     select: {
       ...detailSelect,
-      professional: {
-        select: { slug: true, businessName: true, user: { select: { avatarUrl: true } } },
-      },
+      professional: { select: signSelect },
     },
   });
   if (!r) return null;
@@ -203,7 +217,7 @@ export async function getRequestDetailForClient(
     professional: {
       slug: r.professional.slug,
       businessName: r.professional.businessName,
-      avatarUrl: r.professional.user.avatarUrl,
+      sign: toSignDTO(r.professional),
     },
     clientName: null,
   };
@@ -254,12 +268,9 @@ export async function getComparison(groupId: string, clientId: string): Promise<
       ...detailSelect,
       professional: {
         select: {
-          slug: true,
-          businessName: true,
-          verificationStatus: true,
+          ...signSelect,
           ratingAvg: true,
           ratingCount: true,
-          user: { select: { avatarUrl: true } },
         },
       },
       conversation: {
@@ -285,8 +296,7 @@ export async function getComparison(groupId: string, clientId: string): Promise<
       professional: {
         slug: r.professional.slug,
         businessName: r.professional.businessName,
-        avatarUrl: r.professional.user.avatarUrl,
-        verified: r.professional.verificationStatus === "VERIFICADO",
+        sign: toSignDTO(r.professional),
         ratingAvg: r.professional.ratingCount === 0 ? null : Number(r.professional.ratingAvg),
         ratingCount: r.professional.ratingCount,
       },

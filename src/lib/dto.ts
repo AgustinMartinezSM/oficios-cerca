@@ -19,6 +19,14 @@ export function toNumber(value: DecimalLike): number {
 }
 
 // ---------- Shapes de entrada (estructurales, sin depender de @prisma/client) ----------
+export interface SignRowInput {
+  slug: string;
+  businessName: string;
+  signPhrase: string | null;
+  verificationStatus: string;
+  categories: Array<{ category: { slug: string; name: string } }>;
+}
+
 export interface ProfessionalCardInput {
   slug: string;
   businessName: string;
@@ -78,7 +86,7 @@ export function toProfessionalCardDTO(p: ProfessionalCardInput): ProfessionalCar
 }
 
 /** Lo mínimo para pintar un cartel. */
-export function toSignDTO(p: ProfessionalCardInput): SignInput {
+export function toSignDTO(p: SignRowInput): SignInput {
   return {
     slug: p.slug,
     businessName: p.businessName,

@@ -3,10 +3,10 @@ import { clsx } from "clsx";
 import type { ListTab } from "@/lib/job-request-status";
 
 const TABS: Array<{ value: ListTab; label: string }> = [
-  { value: "todas", label: "Todas" },
-  { value: "activas", label: "Activas" },
-  { value: "finalizadas", label: "Finalizadas" },
-  { value: "canceladas", label: "Canceladas" },
+  { value: "todas", label: "Todos" },
+  { value: "activas", label: "Activos" },
+  { value: "finalizadas", label: "Terminados" },
+  { value: "canceladas", label: "Cancelados" },
 ];
 
 /** Tabs como links (?tab=): server-friendly, back-friendly, cero JS. */
@@ -27,10 +27,10 @@ export function RequestListTabs({
           href={tab.value === "todas" ? basePath : `${basePath}?tab=${tab.value}`}
           aria-current={active === tab.value ? "page" : undefined}
           className={clsx(
-            "whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors",
+            "whitespace-nowrap border-b-2 px-2 py-2.5 text-[15px] font-medium sm:px-3 sm:text-base transition-colors",
             active === tab.value
               ? "border-brand-600 text-brand-700"
-              : "border-transparent text-ink-500 hover:text-ink-800"
+              : "border-transparent text-ink-600 hover:text-ink-800"
           )}
         >
           {tab.label}

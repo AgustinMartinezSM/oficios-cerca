@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { canTransition, CANCELABLE_STATES, conversationOpen, type Actor } from "@/lib/job-request-status";
+import {
+  canTransition,
+  CANCELABLE_STATES,
+  completedSteps,
+  conversationOpen,
+  type Actor,
+} from "@/lib/job-request-status";
 import type { JobRequestStatus } from "@/lib/constants";
 
 const ALL: JobRequestStatus[] = ["ABIERTA", "COTIZADA", "ACEPTADA", "EN_PROGRESO", "FINALIZADA", "CANCELADA"];
@@ -50,5 +56,16 @@ describe("máquina de estados de JobRequest (SPEC §4)", () => {
     expect(CANCELABLE_STATES).toEqual(["ABIERTA", "COTIZADA", "ACEPTADA"]);
     expect(conversationOpen("FINALIZADA")).toBe(true);
     expect(conversationOpen("CANCELADA")).toBe(false);
+  });
+});
+
+describe("completedSteps", () => {
+  it("avanza con el pedido y termina con la reseña", () => {
+    expect(completedSteps("ABIERTA", false)).toBe(1);
+    expect(completedSteps("COTIZADA", false)).toBe(1);
+    expect(completedSteps("ACEPTADA", false)).toBe(2);
+    expect(completedSteps("EN_PROGRESO", false)).toBe(2);
+    expect(completedSteps("FINALIZADA", false)).toBe(3);
+    expect(completedSteps("FINALIZADA", true)).toBe(4);
   });
 });

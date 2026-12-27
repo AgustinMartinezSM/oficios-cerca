@@ -155,7 +155,7 @@ reseñas — alcanza para recorrer la aplicación entera sin cargar nada a mano.
 ```bash
 npm run lint
 npm run typecheck
-npm run test        # 210 tests: unitarios + integración contra PostgreSQL real
+npm run test        # 211 tests: unitarios + integración contra PostgreSQL real
 npm run build
 ```
 
@@ -206,7 +206,7 @@ la capa de datos (por eso los datos siempre pasan por un DTO).
 
 ## Testing
 
-**210 tests** en dos niveles:
+**211 tests** en dos niveles:
 
 - **Unitarios** — lógica pura: máquina de estados, cálculo de puntuaciones, orden de resultados de
   búsqueda, distancia entre ciudades, validadores y las reglas de privacidad de los DTOs.

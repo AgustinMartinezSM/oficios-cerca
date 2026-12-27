@@ -6,14 +6,13 @@ import { QuoteStatusBadge, RequestStatusBadge, UrgencyBadge } from "./status-bad
 import { formatRelativeDate } from "@/lib/format";
 import type { JobRequestCardDTO } from "@/types/dto";
 
+/** Un pedido en el panel del profesional. */
 export function JobRequestCard({
   request,
   href,
-  viewer,
 }: {
   request: JobRequestCardDTO;
   href: string;
-  viewer: "cliente" | "pro";
 }) {
   return (
     <Card className="relative p-4 transition-shadow hover:shadow-raised">
@@ -27,7 +26,7 @@ export function JobRequestCard({
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <RequestStatusBadge status={request.status} notChosen={request.notChosen} />
             <UrgencyBadge urgency={request.urgency} />
-            {viewer === "pro" && request.quoteStatus && !request.notChosen && <QuoteStatusBadge status={request.quoteStatus} />}
+            {request.quoteStatus && !request.notChosen && <QuoteStatusBadge status={request.quoteStatus} />}
           </div>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-500">
             <span className="flex items-center gap-1">
@@ -40,7 +39,7 @@ export function JobRequestCard({
           </p>
           <p className="mt-1.5 flex items-center gap-2 text-sm text-ink-600">
             <Avatar name={request.counterpartName} imageUrl={request.counterpartAvatarUrl} size="sm" />
-            {viewer === "cliente" ? request.counterpartName : `Pedido por ${request.counterpartName.split(" ")[0]}`}
+            Pedido por {request.counterpartName.split(" ")[0]}
           </p>
         </div>
         {request.unreadMessages > 0 && (

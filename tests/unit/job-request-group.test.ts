@@ -19,6 +19,8 @@ function card(id: string, over: Partial<JobRequestCardDTO> = {}): JobRequestCard
     estimatedBudget: null,
     groupId: null,
     notChosen: false,
+    sign: null,
+    quotePrice: null,
     ...over,
   };
 }

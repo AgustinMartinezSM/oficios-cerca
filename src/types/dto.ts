@@ -95,14 +95,16 @@ export interface JobRequestCardDTO {
   groupId: string | null;
   /** El cliente eligió a otro del mismo pedido */
   notChosen: boolean;
+  /** Vista cliente: el cartel del profesional y el precio que pasó */
+  sign: SignInput | null;
+  quotePrice: number | null;
 }
 
 /** Un profesional al que se le puede mandar el mismo pedido, según oficio y ciudad. */
 export interface AlternativeProDTO {
   slug: string;
   businessName: string;
-  avatarUrl: string | null;
-  verified: boolean;
+  sign: SignInput;
   ratingAvg: number | null;
   ratingCount: number;
   categorySlugs: string[];
@@ -127,8 +129,7 @@ export interface ComparisonOptionDTO {
   professional: {
     slug: string;
     businessName: string;
-    avatarUrl: string | null;
-    verified: boolean;
+    sign: SignInput;
     ratingAvg: number | null;
     ratingCount: number;
   };
@@ -173,7 +174,7 @@ export interface JobRequestDetailDTO {
   /** SOLO en la vista del profesional destinatario (y del dueño): jamás pública */
   approxAddress: string | null;
   /** Vista cliente: el profesional destino */
-  professional: { slug: string; businessName: string; avatarUrl: string | null } | null;
+  professional: { slug: string; businessName: string; sign: SignInput } | null;
   /** Vista pro: nombre del cliente (solo name — jamás email/teléfono) */
   clientName: string | null;
 }

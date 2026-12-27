@@ -148,7 +148,7 @@ export async function cancelarSolicitud(
       jobRequestId: formData.get("jobRequestId"),
       cancelReason: formData.get("cancelReason") ?? undefined,
     });
-    if (!parsed.success) return fail("No pudimos cancelar la solicitud. Probá de nuevo.");
+    if (!parsed.success) return fail("No pudimos cancelar el pedido. Probá de nuevo.");
 
     await db.$transaction(async (tx) => {
       await bloquearSolicitud(tx, parsed.data.jobRequestId);
@@ -174,7 +174,7 @@ export async function cancelarSolicitud(
     revalidatePath("/pro/solicitudes");
   } catch (err) {
     if (err instanceof AuthzError && err.code === "FORBIDDEN") {
-      return fail("Esta solicitud ya no se puede cancelar (el trabajo está en curso o terminado).");
+      return fail("Este pedido ya no se puede cancelar (el trabajo está en curso o terminado).");
     }
     return handleActionError(err);
   }

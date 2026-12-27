@@ -1,8 +1,7 @@
 "use client";
 
-import { BadgeCheck } from "lucide-react";
 import { clsx } from "clsx";
-import { Avatar } from "@/components/ui/avatar";
+import { Cartel } from "@/components/feature/cartel/cartel";
 import { RatingStars } from "@/components/ui/rating-stars";
 import { MAX_PROS_PER_REQUEST } from "@/lib/job-request-group";
 import type { AlternativeProDTO } from "@/types/dto";
@@ -24,11 +23,11 @@ export function OtrosProfesionales({
   const full = selected.length >= MAX_OTHERS;
   return (
     <fieldset data-testid="otros-profesionales">
-      <legend className="text-sm font-medium text-ink-800">¿Querés comparar? Pedile también a (opcional)</legend>
-      <p className="mt-0.5 text-xs text-ink-600">
+      <legend className="font-semibold text-ink-900">¿Querés comparar? Pedile también a (opcional)</legend>
+      <p className="mt-0.5 text-[15px] text-ink-600">
         Elegí hasta {MAX_OTHERS}. Escribís el pedido una sola vez y cada uno te pasa su precio.
       </p>
-      <div className="mt-2 grid gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-3">
         {options.map((p) => {
           const checked = selected.includes(p.slug);
           const disabled = full && !checked;
@@ -36,38 +35,33 @@ export function OtrosProfesionales({
             <label
               key={p.slug}
               className={clsx(
-                "flex items-center gap-3 rounded-xl border border-ink-300 bg-white p-3",
+                "flex flex-col rounded-lg border-2 border-ink-300 bg-white p-2.5",
                 "has-checked:border-brand-600 has-checked:bg-brand-50",
-                disabled ? "opacity-60" : "cursor-pointer"
+                "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600",
+                disabled ? "opacity-50" : "cursor-pointer"
               )}
             >
-              <input
-                type="checkbox"
-                name="otherProSlugs"
-                value={p.slug}
-                checked={checked}
-                disabled={disabled}
-                onChange={() =>
-                  onChange(checked ? selected.filter((s) => s !== p.slug) : [...selected, p.slug])
-                }
-                className="size-4 shrink-0 accent-brand-600"
-              />
-              <Avatar name={p.businessName} imageUrl={p.avatarUrl} size="sm" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1 text-sm font-semibold text-ink-900">
-                  <span className="truncate">{p.businessName}</span>
-                  {p.verified && (
-                    <BadgeCheck role="img" aria-label="Verificado" className="size-4 shrink-0 text-trust-600" />
-                  )}
-                </span>
+              <Cartel pro={p.sign} className="block h-auto w-full" />
+              <span className="mt-1 flex items-center justify-between gap-2">
                 <RatingStars avg={p.ratingAvg} count={p.ratingCount} />
+                <input
+                  type="checkbox"
+                  name="otherProSlugs"
+                  value={p.slug}
+                  checked={checked}
+                  disabled={disabled}
+                  onChange={() =>
+                    onChange(checked ? selected.filter((s) => s !== p.slug) : [...selected, p.slug])
+                  }
+                  className="size-5 shrink-0 accent-brand-600"
+                />
               </span>
             </label>
           );
         })}
       </div>
       {error && (
-        <p className="mt-1.5 text-xs font-medium text-danger" role="alert" data-field-error tabIndex={-1}>
+        <p className="mt-1.5 text-sm font-medium text-danger" role="alert" data-field-error tabIndex={-1}>
           {error}
         </p>
       )}

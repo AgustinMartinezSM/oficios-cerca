@@ -32,17 +32,19 @@ const ICONS: Record<string, LucideIcon> = {
 export function RequestStatusBadge({
   status,
   notChosen = false,
+  viewer = "pro",
 }: {
   status: JobRequestStatusValue;
   /** Se cerró porque el cliente eligió a otro del mismo pedido */
   notChosen?: boolean;
+  viewer?: "cliente" | "pro";
 }) {
   const s = notChosen ? NOT_CHOSEN_STATUS : JOB_REQUEST_STATUS[status];
   const Icon = ICONS[s.icon] ?? Clock;
   return (
     <Badge colorClasses={`${s.bg} ${s.text}`}>
       <Icon aria-hidden className="size-3.5" />
-      {s.label}
+      {(viewer === "cliente" && s.clientLabel) || s.label}
     </Badge>
   );
 }
@@ -53,7 +55,7 @@ export function QuoteStatusBadge({ status }: { status: QuoteStatusValue }) {
   return (
     <Badge colorClasses={`${s.bg} ${s.text}`}>
       <Icon aria-hidden className="size-3.5" />
-      Cotización {s.label.toLowerCase()}
+      Presupuesto {s.label.toLowerCase()}
     </Badge>
   );
 }

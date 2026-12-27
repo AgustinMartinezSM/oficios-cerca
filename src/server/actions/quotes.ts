@@ -128,7 +128,7 @@ export async function enviarCotizacion(
     await getEmailProvider().send({
       to: result.request.client.email,
       subject: `Recibiste un presupuesto por "${result.request.title}"`,
-      text: `Hola ${result.request.client.name.split(" ")[0]}:\nUn profesional respondió tu solicitud. Entrá a Mis solicitudes para ver el presupuesto y decidir.`,
+      text: `Hola ${result.request.client.name.split(" ")[0]}:\nUn profesional respondió tu pedido. Entrá a Mis pedidos para ver el presupuesto y decidir.`,
     });
 
     revalidateFlow(input.jobRequestId);
@@ -324,7 +324,7 @@ export async function cambiarEstadoTrabajo(
       await getEmailProvider().send({
         to: result.request.client.email,
         subject: `El trabajo "${result.request.title}" está terminado`,
-        text: `Hola ${result.request.client.name.split(" ")[0]}:\nEl profesional marcó el trabajo como finalizado. Contanos cómo te fue con una reseña desde Mis solicitudes.`,
+        text: `Hola ${result.request.client.name.split(" ")[0]}:\nEl profesional marcó el trabajo como finalizado. Contanos cómo te fue con una reseña desde Mis pedidos.`,
       });
     }
 
