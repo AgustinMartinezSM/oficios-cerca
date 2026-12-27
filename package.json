@@ -13,6 +13,7 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:watch": "vitest --project unit",
+    "e2e": "playwright test",
     "capturas": "cross-env PLAYWRIGHT_BROWSERS_PATH=.playwright node scripts/capturas.mjs",
     "db:start": "node scripts/db-start.mjs",
     "db:migrate": "prisma migrate dev",

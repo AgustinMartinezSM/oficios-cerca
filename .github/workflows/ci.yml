@@ -1,5 +1,4 @@
-# Integración continua: lint, typecheck, tests (unitarios + integración) y build.
-# Los e2e (Playwright) no corren todavía: no hay specs hasta el Hito 11.
+# Integración continua: lint, typecheck, tests (unitarios + integración), build y recorridos en el navegador.
 name: CI
 
 on:
@@ -66,3 +65,20 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Instalar el navegador
+        run: npx playwright install --with-deps chromium
+
+      # Contra la versión recién compilada y la base oficios_e2e.
+      - name: Recorridos
+        run: npm run e2e
+
+      - name: Guardar el informe si algo falló
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recorridos
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
