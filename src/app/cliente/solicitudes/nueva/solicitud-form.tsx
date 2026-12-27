@@ -31,11 +31,7 @@ export function SolicitudForm({
 
   return (
     <form {...formProps} className="space-y-5" noValidate>
-      {state && !state.ok && (
-        <FormAlert>
-          {state.error} Tus datos siguen acá: corregí lo marcado y probá de nuevo.
-        </FormAlert>
-      )}
+      {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
       <input type="hidden" name="proSlug" value={proSlug} />
 
       <Select

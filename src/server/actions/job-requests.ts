@@ -44,7 +44,7 @@ export async function crearSolicitud(
       estimatedBudget: formData.get("estimatedBudget") ?? undefined,
     });
     if (!parsed.success) {
-      return fail("Revisá los datos marcados.", z.flattenError(parsed.error).fieldErrors);
+      return fail("Revisá los datos marcados. Lo demás sigue como lo dejaste.", z.flattenError(parsed.error).fieldErrors);
     }
     const input = parsed.data;
 
