@@ -6,12 +6,14 @@ import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 const BASE = process.env.CAPTURAS_URL ?? "http://localhost:3010";
+const DEMO = "https://oficios-cerca.vercel.app";
 const OUT = "docs/capturas";
 
 const MOBILE = { width: 390, height: 844 };
 const DESKTOP = { width: 1280, height: 900 };
 
 const CLIENTE = { email: "cliente@oficios.local", password: "Cliente123!" };
+const ADMIN = { email: "admin@oficios.local", password: "Admin123!" };
 const PRO = { email: "profesional@oficios.local", password: "Pro12345!" };
 
 async function login(page, { email, password }) {
@@ -20,11 +22,6 @@ async function login(page, { email, password }) {
   await page.getByTestId("login-password").fill(password);
   await page.getByTestId("login-submit").click();
   await page.waitForURL(/\/(cliente|pro|admin)/, { timeout: 15000 });
-}
-
-async function logout(page) {
-  await page.goto(`${BASE}/cliente`);
-  await page.context().clearCookies();
 }
 
 // El indicador de desarrollo de Next.js no debe aparecer en las capturas del README.
@@ -41,43 +38,46 @@ async function shot(page, name, { fullPage = false } = {}) {
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM || undefined });
 
-  console.log("[capturas] Públicas (desktop)");
-  const desktop = await browser.newContext({ viewport: DESKTOP });
-  const d = await desktop.newPage();
-  await d.goto(BASE);
-  await shot(d, "01-landing");
-  await d.goto(`${BASE}/buscar?categoria=electricidad`);
-  await shot(d, "02-busqueda");
-  await desktop.close();
+  const desktop = () => browser.newPage({ viewport: DESKTOP });
+  const mobile = () => browser.newPage({ viewport: MOBILE, deviceScaleFactor: 2 });
 
-  console.log("[capturas] Públicas y flujo cliente (mobile)");
-  const mobile = await browser.newContext({ viewport: MOBILE, deviceScaleFactor: 2 });
-  const m = await mobile.newPage();
-  await m.goto(`${BASE}/profesionales/electricidad-perez`);
-  await shot(m, "03-perfil-profesional");
+  const landing = await desktop();
+  await landing.goto(BASE);
+  await shot(landing, "01-portada");
 
-  await login(m, CLIENTE);
-  await shot(m, "04-dashboard-cliente");
+  const client = await mobile();
+  await login(client, CLIENTE);
+  await client.goto(`${BASE}/cliente/solicitudes/comparar/seed-tomas`);
+  await client
+    .getByTestId("comparar-opcion")
+    .first()
+    .evaluate((el) => {
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 72);
+    });
+  await shot(client, "02-comparar");
 
-  await m.goto(`${BASE}/cliente/solicitudes`);
-  await m.getByTestId("request-card-link").filter({ hasText: "Instalar 4 tomas" }).first().click();
-  await m.waitForURL(/\/cliente\/solicitudes\/.+/, { timeout: 15000 });
-  // Capturas por sección: con fullPage la bottom-nav fija se superpone al contenido.
-  await m.getByTestId("quote-price").scrollIntoViewIfNeeded();
-  await shot(m, "05-cotizacion");
-  await m.locator("#mensajes").scrollIntoViewIfNeeded();
-  await shot(m, "06-mensajes");
-  await logout(m);
-  await mobile.close();
+  const profile = await mobile();
+  await profile.goto(`${BASE}/profesionales/electricidad-perez`);
+  await shot(profile, "03-perfil");
 
-  console.log("[capturas] Panel profesional (desktop)");
-  const proCtx = await browser.newContext({ viewport: DESKTOP });
-  const p = await proCtx.newPage();
-  await login(p, PRO);
-  await shot(p, "07-dashboard-profesional");
-  await proCtx.close();
+  const pro = await desktop();
+  await login(pro, PRO);
+  await shot(pro, "05-profesional");
+  // La hoja sale de la demo publicada, para que el QR del README abra un perfil que existe
+  const sheet = await desktop();
+  await sheet.goto(`${DEMO}/auth/login`);
+  await sheet.getByTestId("demo-profesional").click();
+  await sheet.waitForURL(/\/pro$/);
+  await sheet.goto(`${DEMO}/pro/cartel`);
+  await sheet.waitForTimeout(600);
+  await sheet.getByTestId("hoja").screenshot({ path: `${OUT}/04-hoja-qr.png` });
+  console.log("  ✓ 04-hoja-qr.png");
+
+  const admin = await desktop();
+  await login(admin, ADMIN);
+  await shot(admin, "06-dueno");
 
   await browser.close();
   console.log(`[capturas] Listo: ${OUT}/`);

@@ -28,7 +28,7 @@ export async function getParticipantContext(jobRequestId: string, userId: string
   };
 }
 
-/** Hilo de mensajes de una solicitud, SOLO para participantes (admin: vía reportes, Hito 10). */
+/** Hilo de mensajes de una solicitud, SOLO para participantes (el admin, solo a través de un reporte). */
 export async function getConversationForParticipant(
   jobRequestId: string,
   userId: string

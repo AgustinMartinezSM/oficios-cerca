@@ -1,7 +1,7 @@
 // ============================================================
 // OficiosCerca — schema.prisma (MVP)
 // PostgreSQL + Prisma 6. IDs cuid(), timestamps en todo.
-// Ver PLAN.md §5 (justificaciones) y SPEC.md §4 (máquina de estados).
+// Ver docs/historial: PLAN.md §5 (justificaciones) y SPEC.md §4 (máquina de estados).
 // ============================================================
 
 generator client {

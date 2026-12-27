@@ -11,9 +11,9 @@
 compará opciones y elegí con tranquilidad."
 
 **Para profesionales:** "Conseguí clientes en tu zona sin pagar por adelantado. Mostrá tu
-trabajo, recibí solicitudes y cotizá desde el celular."
+trabajo, recibí pedidos y pasá tu precio desde el celular."
 
-**Diferencial:** cercanía local + confianza verificable (reseñas reales, badge de verificación,
+**Diferencial:** cercanía local + confianza verificable (reseñas reales, chapita de verificado,
 datos privados protegidos). No somos un buscador frío: acompañamos a la persona en cada paso.
 
 ## 2. Personalidad de marca
@@ -59,10 +59,12 @@ infantil con globos y emojis.
 - Títulos: frase corta con verbo o beneficio ("Encontrá un profesional de confianza"), nunca
   etiquetas frías ("Módulo de búsqueda").
 - Subtítulos orientativos bajo cada título de página: una línea que explica qué se hace ahí.
-  Ej.: en Solicitudes → "Acá vas a ver todos los presupuestos que pediste y sus respuestas."
+  Ej.: en Pedidos recibidos → "Clientes que te pidieron precio. Si respondés en el día, tu perfil lo muestra."
 - Formularios: label siempre visible + ayuda debajo cuando el campo puede generar duda.
   El placeholder es ejemplo, nunca instrucción ("Ej.: Cambiar térmica que salta").
 - Números legibles: precios con separador de miles ("$85.000"), fechas relativas ("hace 2 días").
+- **Una sola palabra por cosa**: el cliente hace un *pedido*, el profesional le pasa un *presupuesto*
+  (o "su precio"). En pantalla no se dice "solicitud" ni "cotización": esos nombres quedan en el código.
 - Nunca: lorem ipsum, textos de demo, jerga técnica visible (IDs, enums, stack traces), inglés
   en la UI.
 
@@ -101,39 +103,30 @@ Definidos en `globals.css` con `@theme` (Tailwind v4). Contraste AA verificado.
 - **Sombras**: `shadow-card` (mínima, cards en reposo), `shadow-raised` (dropdowns/hover),
   `shadow-overlay` (dialogs). Nunca glow.
 - **Targets táctiles**: ≥44px. **Foco visible**: outline 2px `brand-600` offset 2px, siempre.
-- Los colores de estado de solicitud/cotización/verificación salen del mapa único
+- Los colores de estado de pedido, presupuesto y verificación salen del mapa único
   `src/lib/constants.ts` (enum → {label, colores, icono}) — UI y seed nunca divergen.
 
 ## 7. Botones y CTAs
 
-- **Específicos, nunca genéricos**: "Pedir presupuesto", "Buscar profesionales", "Enviar
-  cotización", "Completar mi perfil", "Ver mis solicitudes", "Dejá tu reseña".
-  Prohibido: "Enviar", "Continuar", "Aceptar", "OK" sin contexto.
-- Primario = la acción que el usuario vino a hacer. Uno por pantalla. Full-width en mobile
-  cuando es el CTA principal del flujo.
-- Botones destructivos (cancelar solicitud, suspender) siempre con confirm dialog que explica
-  la consecuencia ("El profesional va a dejar de verla. Esto no se puede deshacer.").
-- En submit: spinner + texto de progreso ("Enviando…") + deshabilitado. Nunca doble submit.
-- Acciones que requieren sesión (favorito, pedir presupuesto) → redirigen a login con retorno y
-  un toast que explica por qué.
+- **Específicos, nunca genéricos**: "Pedir presupuesto", "Pasarle mi precio", "Enviar a 3
+  profesionales", "Colgar mi cartel". Prohibido: "Enviar", "Aceptar" u "OK" sin contexto.
+- Primario = la acción que la persona vino a hacer. Uno por pantalla. En el celular ocupa todo el ancho.
+- Lo que no se puede deshacer pide confirmación y explica la consecuencia.
+- Al enviar: texto de progreso ("Guardando…") y botón deshabilitado. Nunca doble envío.
+- Lo que pide una cuenta lleva a ingresar y después vuelve a donde estaba.
 
 ## 8. Estados vacíos (reglas)
 
-Todo empty state tiene **tres partes**: icono (lucide 40px `ink-400`) + explicación en una línea
-de qué significa + **acción sugerida** (botón o link). Nunca una lista vacía muda.
+Todo estado vacío dice qué significa y ofrece una **acción**. Nunca una lista vacía muda. Cuando lo
+que falta es gente o una página, va el `<CartelLibre>`: un cartel sin pintar.
 
-| Contexto | Mensaje canónico | Acción |
+| Contexto | Mensaje | Acción |
 |---|---|---|
-| Búsqueda sin resultados | "No encontramos profesionales con esos filtros." | "Quitar filtros" + sugerencia |
-| Cliente sin solicitudes | "Todavía no pediste ningún presupuesto." | "Buscar profesionales" |
-| Pro sin leads | "Todavía no recibiste solicitudes. Cuando un cliente te contacte, las vas a ver acá. Un perfil completo aparece mejor en las búsquedas." | "Mejorar mi perfil" |
-| Sin cotización aún (cliente) | "Todavía no te cotizó. Podés mandarle un mensaje si querés agregar información." | ir a Mensajes |
-| Sin mensajes | "Todavía no hay mensajes. Escribile para coordinar detalles." | foco en el input |
-| Sin favoritos | "Todavía no guardaste favoritos. Tocá el corazón en un perfil para tenerlo a mano." | "Explorar profesionales" |
-| Perfil sin reseñas | "Todavía no tiene reseñas. Puede ser un gran descubrimiento." | — |
-| Perfil pro incompleto | Banner: "Te falta completar tu perfil. Los perfiles completos reciben más solicitudes." | "Completar mi perfil" |
-| Pro no verificado | Banner según estado (en revisión / rechazada con motivo + re-enviar) | CTA correspondiente |
-| Admin sin pendientes | "No hay verificaciones pendientes. Todo al día." | — |
+| Nadie trabaja de eso en la ciudad | "Cartel libre", con el oficio y la ciudad | Otras ciudades u oficios |
+| Profesional sin pedidos | "Todavía no recibiste pedidos." | "Mejorar mi perfil" |
+| Profesional al día | "Estás al día: nadie espera una respuesta tuya." | |
+| Dueño sin pendientes | "Hoy no hay nada esperándote." | |
+| Página inexistente | "Cartel libre. Acá no hay nadie." | "Ir al inicio" |
 
 ## 9. Mensajes de error (reglas)
 
@@ -141,27 +134,23 @@ de qué significa + **acción sugerida** (botón o link). Nunca una lista vacía
 2. Errores de formulario: inline bajo el campo, color `danger` + icono, asociados con
    `aria-describedby`/`aria-invalid`; al enviar con errores, foco al primero. El texto ya
    ingresado **nunca se pierde**.
-3. Error de servidor en un form: bloque arriba del CTA — "No pudimos enviar tu solicitud.
-   Tus datos siguen acá: probá de nuevo."
+3. Error de servidor en un form: bloque arriba del CTA — "No pudimos enviarlo. Revisá tu
+   conexión y probá de nuevo: lo que escribiste sigue acá."
 4. Errores de página: `error.tsx` con el mismo patrón + botón "Reintentar"; 404 con salida útil
-   ("Este perfil no existe o ya no está disponible." + "Buscar profesionales").
+   ("Este perfil no está disponible" + "Buscar profesionales").
 5. Seguridad: los errores nunca revelan si un recurso/email existe (mensajes genéricos en login
    y 404 uniforme en recursos ajenos).
 
-## 10. Guías de usuario (orientación en producto)
+## 10. Orientación en el producto
 
-- **Subtítulo orientativo en cada página** de dashboard y formulario (qué es esto, qué hago acá).
-- **Explicar el paso siguiente** al completar una acción: al enviar solicitud → "Te avisamos
-  cuando [pro] responda. Podés ver el estado en Mis solicitudes."
-- **Notas de privacidad visibles** (icono candado + texto corto) donde se piden datos sensibles:
-  dirección ("Solo la ve este profesional. Nunca aparece en público."), teléfono ("Si lo ocultás,
-  los clientes te contactan solo por la app.").
-- **Estados con lenguaje humano**: los badges técnicos siempre acompañados de la explicación en
-  el detalle ("Cotizada: el profesional ya te envió un presupuesto. Revisalo y decidí.").
-- **Onboarding y forms largos**: divididos en pasos con progreso visible ("Paso 2 de 4") y
-  guardado por paso; nada se pierde al abandonar.
-- **"Cómo funciona" en la landing** en 3 pasos + FAQ simple para dudas frecuentes (¿cuánto
-  cuesta?, ¿estoy obligado a contratar?, ¿quién ve mis datos?).
+- **Una línea bajo el título** de cada panel y formulario: qué es esto y qué se hace acá.
+- **El avance a la vista**: cada pedido marca por dónde va (pedido, precio, trabajo, reseña), con las
+  mismas cuatro paradas para el cliente y el profesional.
+- **Primero lo que espera una respuesta**: "Te toca a vos" en el panel del profesional, "Para
+  resolver" en el del dueño.
+- **Notas de privacidad visibles** (candado + texto corto) donde se piden datos sensibles.
+- **Estados con lenguaje humano**: "Esperando precio", "Te pasó precio", "Trabajando".
+- **Formularios largos** en pasos, con el progreso visible y guardado en cada uno.
 
 ## 11. Principios de accesibilidad
 
@@ -170,34 +159,13 @@ de qué significa + **acción sugerida** (botón o link). Nunca una lista vacía
 - Foco visible global; navegación completa por teclado (tabs, dialogs con focus-trap, escape).
 - Targets ≥44px; texto base 15–16px; jerarquía con un solo H1 por página.
 - Los estados nunca dependen solo del color: badge = color + texto + icono.
-- Icon-buttons con `aria-label`; imágenes con `alt`; toasts con `aria-live="polite"`.
+- Icon-buttons con `aria-label`; imágenes con `alt`; avisos con `aria-live="polite"`.
 - `prefers-reduced-motion` respetado (sin pulse/transiciones para quien lo pida).
 
-## 12. Ejemplos de microcopy (canónicos)
+## 12. Ejemplos de textos
 
-**Hero:** "Encontrá un profesional de confianza cerca tuyo" / "Electricistas, plomeros, gasistas
-y más. Pedí presupuesto gratis y sin compromiso."
-
-**CTAs:** "Buscar profesionales" · "Pedir presupuesto" · "Sumate como profesional" · "Crear
-cuenta" · "Ingresar" · "Enviar solicitud" · "Enviar cotización" · "Aceptar cotización" ·
-"Publicar mi perfil" · "Completar mi perfil" · "Empezar trabajo" · "Marcar como finalizado" ·
-"Dejá tu reseña".
-
-**Ayudas de formulario:** "Contá el problema con detalle: qué pasa, desde cuándo, qué probaste.
-No hace falta que sea perfecto; el profesional puede pedirte más detalles." · "Si no sabés el
-presupuesto, dejalo vacío. El profesional te va a cotizar."
-
-**Confirmaciones:** "¿Aceptás esta cotización? Al aceptar, [pro] va a coordinar con vos el
-trabajo." · "¿Terminaste el trabajo? El cliente va a poder dejarte una reseña."
-
-**Toasts de éxito:** "¡Listo! Tu solicitud llegó a [pro]. Te avisamos cuando responda." ·
-"Cotización enviada." · "Perfil actualizado." · "Reseña publicada. ¡Gracias por contar tu
-experiencia!" · "Guardado en favoritos." (+ "Deshacer")
-
-**Errores:** "Email o contraseña incorrectos. Revisá los datos e intentá de nuevo." · "Ya existe
-una cuenta con ese email. ¿Querés ingresar?" · "Completá este campo." · "Contanos un poco más:
-mínimo 20 caracteres." · "Algo salió mal de nuestro lado. Probá de nuevo en un momento."
-
-**Confianza:** "Tu dirección exacta solo la ve el profesional que elegiste." · "Los profesionales
-con insignia Verificado fueron revisados por nuestro equipo." · "Las reseñas son de clientes que
-contrataron de verdad."
+- **Portada:** "¿Quién te lo arregla?" · "Contalo una vez y compará tres precios" · "Pintamos tu cartel"
+- **Ayudas:** "Va pintada abajo de tu nombre. Corta y concreta: qué hacés o qué te distingue."
+- **Éxito:** "¡Tu cartel ya está colgado!" · "¡Gracias! Tu reseña ya se ve en el perfil."
+- **Errores:** "Contanos un poco más: mínimo 50 caracteres." · "Algo falló de nuestro lado."
+- **Confianza:** "El cliente compartió esta dirección solo con vos. No la difundas."

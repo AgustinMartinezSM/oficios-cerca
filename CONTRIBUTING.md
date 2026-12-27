@@ -17,13 +17,12 @@ npm run dev               # http://localhost:3010
 ```
 
 ## Documentos canónicos
-- `SPEC.md` — especificación funcional y criterios de aceptación.
-- `PLAN.md` — plan técnico, versiones fijadas y los 11 hitos.
 - `BRAND.md` — identidad, tono, tokens de diseño y microcopy. **Si el código lo contradice, el código está mal.**
-- `PROGRESS.md` y `TEST_RESULTS.md` — se actualizan (solo agregando) al cerrar cada hito.
+- [`docs/historial/`](docs/historial/README.md) — especificación, plan y bitácora de la primera versión.
+  Los comentarios `SPEC §…` del código apuntan ahí. No se actualiza.
 
 ## Reglas técnicas
-- **Versiones fijadas exactas** (ver PLAN.md §1). No actualizar sin correr la suite completa.
+- **Versiones fijadas exactas** en `package.json`. No actualizar sin correr la suite completa.
 - **Tailwind v4**: los tokens van solo en `globals.css` con `@theme`. No existe `tailwind.config` en este repo.
 - **`src/lib/` es puro**: prohibido importar Prisma o `next/*` ahí. De eso depende que los tests unitarios corran sin infraestructura (forzado por ESLint).
 - **Toda mutación es una Server Action** con este pipeline, sin excepciones:
@@ -41,10 +40,10 @@ npm run dev               # http://localhost:3010
   siempre color + texto + icono.
 - Sin texto de relleno, sin placeholders técnicos visibles al usuario final.
 
-## Cerrar un hito
+## Antes de subir un cambio
 ```bash
-npm run lint && npm run typecheck && npm run test && npm run build
+npm run lint && npm run typecheck && npm run test && npm run build && npm run e2e
 ```
 Más una verificación manual del flujo en el navegador (mobile 390 px). Las bases de datos de test
 derivan de `DATABASE_URL` y se comprueba que el nombre contenga `_test` antes de recrearlas.
-No declarar un hito terminado sin evidencia: registrarla en `TEST_RESULTS.md`.
+Los recorridos usan `oficios_e2e` y la versión recién compilada.

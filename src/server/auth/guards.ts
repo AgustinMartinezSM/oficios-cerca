@@ -24,7 +24,7 @@ export class AuthzError extends Error {
 /**
  * Sesión actual VERIFICADA contra la DB, o null. Un JWT vigente cuyo usuario fue
  * borrado o suspendido cuenta como "sin sesión" — si no, un token stale produce
- * loops de redirect entre el panel y el login (bug encontrado en smoke del Hito 6)
+ * loops de redirect entre el panel y el login
  * y usuarios suspendidos seguirían operando (amenaza A10).
  *
  * `cache()` deduplica por request: layout + página + cada requireRole de una action

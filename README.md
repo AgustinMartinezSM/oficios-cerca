@@ -3,41 +3,41 @@
 [![CI](https://github.com/AgustinMartinezSM/oficios-cerca/actions/workflows/ci.yml/badge.svg)](https://github.com/AgustinMartinezSM/oficios-cerca/actions/workflows/ci.yml)
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-BC4A20)](LICENSE)
 
-**Marketplace local para encontrar profesionales de oficios** — electricistas, plomeros, gasistas,
-albañiles, pintores y más — buscando por oficio y ciudad. El cliente pide presupuesto gratis, el
-profesional cotiza, lo charlan por mensajes y el trabajo avanza con estados claros hasta la reseña.
+**¿Quién te lo arregla?** Contás una vez qué se rompió, tres profesionales de tu ciudad te pasan su
+precio y elegís comparando. Cada electricista, plomero o pintor tiene su propio cartel pintado, que
+también puede imprimir con un código QR y colgar en el barrio.
 
-> **Estado: MVP en desarrollo activo — 9 de 11 hitos completados.**
-> El flujo principal funciona de punta a punta (buscar → pedir presupuesto a hasta tres → comparar →
-> aceptar → ejecutar → reseñar), y el equipo verifica profesionales y modera reportes desde su panel.
-> Faltan: gestión de usuarios y categorías, y tests end-to-end. Ver [Estado y hoja de ruta](#estado-y-hoja-de-ruta).
+### [Probar la demo →](https://oficios-cerca.vercel.app)
+
+Se entra con un toque, sin crear una cuenta, como cliente, profesional o dueño del sitio. La gente y
+los precios son inventados, y los datos se renuevan solos.
+
+*A marketplace for local trades in Argentina: describe the job once, compare up to three quotes, and
+follow the work through to the review. The demo needs no sign-up.*
 
 <p align="center">
-  <img src="docs/capturas/01-landing.png" alt="Landing de OficiosCerca con el buscador por oficio y ciudad" width="820">
+  <img src="docs/capturas/01-portada.png" alt="Portada con el buscador y el cartel de un electricista sobre un portón verde" width="820">
 </p>
 
----
+## Qué resuelve
 
-## Por qué existe
+Contratar un oficio suele depender del boca a boca: no sabés a quién llamar, si va a aparecer ni
+cuánto debería costar.
 
-Contratar un oficio suele depender del boca a boca: no sabés a quién llamar, ni si va a aparecer,
-ni cuánto debería costar. OficiosCerca ordena ese proceso en un flujo con estados visibles, donde
-el cliente compara presupuestos reales antes de decidir y el profesional recibe pedidos concretos
-de su zona sin pagar por adelantado.
+- **El cliente** escribe el pedido una sola vez, lo manda a hasta tres profesionales y ve los precios
+  lado a lado. Al elegir uno, los demás se enteran solos.
+- **El profesional** ve primero lo que le toca responder. Su cartel se arma con su nombre, su oficio y
+  una frase, y lo ve pintarse mientras escribe.
+- **El dueño** abre el día con lo que hay que resolver: a quién verificar, qué reportes atender y qué
+  clientes siguen sin respuesta.
 
-El proyecto está pensado como **producto**, no como demo técnica: el lenguaje es cercano (voseo
-argentino), cada pantalla explica qué hacer a continuación, y las decisiones de privacidad están
-en el diseño, no en la letra chica.
-
-## Capturas
-
-| Búsqueda con filtros | Perfil profesional | Panel del cliente |
+| Comparar presupuestos | Perfil del profesional | Hoja para imprimir |
 |---|---|---|
-| <img src="docs/capturas/02-busqueda.png" alt="Resultados de búsqueda con filtros, badges de verificación y puntuación" width="260"> | <img src="docs/capturas/03-perfil-profesional.png" alt="Perfil público de un profesional con badges, oficios y zonas" width="180"> | <img src="docs/capturas/04-dashboard-cliente.png" alt="Panel del cliente con reseñas pendientes y últimas solicitudes" width="180"> |
+| <img src="docs/capturas/02-comparar.png" alt="Tres presupuestos del mismo pedido, cada uno debajo del cartel del profesional" width="250"> | <img src="docs/capturas/03-perfil.png" alt="Perfil público con el cartel grande, el puntaje y las zonas de trabajo" width="250"> | <img src="docs/capturas/04-hoja-qr.png" alt="Hoja con el cartel, un código QR y el texto Escaneá y pedime precio" width="250"> |
 
-| Cotización recibida | Mensajería por solicitud | Panel del profesional |
-|---|---|---|
-| <img src="docs/capturas/05-cotizacion.png" alt="Cotización con precio, disponibilidad y botones de aceptar o rechazar" width="180"> | <img src="docs/capturas/06-mensajes.png" alt="Hilo de mensajes entre cliente y profesional" width="180"> | <img src="docs/capturas/07-dashboard-profesional.png" alt="Panel del profesional con métricas y solicitudes recibidas" width="260"> |
+| Panel del profesional | Panel del dueño |
+|---|---|
+| <img src="docs/capturas/05-profesional.png" alt="Panel del profesional con los pedidos que esperan su respuesta" width="400"> | <img src="docs/capturas/06-dueno.png" alt="Panel del dueño con verificaciones y reportes para resolver" width="400"> |
 
 ## Stack
 
@@ -84,9 +84,7 @@ profesional sigue viendo solo la suya, con las mismas reglas de acceso que un pe
 
 ## Decisiones técnicas
 
-Las decisiones y sus alternativas descartadas están documentadas en [SPEC.md](SPEC.md) (funcional),
-[PLAN.md](PLAN.md) (técnico) y [BRAND.md](BRAND.md) (identidad y microcopy). Un resumen de las que
-más impactan en el código:
+Las que más impactan en el código:
 
 **La autorización vive en la consulta, no en un `if`.** Cada acción de servidor sigue el mismo
 pipeline: validar con Zod en modo estricto → verificar sesión y rol → **filtrar por propietario
@@ -107,6 +105,20 @@ la solicitud vuelve a estar abierta y el profesional puede cotizar de nuevo sobr
 **Las operaciones multi-tabla son transaccionales e idempotentes.** Aceptar una cotización mueve dos
 tablas dentro de una transacción, con la condición de estado en el `updateMany`: dos clics seguidos
 no corrompen nada, el segundo devuelve un error claro.
+
+**Una precarga no puede cambiar quién sos.** Next pide páginas por adelantado y Auth.js renovaba la
+cookie de sesión en cada respuesta: si cerrabas sesión con una precarga en camino, al llegar te la
+volvía a abrir. La sesión ahora se renueva solo al abrir una página entera (`src/proxy.ts`), y un
+recorrido automático reproduce el caso.
+
+**Los carteles son datos, no imágenes.** Cada uno es un SVG que arma `src/lib/cartel.ts` con el
+nombre, el oficio y la dirección web del profesional: no pesan, se imprimen nítidos y no hay que
+pedirle una foto a nadie.
+
+**La demo se renueva sola.** La base guarda una copia de los datos de
+ejemplo en otro esquema. Al entrar, si pasaron 45 minutos sin ingresos, vuelve a esa copia en una
+transacción y corre las fechas, para que un pedido de ayer siga siendo de ayer (`prisma/demo.ts`). Una
+tarea diaria hace lo mismo si nadie entró.
 
 **PostgreSQL embebido para desarrollo.** El entorno objetivo no tenía Docker, así que la base corre
 vía el paquete `embedded-postgres` con su directorio de datos dentro del proyecto. Un detalle que
@@ -146,7 +158,7 @@ Las crea el seed y **son solo para desarrollo local** (el seed se niega a ejecut
 | Profesional | `profesional@oficios.local` | `Pro12345!` |
 | Admin | `admin@oficios.local` | `Admin123!` |
 
-El resto de los usuarios de ejemplo usa `Seed1234!`. Los datos incluyen 24 profesionales en 10
+El resto de los usuarios de ejemplo usa `Seed1234!`. Los datos incluyen 32 profesionales en 10
 ciudades argentinas, con solicitudes en todos los estados posibles, cotizaciones, mensajes y
 reseñas — alcanza para recorrer la aplicación entera sin cargar nada a mano.
 
@@ -157,16 +169,16 @@ npm run lint
 npm run typecheck
 npm run test        # 222 tests: unitarios + integración contra PostgreSQL real
 npm run build
+npm run e2e         # recorridos en un navegador, sobre lo recién compilado
 ```
 
 Los tests de integración necesitan la base corriendo (`npm run db:start`); se ejecutan contra una
-base `oficios_test` separada que se recrea en cada corrida.
+base `oficios_test` separada que se recrea en cada corrida. Los recorridos usan `oficios_e2e`; la primera vez hace falta
+`npx playwright install chromium`.
 
-### Demo en línea
+### Publicar una demo propia
 
-Con `DEMO_MODE=1` se entra sin contraseña, como cliente, profesional o dueño, y no se crean cuentas
-con datos reales. La base guarda una copia de los datos de ejemplo y vuelve a ella cuando pasan 45
-minutos sin ingresos; las fechas se corren para que un pedido de ayer siga siendo de ayer.
+Con `DEMO_MODE=1` se entra sin contraseña y no se crean cuentas con datos reales.
 
 `npm run vercel-build` deja la base lista antes de compilar. **Borra lo que haya en ella**, así que
 la demo necesita una base propia. Variables: `DATABASE_URL`, `AUTH_SECRET` y `DEMO_MODE`.
@@ -215,48 +227,33 @@ la capa de datos (por eso los datos siempre pasan por un DTO).
 
 ## Testing
 
-**222 tests** en dos niveles:
+**222 tests** y ocho recorridos en el navegador, que corren en cada cambio:
 
-- **Unitarios** — lógica pura: máquina de estados, cálculo de puntuaciones, orden de resultados de
-  búsqueda, distancia entre ciudades, validadores y las reglas de privacidad de los DTOs.
-- **Integración** — las acciones reales contra PostgreSQL, con la base recreada por corrida. Cubren
-  sobre todo autorización: que un profesional no lea la solicitud de otro, que un cliente no cotice,
-  que un tercero no entre en una conversación ajena, que aceptar dos veces no rompa el estado.
+- **Unitarios**: lógica pura. Estados del pedido, puntuaciones, orden de la búsqueda, carteles,
+  validadores y las reglas de privacidad de los DTOs.
+- **Integración**: las acciones reales contra PostgreSQL. Cubren sobre todo autorización: que un
+  profesional no lea el pedido de otro, que un tercero no entre en una conversación ajena, que aceptar
+  dos veces no rompa el estado.
+- **Recorridos** (`e2e/`, Playwright): un pedido a tres profesionales de principio a fin, en celular y
+  computadora; el alta de un profesional hasta aparecer en la búsqueda; permisos por rol, cierre de
+  sesión, verificación y hoja con QR.
 
-Los tests end-to-end con Playwright están pendientes (hito 11); Playwright ya está instalado y se
-usa hoy para generar las capturas de este README (`node scripts/capturas.mjs`).
+## Qué falta
 
-## Estado y hoja de ruta
-
-| # | Hito | Estado |
-|---|---|---|
-| 1 | Configuración del proyecto | ✅ |
-| 2 | Modelo de datos, migraciones y datos de ejemplo | ✅ |
-| 3 | Landing, búsqueda y perfil público | ✅ |
-| 4 | Autenticación y roles | ✅ |
-| 5 | Alta y perfil del profesional | ✅ |
-| 6 | Solicitudes y cotizaciones | ✅ |
-| 7 | Paneles de cliente y profesional | ✅ |
-| 8 | Mensajería | ✅ |
-| 9 | Reseñas | ✅ |
-| 10 | Panel de administración | ⏳ hoy, verificaciones, reportes y reseñas; faltan usuarios y categorías |
-| 11 | Tests end-to-end y auditoría de seguridad | ⏳ |
-
-Fuera del alcance de este MVP, anotado como posible evolución: pagos y monetización, zonas dentro de una ciudad, subida real de imágenes,
-notificaciones por email de verdad y mensajería en tiempo real.
+- Suspender cuentas y editar oficios desde el panel del dueño.
+- Avisos por email: hoy se escriben en la consola, detrás de una interfaz lista para conectar un servicio.
+- Recuperar la contraseña.
+- Fotos de trabajos: las del perfil son ilustraciones de ejemplo.
+- El límite de intentos vive en memoria, así que con varios servidores cada uno cuenta por separado.
 
 ## Sobre el desarrollo
 
-Proyecto personal. Antes de escribir la primera línea de código definí la especificación funcional
-([SPEC.md](SPEC.md)), el plan técnico ([PLAN.md](PLAN.md)) y la guía de marca ([BRAND.md](BRAND.md)),
-que funcionaron como contrato durante toda la implementación: el alcance, los criterios de aceptación
-y las decisiones de producto salen de ahí.
+Proyecto personal. Antes de programar definí qué tenía que hacer y cómo; esa especificación, el plan y
+la bitácora están en [docs/historial](docs/historial/README.md). La identidad y los criterios de texto
+están en [BRAND.md](BRAND.md), y las convenciones del código en [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Usé asistencia de IA a lo largo del desarrollo — para implementar, para revisar el código en busca
-de errores y huecos de seguridad, y para contrastar decisiones técnicas antes de tomarlas. El
-trabajo se organizó en hitos, y ninguno se dio por cerrado sin lint, typecheck, tests y build en
-verde más una verificación manual del flujo en el navegador; la evidencia de cada uno queda
-registrada en [TEST_RESULTS.md](TEST_RESULTS.md).
+Usé asistencia de IA a lo largo del desarrollo: para implementar, para buscar errores y huecos de
+seguridad, y para contrastar decisiones técnicas antes de tomarlas.
 
 ## Licencia
 
