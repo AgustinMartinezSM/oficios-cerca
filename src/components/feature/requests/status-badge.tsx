@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { JOB_REQUEST_STATUS, QUOTE_STATUS } from "@/lib/constants";
+import { JOB_REQUEST_STATUS, NOT_CHOSEN_STATUS, QUOTE_STATUS } from "@/lib/constants";
 import type { JobRequestStatusValue, QuoteStatusValue } from "@/types/dto";
 
 // El estado nunca depende solo del color: color + texto + icono (BRAND.md §11).
@@ -29,8 +29,15 @@ const ICONS: Record<string, LucideIcon> = {
   zap: Zap,
 };
 
-export function RequestStatusBadge({ status }: { status: JobRequestStatusValue }) {
-  const s = JOB_REQUEST_STATUS[status];
+export function RequestStatusBadge({
+  status,
+  notChosen = false,
+}: {
+  status: JobRequestStatusValue;
+  /** Se cerró porque el cliente eligió a otro del mismo pedido */
+  notChosen?: boolean;
+}) {
+  const s = notChosen ? NOT_CHOSEN_STATUS : JOB_REQUEST_STATUS[status];
   const Icon = ICONS[s.icon] ?? Clock;
   return (
     <Badge colorClasses={`${s.bg} ${s.text}`}>

@@ -278,6 +278,10 @@ model JobRequest {
   estimatedBudget Decimal?         @db.Decimal(12, 2)
   status          JobRequestStatus @default(ABIERTA)
   cancelReason    String?
+  // Mismo pedido a varios profesionales: una fila por profesional con el mismo groupId.
+  // Cada uno ve solo la suya (precio, mensajes y dirección no se cruzan).
+  groupId         String?
+  notChosen       Boolean          @default(false) // CANCELADA porque el cliente eligió a otro del grupo
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -295,6 +299,7 @@ model JobRequest {
   @@index([professionalId, status, createdAt])
   @@index([clientId, status, createdAt])
   @@index([categoryId, cityId])
+  @@index([groupId])
 }
 
 model JobRequestImage {

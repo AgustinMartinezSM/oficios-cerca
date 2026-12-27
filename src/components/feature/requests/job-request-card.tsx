@@ -25,9 +25,9 @@ export function JobRequestCard({
             </Link>
           </h3>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <RequestStatusBadge status={request.status} />
+            <RequestStatusBadge status={request.status} notChosen={request.notChosen} />
             <UrgencyBadge urgency={request.urgency} />
-            {viewer === "pro" && request.quoteStatus && <QuoteStatusBadge status={request.quoteStatus} />}
+            {viewer === "pro" && request.quoteStatus && !request.notChosen && <QuoteStatusBadge status={request.quoteStatus} />}
           </div>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-500">
             <span className="flex items-center gap-1">

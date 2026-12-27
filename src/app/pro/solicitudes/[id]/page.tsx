@@ -14,7 +14,7 @@ import { RequestReview } from "@/components/feature/reviews/request-review";
 import { ConfirmForm } from "@/components/ui/confirm-form";
 import { Card } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
-import { TIME_WINDOW, URGENCY } from "@/lib/constants";
+import { NOT_CHOSEN_STATUS, TIME_WINDOW, URGENCY } from "@/lib/constants";
 import { formatMoney, formatRelativeDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Detalle de solicitud" };
@@ -47,10 +47,21 @@ export default async function ProSolicitudDetallePage({
 
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <RequestStatusBadge status={request.status} />
+          <RequestStatusBadge status={request.status} notChosen={request.notChosen} />
           <UrgencyBadge urgency={request.urgency} />
         </div>
         <h1 className="mt-2 text-2xl font-bold leading-tight text-ink-900">{request.title}</h1>
+        {request.notChosen ? (
+          <p className="mt-1 text-sm text-ink-600">{NOT_CHOSEN_STATUS.help}</p>
+        ) : (
+          request.otherPros > 0 &&
+          (request.status === "ABIERTA" || request.status === "COTIZADA") && (
+            <p className="mt-1 text-sm text-ink-600">
+              El cliente está comparando: también le pidió presupuesto a{" "}
+              {request.otherPros === 1 ? "otro profesional" : `otros ${request.otherPros} profesionales`}.
+            </p>
+          )
+        )}
       </div>
 
       {/* Cliente (solo nombre — jamás email/teléfono) */}
@@ -161,7 +172,9 @@ export default async function ProSolicitudDetallePage({
       </section>
 
       {/* Mensajes con el cliente */}
-      {conversation && <MessagesSection jobRequestId={request.id} conversation={conversation} />}
+      {conversation && !(request.notChosen && conversation.messages.length === 0) && (
+        <MessagesSection jobRequestId={request.id} conversation={conversation} />
+      )}
     </div>
   );
 }

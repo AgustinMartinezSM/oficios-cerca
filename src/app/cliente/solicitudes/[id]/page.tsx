@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, FileText, Lock, MapPin, Tag } from "lucide-react";
+import { ChevronLeft, FileText, Lock, MapPin, Scale, Tag } from "lucide-react";
 import { requireRoleOrRedirect } from "@/server/auth/guards";
 import { getRequestDetailForClient } from "@/server/data/job-requests";
 import { getConversationForParticipant } from "@/server/data/messages";
@@ -12,9 +12,10 @@ import { QuoteCard } from "@/components/feature/quotes/quote-card";
 import { ReviewForm } from "@/components/feature/reviews/review-form";
 import { RequestReview } from "@/components/feature/reviews/request-review";
 import { ConfirmForm } from "@/components/ui/confirm-form";
+import { buttonStyles } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
-import { FormAlert } from "@/components/ui/form-alert";
+import { Flash } from "@/components/ui/flash";
 import { EmptyState } from "@/components/ui/empty-state";
 import { JOB_REQUEST_STATUS, TIME_WINDOW, URGENCY } from "@/lib/constants";
 import { CANCELABLE_STATES } from "@/lib/job-request-status";
@@ -48,30 +49,44 @@ export default async function ClienteSolicitudDetallePage({
         <ChevronLeft aria-hidden className="size-4" /> Mis solicitudes
       </Link>
 
+      {request.groupId && (
+        <Link
+          href={`/cliente/solicitudes/comparar/${request.groupId}`}
+          className={buttonStyles({ variant: "secondary", size: "sm" })}
+          data-testid="volver-a-comparar"
+        >
+          <Scale aria-hidden className="size-4" /> Ver todos los presupuestos
+        </Link>
+      )}
+
       {sp.creada === "1" && (
-        <FormAlert kind="success">
+        <Flash>
           ¡Listo! Tu solicitud llegó a {request.professional?.businessName}. Te avisamos cuando
           responda — también podés escribirle por mensajes.
-        </FormAlert>
+        </Flash>
       )}
 
       {sp.resena === "1" && request.review && (
-        <FormAlert kind="success">
+        <Flash>
           ¡Gracias! Tu reseña ya se ve en el perfil de {request.professional?.businessName}.
-        </FormAlert>
+        </Flash>
       )}
 
       {/* Encabezado con estado explicado en lenguaje humano */}
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <RequestStatusBadge status={request.status} />
+          <RequestStatusBadge status={request.status} notChosen={request.notChosen} />
           <UrgencyBadge urgency={request.urgency} />
         </div>
         <h1 className="mt-2 text-2xl font-bold leading-tight text-ink-900">{request.title}</h1>
         <p className="mt-1 text-sm text-ink-600">
-          {request.review ? "El trabajo terminó y ya dejaste tu reseña." : statusInfo.help}
+          {request.notChosen
+            ? "Elegiste otro presupuesto para este trabajo. Ya le avisamos."
+            : request.review
+              ? "El trabajo terminó y ya dejaste tu reseña."
+              : statusInfo.help}
         </p>
-        {request.status === "CANCELADA" && request.cancelReason && (
+        {request.status === "CANCELADA" && !request.notChosen && request.cancelReason && (
           <p className="mt-1 text-sm text-ink-500">Motivo: {request.cancelReason}</p>
         )}
       </div>
@@ -170,6 +185,7 @@ export default async function ClienteSolicitudDetallePage({
               quote={request.quote}
               viewer="cliente"
               professionalName={request.professional?.businessName}
+              closesOthers={request.otherPros > 0}
             />
           ) : (
             <EmptyState

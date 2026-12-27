@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
 import { AuthzError, authzMessage, requireProProfile, requireRole } from "@/server/auth/guards";
 import { checkRateLimit, RATE_LIMIT_MESSAGE } from "@/server/rate-limit";
+import { bloquearSolicitud } from "@/server/request-lock";
 import { getEmailProvider } from "@/providers/email";
 import {
   aceptarCotizacionSchema,
@@ -13,6 +15,7 @@ import {
   rechazarCotizacionSchema,
 } from "@/validators/quote";
 import { canTransition } from "@/lib/job-request-status";
+import { NOT_CHOSEN_REASON } from "@/lib/job-request-group";
 import { deriveQuoteStatus } from "@/lib/dto";
 import { GENERIC_ERROR, type ActionResult } from "@/types/actions";
 
@@ -32,8 +35,8 @@ function handleActionError(err: unknown): ActionResult<void> {
 function revalidateFlow(requestId: string) {
   revalidatePath(`/cliente/solicitudes/${requestId}`);
   revalidatePath(`/pro/solicitudes/${requestId}`);
-  revalidatePath("/cliente/solicitudes");
-  revalidatePath("/pro/solicitudes");
+  revalidatePath("/cliente/solicitudes", "layout");
+  revalidatePath("/pro/solicitudes", "layout");
   revalidatePath("/cliente");
   revalidatePath("/pro");
 }
@@ -64,6 +67,7 @@ export async function enviarCotizacion(
     const input = parsed.data;
 
     const result = await db.$transaction(async (tx) => {
+      await bloquearSolicitud(tx, input.jobRequestId);
       // Ownership: la solicitud debe estar dirigida a MI perfil (anti-IDOR P2).
       const request = await tx.jobRequest.findFirst({
         where: { id: input.jobRequestId, professionalId: ctx.profileId },
@@ -134,7 +138,36 @@ export async function enviarCotizacion(
   }
 }
 
-/** El cliente dueño acepta (AC 8): transacción atómica quote→ACEPTADA + solicitud→ACEPTADA. */
+/** Cierra las otras solicitudes abiertas del mismo pedido y devuelve a quién hay que avisarle. */
+async function cerrarLasDemas(
+  tx: Prisma.TransactionClient,
+  elegida: { id: string; groupId: string | null }
+) {
+  if (!elegida.groupId) return [];
+  const others = await tx.jobRequest.findMany({
+    where: {
+      groupId: elegida.groupId,
+      id: { not: elegida.id },
+      status: { in: ["ABIERTA", "COTIZADA"] },
+    },
+    select: { id: true, professional: { select: { user: { select: { email: true, name: true } } } } },
+  });
+  const ids = others.map((o) => o.id);
+  await tx.jobRequest.updateMany({
+    where: { id: { in: ids } },
+    data: { status: "CANCELADA", notChosen: true, cancelReason: NOT_CHOSEN_REASON },
+  });
+  await tx.quote.updateMany({
+    where: { jobRequestId: { in: ids }, status: "ENVIADA" },
+    data: { status: "RECHAZADA", rejectReason: NOT_CHOSEN_REASON },
+  });
+  return others;
+}
+
+/**
+ * El cliente dueño acepta (AC 8): transacción atómica quote→ACEPTADA + solicitud→ACEPTADA.
+ * Si había pedido lo mismo a otros, sus solicitudes se cierran en la misma transacción.
+ */
 export async function aceptarCotizacion(
   _prev: ActionResult<void> | null,
   formData: FormData
@@ -145,17 +178,23 @@ export async function aceptarCotizacion(
     if (!parsed.success) return fail(GENERIC_ERROR);
 
     const result = await db.$transaction(async (tx) => {
-      const quote = await tx.quote.findFirst({
+      const own = await tx.quote.findFirst({
         where: { id: parsed.data.quoteId, jobRequest: { clientId: user.id } },
+        select: { jobRequestId: true },
+      });
+      if (!own) throw new AuthzError("FORBIDDEN");
+      await bloquearSolicitud(tx, own.jobRequestId);
+
+      const quote = await tx.quote.findUniqueOrThrow({
+        where: { id: parsed.data.quoteId },
         select: {
           id: true,
           status: true,
           expiresAt: true,
-          jobRequest: { select: { id: true, status: true, title: true } },
+          jobRequest: { select: { id: true, status: true, title: true, groupId: true } },
           professional: { select: { user: { select: { email: true, name: true } } } },
         },
       });
-      if (!quote) throw new AuthzError("FORBIDDEN");
 
       const derived = deriveQuoteStatus(quote.status, quote.expiresAt);
       if (derived === "VENCIDA") {
@@ -172,7 +211,7 @@ export async function aceptarCotizacion(
       });
       if (updated.count === 0) return { ok: false as const, error: "Este presupuesto ya no se puede aceptar." };
       await tx.quote.update({ where: { id: quote.id }, data: { status: "ACEPTADA" } });
-      return { ok: true as const, quote };
+      return { ok: true as const, quote, others: await cerrarLasDemas(tx, quote.jobRequest) };
     });
 
     if (!result.ok) return fail(result.error);
@@ -182,6 +221,14 @@ export async function aceptarCotizacion(
       subject: `¡Aceptaron tu presupuesto por "${result.quote.jobRequest.title}"!`,
       text: `Hola ${result.quote.professional.user.name.split(" ")[0]}:\nEl cliente aceptó tu presupuesto. Coordiná los detalles por mensajes desde tu panel.`,
     });
+
+    for (const other of result.others) {
+      await getEmailProvider().send({
+        to: other.professional.user.email,
+        subject: `El cliente eligió otro presupuesto por "${result.quote.jobRequest.title}"`,
+        text: `Hola ${other.professional.user.name.split(" ")[0]}:\nEsta vez el cliente se decidió por otro profesional, así que cerramos el pedido. No tenés que hacer nada.`,
+      });
+    }
 
     revalidateFlow(result.quote.jobRequest.id);
     return { ok: true, data: undefined };
@@ -204,6 +251,13 @@ export async function rechazarCotizacion(
     if (!parsed.success) return fail(GENERIC_ERROR);
 
     const requestId = await db.$transaction(async (tx) => {
+      const own = await tx.quote.findFirst({
+        where: { id: parsed.data.quoteId, jobRequest: { clientId: user.id } },
+        select: { jobRequestId: true },
+      });
+      if (!own) throw new AuthzError("FORBIDDEN");
+      await bloquearSolicitud(tx, own.jobRequestId);
+
       const quote = await tx.quote.findFirst({
         where: { id: parsed.data.quoteId, jobRequest: { clientId: user.id }, status: "ENVIADA" },
         select: { id: true, jobRequest: { select: { id: true, status: true } } },

@@ -1,12 +1,13 @@
 import { clsx } from "clsx";
 import { ChevronDown } from "lucide-react";
-import type { SelectHTMLAttributes } from "react";
+import type { Ref, SelectHTMLAttributes } from "react";
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   /** Label SIEMPRE visible (nunca placeholder-como-label, BRAND.md §11). */
   label: string;
   hideLabel?: boolean;
   error?: string;
+  ref?: Ref<HTMLSelectElement>;
 }
 
 /**

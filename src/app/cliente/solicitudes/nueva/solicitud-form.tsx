@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Lock, Zap } from "lucide-react";
 import { clsx } from "clsx";
@@ -10,8 +11,10 @@ import { Input, Textarea } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Select } from "@/components/ui/select";
 import { FormAlert } from "@/components/ui/form-alert";
-import type { CityRefDTO } from "@/types/dto";
+import { OtrosProfesionales } from "./otros-profesionales";
+import type { AlternativeProDTO, CityRefDTO } from "@/types/dto";
 
+const MAX_SUGGESTIONS = 4;
 const listFormat = new Intl.ListFormat("es-AR", { type: "conjunction" });
 
 export function SolicitudForm({
@@ -19,15 +22,36 @@ export function SolicitudForm({
   proName,
   categories,
   cities,
+  alternatives,
 }: {
   proSlug: string;
   proName: string;
   categories: Array<{ slug: string; name: string }>;
   /** Solo las ciudades donde trabaja este profesional */
   cities: CityRefDTO[];
+  /** Otros con algún oficio y alguna ciudad en común */
+  alternatives: AlternativeProDTO[];
 }) {
   const { state, pending, formProps } = useFormAction(crearSolicitud);
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
+  const [category, setCategory] = useState(categories[0]?.slug ?? "");
+  const [city, setCity] = useState("");
+  const [others, setOthers] = useState<string[]>([]);
+
+  // Con conexión lenta se puede elegir antes de que cargue el código: se toma lo que ya está elegido.
+  const categoryRef = useRef<HTMLSelectElement>(null);
+  const cityRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (categoryRef.current) setCategory(categoryRef.current.value);
+    if (cityRef.current) setCity(cityRef.current.value);
+  }, []);
+
+  const options = alternatives
+    .filter((p) => p.categorySlugs.includes(category) && p.citySlugs.includes(city))
+    .slice(0, MAX_SUGGESTIONS);
+  // Si cambia el oficio o la ciudad, quedan elegidos solo los que siguen en la lista.
+  const selected = others.filter((slug) => options.some((p) => p.slug === slug));
+  const recipients = selected.length + 1;
 
   return (
     <form {...formProps} className="space-y-5" noValidate>
@@ -37,7 +61,9 @@ export function SolicitudForm({
       <Select
         label="¿Qué oficio necesitás?"
         name="categorySlug"
-        defaultValue={categories[0]?.slug ?? ""}
+        ref={categoryRef}
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
         error={fieldErrors?.categorySlug?.[0]}
         data-testid="solicitud-categoria"
       >
@@ -74,7 +100,9 @@ export function SolicitudForm({
         <Select
           label="¿En qué ciudad?"
           name="citySlug"
-          defaultValue=""
+          ref={cityRef}
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
           required
           error={fieldErrors?.citySlug?.[0]}
           data-testid="solicitud-ciudad"
@@ -99,6 +127,15 @@ export function SolicitudForm({
         </p>
       </div>
 
+      {options.length > 0 && (
+        <OtrosProfesionales
+          options={options}
+          selected={selected}
+          onChange={setOthers}
+          error={fieldErrors?.otherProSlugs?.[0]}
+        />
+      )}
+
       <div>
         <Input
           id="sol-address"
@@ -109,7 +146,10 @@ export function SolicitudForm({
         />
         <p className="mt-1.5 flex items-center gap-1 text-xs text-ink-500">
           <Lock aria-hidden className="size-3.5" />
-          Solo la ve este profesional. Nunca aparece en público.
+          {recipients > 1
+            ? `Solo la ven los ${recipients} profesionales que elegiste.`
+            : "Solo la ve este profesional."}{" "}
+          Nunca aparece en público.
         </p>
       </div>
 
@@ -168,7 +208,7 @@ export function SolicitudForm({
       </div>
 
       <Button type="submit" fullWidth size="lg" loading={pending} loadingText="Enviando…" data-testid="solicitud-submit">
-        Enviar solicitud
+        {recipients > 1 ? `Enviar a ${recipients} profesionales` : "Enviar solicitud"}
       </Button>
       <p className="text-center text-xs text-ink-500">
         Pedir presupuesto es gratis y no te compromete a contratar.

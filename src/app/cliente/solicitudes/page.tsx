@@ -3,10 +3,11 @@ import Link from "next/link";
 import { ClipboardList, Search } from "lucide-react";
 import { requireRoleOrRedirect } from "@/server/auth/guards";
 import { getClientRequests } from "@/server/data/job-requests";
-import { JobRequestCard } from "@/components/feature/requests/job-request-card";
+import { ClientRequestEntryCard } from "@/components/feature/requests/client-request-entry-card";
+import { groupClientRequests } from "@/lib/job-request-group";
 import { RequestListTabs, parseListTab } from "@/components/feature/requests/list-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FormAlert } from "@/components/ui/form-alert";
+import { Flash } from "@/components/ui/flash";
 import { buttonStyles } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Mis solicitudes" };
@@ -19,7 +20,7 @@ export default async function ClienteSolicitudesPage({
   const user = await requireRoleOrRedirect("CLIENTE");
   const params = await searchParams;
   const tab = parseListTab(params.tab);
-  const requests = await getClientRequests(user.id, tab);
+  const entries = groupClientRequests(await getClientRequests(user.id, tab));
 
   return (
     <div className="space-y-4">
@@ -31,12 +32,12 @@ export default async function ClienteSolicitudesPage({
       </div>
 
       {params.cancelada === "1" && (
-        <FormAlert kind="success">Solicitud cancelada. El profesional ya no la ve.</FormAlert>
+        <Flash>Solicitud cancelada. El profesional ya no la ve.</Flash>
       )}
 
       <RequestListTabs active={tab} basePath="/cliente/solicitudes" />
 
-      {requests.length === 0 ? (
+      {entries.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
           title={tab === "todas" ? "Todavía no pediste ningún presupuesto." : "No tenés solicitudes acá."}
@@ -49,9 +50,9 @@ export default async function ClienteSolicitudesPage({
         />
       ) : (
         <ul className="space-y-3">
-          {requests.map((r) => (
-            <li key={r.id}>
-              <JobRequestCard request={r} href={`/cliente/solicitudes/${r.id}`} viewer="cliente" />
+          {entries.map((entry) => (
+            <li key={entry.kind === "group" ? entry.groupId : entry.request.id}>
+              <ClientRequestEntryCard entry={entry} />
             </li>
           ))}
         </ul>

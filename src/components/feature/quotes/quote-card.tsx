@@ -2,7 +2,8 @@ import { CalendarClock, Timer } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { QuoteStatusBadge } from "@/components/feature/requests/status-badge";
 import { ConfirmForm } from "@/components/ui/confirm-form";
-import { aceptarCotizacion, rechazarCotizacion } from "@/server/actions/quotes";
+import { AcceptQuoteForm } from "./accept-quote-form";
+import { rechazarCotizacion } from "@/server/actions/quotes";
 import { formatMoney, formatRelativeDate } from "@/lib/format";
 import { QUOTE_STATUS } from "@/lib/constants";
 import type { QuoteDTO } from "@/types/dto";
@@ -15,10 +16,13 @@ export function QuoteCard({
   quote,
   viewer,
   professionalName,
+  closesOthers = false,
 }: {
   quote: QuoteDTO;
   viewer: "cliente" | "pro";
   professionalName?: string;
+  /** Aceptar este cierra el pedido a los otros profesionales */
+  closesOthers?: boolean;
 }) {
   const statusInfo = QUOTE_STATUS[quote.status];
   return (
@@ -59,15 +63,7 @@ export function QuoteCard({
 
       {viewer === "cliente" && quote.status === "ENVIADA" && (
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-          <ConfirmForm
-            action={aceptarCotizacion}
-            hidden={{ quoteId: quote.id }}
-            trigger={{ label: "Aceptar cotización", variant: "primary", fullWidth: true, testid: "aceptar-cotizacion" }}
-            title="¿Aceptás esta cotización?"
-            description="Al aceptar, el profesional va a coordinar con vos los detalles del trabajo por mensajes."
-            confirmLabel="Aceptar cotización"
-            loadingLabel="Aceptando…"
-          />
+          <AcceptQuoteForm quoteId={quote.id} closesOthers={closesOthers} />
           <ConfirmForm
             action={rechazarCotizacion}
             hidden={{ quoteId: quote.id }}

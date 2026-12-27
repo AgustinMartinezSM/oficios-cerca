@@ -8,7 +8,7 @@ import {
 } from "@/lib/dto";
 import { sortProfessionals, paginate, type SearchFilters } from "@/lib/search";
 import { getMapProvider } from "@/providers/map";
-import type { ProfessionalCardDTO, ProfessionalProfileDTO, PublicReviewDTO } from "@/types/dto";
+import type { AlternativeProDTO, ProfessionalCardDTO, ProfessionalProfileDTO, PublicReviewDTO } from "@/types/dto";
 
 // Select público base: lista blanca EXPLÍCITA (SPEC §7). Nunca include del User completo.
 const publicCardSelect = {
@@ -112,6 +112,34 @@ export async function getPublicProfile(slug: string): Promise<ProfessionalProfil
   );
 
   return toProfessionalProfileDTO(row, { respondsFast });
+}
+
+/** Otros profesionales que comparten oficio y ciudad con este, los mejor puntuados primero. */
+export async function getAlternatives(
+  slug: string,
+  categorySlugs: string[],
+  citySlugs: string[]
+): Promise<AlternativeProDTO[]> {
+  const rows = await db.professionalProfile.findMany({
+    where: {
+      ...listableWhere,
+      slug: { not: slug },
+      categories: { some: { category: { slug: { in: categorySlugs } } } },
+      serviceAreas: { some: { city: { slug: { in: citySlugs } } } },
+    },
+    orderBy: [{ ratingAvg: "desc" }, { ratingCount: "desc" }, { createdAt: "asc" }],
+    select: publicCardSelect,
+  });
+  return rows.map((r) => ({
+    slug: r.slug,
+    businessName: r.businessName,
+    avatarUrl: r.user.avatarUrl,
+    verified: r.verificationStatus === "VERIFICADO",
+    ratingAvg: r.ratingCount === 0 ? null : Number(r.ratingAvg),
+    ratingCount: r.ratingCount,
+    categorySlugs: r.categories.map((c) => c.category.slug),
+    citySlugs: r.serviceAreas.map((a) => a.city.slug),
+  }));
 }
 
 /** ¿Es el perfil de quien está mirando? (nadie se reporta a sí mismo) */

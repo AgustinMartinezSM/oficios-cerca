@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/server/db";
 import { deriveQuoteStatus, toQuoteDTO } from "@/lib/dto";
-import type { JobRequestCardDTO, JobRequestDetailDTO, JobRequestStatusValue, RequestReviewDTO } from "@/types/dto";
+import type { ComparisonDTO, JobRequestCardDTO, JobRequestDetailDTO, JobRequestStatusValue, RequestReviewDTO } from "@/types/dto";
 import { ACTIVE_STATES, type ListTab } from "@/lib/job-request-status";
 
 function tabWhere(tab: ListTab) {
@@ -31,6 +31,8 @@ const cardSelect = {
     take: 1,
   },
   review: { select: { id: true } },
+  groupId: true,
+  notChosen: true,
 } as const;
 
 /** Solicitudes del CLIENTE logueado (ownership en el where — anti-IDOR P2). */
@@ -62,8 +64,16 @@ export async function getClientRequests(clientId: string, tab: ListTab = "todas"
     unreadMessages: r.conversation?.messages.length ?? 0,
     hasReview: r.review !== null,
     estimatedBudget: r.estimatedBudget === null ? null : Number(r.estimatedBudget),
+    groupId: r.groupId,
+    notChosen: r.notChosen,
   }));
 }
+
+/**
+ * Lo que un profesional puede ver: lo que canceló el cliente desaparece, pero si eligió a otro
+ * se lo mostramos cerrado, para que no se quede esperando.
+ */
+const visibleForPro = { OR: [{ status: { not: "CANCELADA" as const } }, { notChosen: true }] };
 
 /** Leads del PROFESIONAL logueado (por profileId propio, jamás por input). */
 export async function getProRequests(
@@ -72,7 +82,7 @@ export async function getProRequests(
   tab: ListTab = "todas"
 ): Promise<JobRequestCardDTO[]> {
   const rows = await db.jobRequest.findMany({
-    where: { professionalId: profileId, status: { not: "CANCELADA" }, ...tabWhere(tab) },
+    where: { professionalId: profileId, ...visibleForPro, ...tabWhere(tab) },
     orderBy: { createdAt: "desc" },
     select: {
       ...cardSelect,
@@ -98,6 +108,8 @@ export async function getProRequests(
     unreadMessages: r.conversation?.messages.length ?? 0,
     hasReview: r.review !== null,
     estimatedBudget: r.estimatedBudget === null ? null : Number(r.estimatedBudget),
+    groupId: r.groupId,
+    notChosen: r.notChosen,
   }));
 }
 
@@ -129,7 +141,17 @@ const detailSelect = {
     take: 1,
   },
   review: { select: { rating: true, comment: true, createdAt: true, status: true } },
+  groupId: true,
+  notChosen: true,
 } as const;
+
+/** Los otros que todavía pueden quedarse con este mismo pedido. */
+async function countOtherPros(id: string, groupId: string | null): Promise<number> {
+  if (!groupId) return 0;
+  return db.jobRequest.count({
+    where: { groupId, id: { not: id }, status: { in: ["ABIERTA", "COTIZADA"] } },
+  });
+}
 
 function toRequestReviewDTO(r: {
   rating: number;
@@ -173,6 +195,9 @@ export async function getRequestDetailForClient(
     cancelReason: r.cancelReason,
     createdAt: r.createdAt.toISOString(),
     quote: r.quotes[0] ? toQuoteDTO(r.quotes[0]) : null,
+    groupId: r.groupId,
+    notChosen: r.notChosen,
+    otherPros: await countOtherPros(r.id, r.groupId),
     review: r.review ? toRequestReviewDTO(r.review) : null,
     approxAddress: r.approxAddress, // el dueño ve su propia dirección
     professional: {
@@ -190,7 +215,7 @@ export async function getRequestDetailForPro(
   profileId: string
 ): Promise<JobRequestDetailDTO | null> {
   const r = await db.jobRequest.findFirst({
-    where: { id, professionalId: profileId, status: { not: "CANCELADA" } },
+    where: { id, professionalId: profileId, ...visibleForPro },
     select: {
       ...detailSelect,
       client: { select: { name: true } }, // SOLO name: jamás email/teléfono (SPEC §7)
@@ -210,9 +235,63 @@ export async function getRequestDetailForPro(
     cancelReason: r.cancelReason,
     createdAt: r.createdAt.toISOString(),
     quote: r.quotes[0] ? toQuoteDTO(r.quotes[0]) : null,
+    groupId: r.groupId,
+    notChosen: r.notChosen,
+    otherPros: await countOtherPros(r.id, r.groupId),
     review: r.review ? toRequestReviewDTO(r.review) : null,
-    approxAddress: r.approxAddress,
+    approxAddress: r.notChosen ? null : r.approxAddress, // si eligió a otro, ya no la necesita
     professional: null,
     clientName: r.client.name,
+  };
+}
+
+/** El pedido a varios profesionales, con todas las respuestas. null = no existe o no es suyo. */
+export async function getComparison(groupId: string, clientId: string): Promise<ComparisonDTO | null> {
+  const rows = await db.jobRequest.findMany({
+    where: { groupId, clientId },
+    orderBy: { createdAt: "asc" },
+    select: {
+      ...detailSelect,
+      professional: {
+        select: {
+          slug: true,
+          businessName: true,
+          verificationStatus: true,
+          ratingAvg: true,
+          ratingCount: true,
+          user: { select: { avatarUrl: true } },
+        },
+      },
+      conversation: {
+        select: {
+          messages: { where: { readAt: null, senderId: { not: clientId } }, select: { id: true } },
+        },
+      },
+    },
+  });
+  const first = rows[0];
+  if (!first) return null;
+  return {
+    groupId,
+    title: first.title,
+    description: first.description,
+    categoryName: first.category.name,
+    cityName: first.city.name,
+    createdAt: first.createdAt.toISOString(),
+    options: rows.map((r) => ({
+      requestId: r.id,
+      status: r.status as JobRequestStatusValue,
+      notChosen: r.notChosen,
+      professional: {
+        slug: r.professional.slug,
+        businessName: r.professional.businessName,
+        avatarUrl: r.professional.user.avatarUrl,
+        verified: r.professional.verificationStatus === "VERIFICADO",
+        ratingAvg: r.professional.ratingCount === 0 ? null : Number(r.professional.ratingAvg),
+        ratingCount: r.professional.ratingCount,
+      },
+      quote: r.quotes[0] ? toQuoteDTO(r.quotes[0]) : null,
+      unreadMessages: r.conversation?.messages.length ?? 0,
+    })),
   };
 }

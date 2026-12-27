@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { db } from "@/server/db";
+import { getAlternatives } from "@/server/data/professionals";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { SolicitudForm } from "./solicitud-form";
@@ -35,6 +36,11 @@ export default async function NuevaSolicitudPage({
 
   const proCategories = professional.categories.map((c) => c.category);
   const proCities = professional.serviceAreas.map((a) => a.city);
+  const alternatives = await getAlternatives(
+    professional.slug,
+    proCategories.map((c) => c.slug),
+    proCities.map((c) => c.slug)
+  );
 
   return (
     <div className="mx-auto max-w-xl">
@@ -58,6 +64,7 @@ export default async function NuevaSolicitudPage({
           proName={professional.businessName}
           categories={proCategories}
           cities={proCities}
+          alternatives={alternatives}
         />
       </div>
     </div>

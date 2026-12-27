@@ -88,6 +88,49 @@ export interface JobRequestCardDTO {
   unreadMessages: number;
   hasReview: boolean;
   estimatedBudget: number | null;
+  /** Las solicitudes del mismo pedido a varios profesionales comparten este id */
+  groupId: string | null;
+  /** El cliente eligió a otro del mismo pedido */
+  notChosen: boolean;
+}
+
+/** Un profesional al que se le puede mandar el mismo pedido, según oficio y ciudad. */
+export interface AlternativeProDTO {
+  slug: string;
+  businessName: string;
+  avatarUrl: string | null;
+  verified: boolean;
+  ratingAvg: number | null;
+  ratingCount: number;
+  categorySlugs: string[];
+  citySlugs: string[];
+}
+
+/** Un pedido a varios profesionales, con la respuesta de cada uno. Solo para el cliente dueño. */
+export interface ComparisonDTO {
+  groupId: string;
+  title: string;
+  description: string;
+  categoryName: string;
+  cityName: string;
+  createdAt: string;
+  options: ComparisonOptionDTO[];
+}
+
+export interface ComparisonOptionDTO {
+  requestId: string;
+  status: JobRequestStatusValue;
+  notChosen: boolean;
+  professional: {
+    slug: string;
+    businessName: string;
+    avatarUrl: string | null;
+    verified: boolean;
+    ratingAvg: number | null;
+    ratingCount: number;
+  };
+  quote: QuoteDTO | null;
+  unreadMessages: number;
 }
 
 export interface RequestReviewDTO {
@@ -118,6 +161,10 @@ export interface JobRequestDetailDTO {
   cancelReason: string | null;
   createdAt: string;
   quote: QuoteDTO | null;
+  groupId: string | null;
+  notChosen: boolean;
+  /** Cuántos otros profesionales siguen en carrera por el mismo pedido */
+  otherPros: number;
   /** La reseña del trabajo, si el cliente ya la dejó */
   review: RequestReviewDTO | null;
   /** SOLO en la vista del profesional destinatario (y del dueño): jamás pública */

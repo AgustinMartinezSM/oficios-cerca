@@ -4,7 +4,8 @@ import { ClipboardList, Search } from "lucide-react";
 import { requireRoleOrRedirect } from "@/server/auth/guards";
 import { getClientRequests } from "@/server/data/job-requests";
 import { getPendingReviews } from "@/server/data/reviews";
-import { JobRequestCard } from "@/components/feature/requests/job-request-card";
+import { ClientRequestEntryCard } from "@/components/feature/requests/client-request-entry-card";
+import { groupClientRequests } from "@/lib/job-request-group";
 import { PendingReviewItem } from "@/components/feature/reviews/pending-review-item";
 import { buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,7 +19,7 @@ export default async function ClienteDashboard() {
     getClientRequests(user.id),
     getPendingReviews(user.id),
   ]);
-  const recent = requests.slice(0, 3);
+  const recent = groupClientRequests(requests).slice(0, 3);
 
   return (
     <div className="space-y-6">
@@ -86,9 +87,9 @@ export default async function ClienteDashboard() {
           />
         ) : (
           <ul className="mt-3 space-y-3">
-            {recent.map((r) => (
-              <li key={r.id}>
-                <JobRequestCard request={r} href={`/cliente/solicitudes/${r.id}`} viewer="cliente" />
+            {recent.map((entry) => (
+              <li key={entry.kind === "group" ? entry.groupId : entry.request.id}>
+                <ClientRequestEntryCard entry={entry} />
               </li>
             ))}
           </ul>

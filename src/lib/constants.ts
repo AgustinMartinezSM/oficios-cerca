@@ -68,6 +68,15 @@ export const JOB_REQUEST_STATUS: Record<JobRequestStatus, StatusStyle> = {
   },
 };
 
+/** No es un estado guardado: CANCELADA porque el cliente eligió a otro del mismo pedido. */
+export const NOT_CHOSEN_STATUS: StatusStyle = {
+  label: "Eligió a otro",
+  help: "Esta vez el cliente eligió otro presupuesto. No tenés que hacer nada.",
+  text: "text-ink-600",
+  bg: "bg-ink-100",
+  icon: "x-circle",
+};
+
 export const QUOTE_STATUS: Record<QuoteStatus | "VENCIDA", StatusStyle> = {
   ENVIADA: {
     label: "Enviada",
