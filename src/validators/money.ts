@@ -1,7 +1,5 @@
 import { z } from "zod";
-import { parsePesos } from "@/lib/money";
-
-const MAX_PESOS = 99_999_999;
+import { MAX_PESOS, parsePesos } from "@/lib/money";
 
 /** Importe en pesos enteros, tal como lo escribe la persona ("85.000" o "85000"). */
 export const pesosSchema = z.string("Ingresá un precio.").transform((raw, ctx) => {
