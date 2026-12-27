@@ -202,6 +202,7 @@ export interface ProfessionalProfileDTO {
   acceptsUrgent: boolean;
   respondsFast: boolean;
   bio: string | null;
+  signPhrase: string | null;
   yearsExperience: number;
   /** SOLO presente si el profesional eligió mostrarlo (phoneVisible) */
   phone: string | null;

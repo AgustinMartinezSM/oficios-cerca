@@ -15,7 +15,7 @@ export function RatingSummary({ avg, count, ratings }: RatingSummaryProps) {
   return (
     <div className="flex items-start gap-6">
       <div className="text-center">
-        <p className="tabular text-4xl font-extrabold text-ink-900">{formatRating(avg)}</p>
+        <p className="font-display text-5xl text-brand-600">{formatRating(avg)}</p>
         <div aria-hidden className="mt-1 flex justify-center">
           {[1, 2, 3, 4, 5].map((i) => (
             <Star
@@ -24,13 +24,13 @@ export function RatingSummary({ avg, count, ratings }: RatingSummaryProps) {
             />
           ))}
         </div>
-        <p className="mt-1 text-xs text-ink-500">
+        <p className="mt-1 text-sm text-ink-600">
           {count} {count === 1 ? "reseña" : "reseñas"}
         </p>
       </div>
       <dl className="flex-1 space-y-1.5" aria-label="Distribución de puntuaciones">
         {dist.map((d) => (
-          <div key={d.stars} className="flex items-center gap-2 text-xs text-ink-500">
+          <div key={d.stars} className="flex items-center gap-2 text-sm text-ink-600">
             <dt className="w-3 text-right tabular">{d.stars}</dt>
             <Star aria-hidden className="size-3 fill-warning text-warning" />
             <dd className="flex-1">

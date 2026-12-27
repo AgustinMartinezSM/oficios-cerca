@@ -101,6 +101,7 @@ export function toProfessionalProfileDTO(
     acceptsUrgent: card.acceptsUrgent,
     respondsFast: opts.respondsFast,
     bio: p.bio,
+    signPhrase: card.signPhrase,
     yearsExperience: p.yearsExperience,
     // Regla dura de privacidad: el teléfono SOLO viaja si el pro eligió mostrarlo
     phone: p.phoneVisible ? p.phone : null,

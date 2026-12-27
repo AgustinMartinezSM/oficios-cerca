@@ -1,22 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  Award,
-  BadgeCheck,
-  Clock,
-  Image as ImageIcon,
-  MapPin,
-  MessageSquareText,
-  Phone,
-  Zap,
-} from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import type { ReactNode } from "react";
+import { Award, Clock, Lock, MapPin, Phone, Zap, type LucideIcon } from "lucide-react";
+import { Cartel } from "@/components/feature/cartel/cartel";
 import { CategoryIcon } from "@/components/ui/category-icon";
-import { RatingStars } from "@/components/ui/rating-stars";
-import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 import { ReviewCard } from "@/components/feature/reviews/review-card";
 import { ReportDialog } from "@/components/feature/reports/report-dialog";
@@ -33,6 +21,24 @@ import { isFavorite } from "@/server/data/favorites";
 import { FavoriteButton } from "@/components/feature/professionals/favorite-button";
 
 export const dynamic = "force-dynamic";
+
+const H2 = "font-display text-[1.7rem] leading-[1.12] text-balance sm:text-3xl";
+const listFormat = new Intl.ListFormat("es-AR", { type: "conjunction" });
+
+const STEPS = [
+  { title: "Le contás qué necesitás", text: "Con tus palabras. Si querés, sumás a otros dos para comparar." },
+  { title: "Te pasa precio y día", text: "Ves cuánto sale, cuándo puede ir y qué incluye." },
+  { title: "Decidís vos", text: "Pedir es gratis. Si no te cierra, no pasa nada." },
+];
+
+function Fact({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <li className="flex items-center gap-2.5">
+      <Icon aria-hidden className="size-5 shrink-0 text-[#e9b79f]" />
+      <span>{children}</span>
+    </li>
+  );
+}
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -63,185 +69,164 @@ export default async function PerfilProfesionalPage({ params }: Props) {
   const canReport = session?.role === "CLIENTE" || session?.role === "PROFESIONAL";
   const own = session?.role === "PROFESIONAL" && (await isOwnProfile(session.id, slug));
 
+  const sign = {
+    slug: profile.slug,
+    businessName: profile.businessName,
+    verified: profile.verified,
+    categories: profile.categories,
+    phrase: profile.signPhrase,
+  };
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 pb-28 sm:px-6 sm:pb-10">
-      {/* Encabezado */}
-      <header className="flex items-start gap-4">
-        <Avatar name={profile.businessName} imageUrl={profile.avatarUrl} size="lg" />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold leading-tight text-ink-900">{profile.businessName}</h1>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            {profile.verified && (
-              <Badge colorClasses="bg-trust-50 text-trust-700">
-                <BadgeCheck aria-hidden className="size-3.5" /> Verificado
-              </Badge>
-            )}
-            {profile.respondsFast && (
-              <Badge colorClasses="bg-info-soft text-info">
-                <Clock aria-hidden className="size-3.5" /> Responde rápido
-              </Badge>
-            )}
-            {profile.acceptsUrgent && (
-              <Badge colorClasses="bg-danger-soft text-danger">
-                <Zap aria-hidden className="size-3.5" /> Urgencias 24 h
-              </Badge>
-            )}
-          </div>
-          <div className="mt-2">
-            <a href="#resenas" className="hover:underline">
-              <RatingStars avg={profile.ratingAvg} count={profile.ratingCount} size="md" />
-            </a>
-          </div>
-          {profile.baseCity && (
-            <p className="mt-1 flex items-center gap-1 text-sm text-ink-500">
-              <MapPin aria-hidden className="size-4" /> {profile.baseCity}
-            </p>
-          )}
-        </div>
-        {session?.role === "CLIENTE" && <FavoriteButton proSlug={profile.slug} initial={fav} />}
-      </header>
-
-      {/* CTA desktop + explicación de qué pasa después */}
-      <Card className="mt-6 hidden items-center justify-between gap-4 p-4 sm:flex">
-        <p className="text-sm text-ink-600">
-          Le contás qué necesitás, te responde con un presupuesto y lo charlan por mensajes.{" "}
-          <strong className="text-ink-800">Gratis y sin compromiso.</strong>
-        </p>
-        {canRequest ? (
-          <Link href={ctaHref} className={buttonStyles({ size: "lg" })} data-testid="cta-pedir-presupuesto">
-            Pedir presupuesto
-          </Link>
-        ) : (
-          <p className="text-sm text-ink-500">Solo los clientes pueden pedir presupuesto.</p>
-        )}
-      </Card>
-
-      {/* Sobre mí */}
-      <section className="mt-6" aria-labelledby="sobre">
-        <h2 id="sobre" className="text-lg font-bold text-ink-900">
-          Sobre {profile.businessName}
-        </h2>
-        {profile.bio && (
-          <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-ink-600">{profile.bio}</p>
-        )}
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-600">
-          <span className="flex items-center gap-1.5">
-            <Award aria-hidden className="size-4 text-brand-600" />
-            {profile.yearsExperience} años de experiencia
-          </span>
-          {profile.phone && (
-            <span className="flex items-center gap-1.5">
-              <Phone aria-hidden className="size-4 text-brand-600" />
-              {profile.phone}
-            </span>
-          )}
-        </div>
-      </section>
-
-      {/* Categorías y zonas */}
-      <section className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div>
-          <h2 className="text-sm font-semibold text-ink-800">Oficios</h2>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
-            {profile.categories.map((c) => (
-              <li key={c.slug}>
+    <div className={canRequest ? "pb-24 sm:pb-0" : undefined}>
+      <section className="porton sobre-color text-cal">
+        <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-5 px-4 pb-8 pt-6 sm:px-6 lg:grid-cols-2 lg:pb-10 lg:pt-12">
+          <h1 className="cuelga mx-auto w-full max-w-xl">
+            <Cartel pro={sign} />
+          </h1>
+          <div className="space-y-4">
+            {profile.bio && <p className="whitespace-pre-wrap text-lg leading-relaxed sm:text-xl">{profile.bio}</p>}
+            <ul className="space-y-2 font-semibold">
+              {profile.yearsExperience > 0 && (
+                <Fact icon={Award}>
+                  {profile.yearsExperience} {profile.yearsExperience === 1 ? "año" : "años"} de experiencia
+                </Fact>
+              )}
+              {profile.respondsFast && <Fact icon={Clock}>Suele responder en el día</Fact>}
+              {profile.acceptsUrgent && <Fact icon={Zap}>Atiende urgencias en 24 horas</Fact>}
+              {profile.cities.length > 0 && <Fact icon={MapPin}>Trabaja en {listFormat.format(profile.cities)}</Fact>}
+              {profile.phone && (
+                <Fact icon={Phone}>
+                  <a href={`tel:${profile.phone.replace(/[^+\d]/g, "")}`} className="underline underline-offset-4">
+                    {profile.phone}
+                  </a>
+                </Fact>
+              )}
+            </ul>
+            <div className="flex flex-wrap items-center gap-3">
+              {canRequest ? (
                 <Link
-                  href={`/buscar?categoria=${c.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm text-ink-600 hover:border-brand-600 hover:text-brand-600"
+                  href={ctaHref}
+                  className={buttonStyles({ size: "lg", className: "max-sm:hidden" })}
+                  data-testid="cta-pedir-presupuesto"
                 >
-                  <CategoryIcon name={c.icon} className="size-4" />
-                  {c.name}
+                  Pedir presupuesto
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-sm font-semibold text-ink-800">Zonas de trabajo</h2>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
-            {profile.cities.map((city) => (
-              <li
-                key={city}
-                className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm text-ink-600"
-              >
-                <MapPin aria-hidden className="size-4 text-ink-400" />
-                {city}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Portfolio */}
-      <section className="mt-8" aria-labelledby="trabajos">
-        <h2 id="trabajos" className="text-lg font-bold text-ink-900">
-          Trabajos realizados
-        </h2>
-        {profile.portfolio.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-500">
-            Este profesional todavía no cargó fotos de sus trabajos.
-          </p>
-        ) : (
-          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {profile.portfolio.map((item, i) => (
-              <li key={i} className="overflow-hidden rounded-xl border border-ink-200 bg-white">
-                {/* eslint-disable-next-line @next/next/no-img-element -- SVGs locales */}
-                <img src={item.imageUrl} alt={item.title} className="aspect-[4/3] w-full object-cover" />
-                <p className="flex items-center gap-1.5 px-3 py-2 text-xs text-ink-600">
-                  <ImageIcon aria-hidden className="size-3.5 text-ink-400" />
-                  {item.title}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* Reseñas */}
-      <section id="resenas" className="mt-8 scroll-mt-20" aria-labelledby="resenas-titulo">
-        <h2 id="resenas-titulo" className="text-lg font-bold text-ink-900">
-          Reseñas
-        </h2>
-        {reviews.length === 0 ? (
-          <EmptyState
-            icon={MessageSquareText}
-            title="Todavía no tiene reseñas."
-            description="Puede ser un gran descubrimiento: pedile presupuesto y contanos cómo te fue."
-          />
-        ) : (
-          <div className="mt-4 space-y-4">
-            <RatingSummary avg={profile.ratingAvg} count={profile.ratingCount} ratings={ratingValues} />
-            <div>
-              {reviews.map((review) => (
-                <ReviewCard key={review.id} review={review} canReport={canReport} />
-              ))}
+              ) : (
+                <p>Solo los clientes pueden pedir presupuesto.</p>
+              )}
+              {session?.role === "CLIENTE" && <FavoriteButton proSlug={profile.slug} initial={fav} />}
             </div>
           </div>
-        )}
+        </div>
       </section>
+      <div aria-hidden className="vereda" />
 
-      <div className="mt-8 border-t border-ink-200 pt-4">
-        {canReport && !own ? (
-          <ReportDialog targetType="PROFESIONAL" target={profile.slug} label="Reportar este perfil" />
-        ) : (
-          !session && (
-            <Link
-              href={withCallback("/auth/login", `/profesionales/${profile.slug}`)}
-              className="text-sm text-ink-600 underline hover:text-ink-900"
-            >
-              ¿Hay un problema con este perfil? Ingresá para avisarnos
-            </Link>
-          )
-        )}
+      <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:py-14">
+        <section id="resenas" className="min-w-0 scroll-mt-20" aria-labelledby="resenas-titulo">
+          <h2 id="resenas-titulo" className={H2}>
+            Lo que dicen los vecinos
+          </h2>
+          {reviews.length === 0 ? (
+            <p className="mt-3 max-w-[48ch] text-[17px] text-ink-600">
+              Todavía no tiene reseñas. Puede ser un gran descubrimiento: pedile presupuesto y contanos cómo te
+              fue.
+            </p>
+          ) : (
+            <div className="mt-5 space-y-3">
+              <RatingSummary avg={profile.ratingAvg} count={profile.ratingCount} ratings={ratingValues} />
+              <div>
+                {reviews.map((review) => (
+                  <ReviewCard key={review.id} review={review} canReport={canReport} />
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <div className="min-w-0 space-y-10">
+          {profile.portfolio.length > 0 && (
+            <section aria-labelledby="trabajos">
+              <h2 id="trabajos" className={H2}>
+                Trabajos hechos
+              </h2>
+              <ul className="mt-4 grid grid-cols-2 gap-4">
+                {profile.portfolio.map((item) => (
+                  <li key={item.imageUrl}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- SVGs locales */}
+                    <img src={item.imageUrl} alt="" className="aspect-[4/3] w-full rounded-md object-cover" />
+                    <p className="mt-1.5 text-[15px]">{item.title}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section aria-labelledby="pasos">
+            <h2 id="pasos" className={H2}>
+              Cómo sigue si le pedís precio
+            </h2>
+            <ol className="mt-4">
+              {STEPS.map((step) => (
+                <li key={step.title} className="border-t-2 border-ink-200 py-3.5">
+                  <p className="text-lg font-semibold">{step.title}</p>
+                  <p className="text-ink-600">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-2 flex gap-3.5 rounded-md bg-crema p-5">
+              <Lock aria-hidden className="mt-0.5 size-6 shrink-0 text-porton-600" />
+              <p>
+                <strong className="block">Tus datos quedan entre ustedes</strong>
+                Tu dirección la ven solamente los profesionales a los que les pedís precio.
+              </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="oficios">
+            <h2 id="oficios" className="text-lg font-semibold">
+              Buscar otros de
+            </h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {profile.categories.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`/buscar?categoria=${c.slug}`}
+                    className={buttonStyles({ variant: "secondary" })}
+                  >
+                    <CategoryIcon name={c.icon} className="size-4" />
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {canReport && !own ? (
+            <ReportDialog targetType="PROFESIONAL" target={profile.slug} label="Reportar este perfil" />
+          ) : (
+            !session && (
+              <Link
+                href={withCallback("/auth/login", `/profesionales/${profile.slug}`)}
+                className="inline-flex min-h-11 items-center text-[15px] text-ink-600 underline hover:text-ink-900"
+              >
+                ¿Hay un problema con este perfil? Ingresá para avisarnos
+              </Link>
+            )
+          )}
+        </div>
       </div>
 
-      {/* CTA sticky mobile */}
+      {/* CTA fijo en el celular */}
       {canRequest && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200 bg-white/95 p-3 backdrop-blur-sm sm:hidden">
-          <Link href={ctaHref} className={buttonStyles({ size: "lg", fullWidth: true })} data-testid="cta-pedir-presupuesto-mobile">
-            Pedir presupuesto
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink-200 bg-cal p-3 sm:hidden">
+          <Link
+            href={ctaHref}
+            className={buttonStyles({ size: "lg", fullWidth: true })}
+            data-testid="cta-pedir-presupuesto-mobile"
+          >
+            Pedir presupuesto gratis
           </Link>
-          <p className="mt-1.5 text-center text-xs text-ink-500">Gratis y sin compromiso</p>
         </div>
       )}
     </div>
