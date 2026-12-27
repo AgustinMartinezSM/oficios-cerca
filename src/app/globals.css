@@ -17,7 +17,20 @@
   --color-brand-800: #7d3018;
   --color-brand-900: #662a18;
 
-  /* Secundario — verde pino: verificado, éxito de confianza */
+  /* Verde portón: paredes, encabezado y pie. El fondo donde cuelgan los carteles */
+  --color-porton-50: #e4eee9;
+  --color-porton-600: #14473d;
+  --color-porton-700: #113e35;
+  --color-porton-800: #0c322b;
+
+  /* Azul esmalte: la chapita de Verificado */
+  --color-esmalte-600: #24588a;
+
+  /* Fondos claros: cal para la página, crema para secciones alternas */
+  --color-cal: #fbfaf6;
+  --color-crema: #f3ebda;
+
+  /* Secundario — verde pino: éxito de confianza */
   --color-trust-50: #edf7f4;
   --color-trust-100: #d4ede5;
   --color-trust-600: #166b5c;
@@ -48,6 +61,8 @@
   /* Tipografía (variable inyectada por next/font en el layout) */
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, -apple-system, sans-serif;
 
+  --font-display: var(--font-bevan), Rockwell, Georgia, serif;
+
   /* Sombras suaves, de una sola fuente (nunca glow) */
   --shadow-card: 0 1px 2px rgb(28 25 23 / 0.05), 0 1px 3px rgb(28 25 23 / 0.06);
   --shadow-raised: 0 4px 12px rgb(28 25 23 / 0.1);
@@ -55,13 +70,62 @@
 }
 
 body {
-  @apply bg-ink-50 text-ink-800 antialiased;
+  @apply bg-cal text-ink-800 antialiased;
 }
 
 /* Foco visible global (BRAND.md §11): jamás outline:none sin reemplazo */
 :focus-visible {
   outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
+}
+
+/* Sobre verde o cobre, el foco cobre no se ve: va en rosa claro */
+.sobre-color :focus-visible {
+  outline-color: #ffd9c7;
+}
+
+/* Portón de chapa: la pared verde de los encabezados */
+.porton {
+  background-color: var(--color-porton-600);
+  background-image: repeating-linear-gradient(90deg, var(--color-porton-700) 0 3px, transparent 3px 92px);
+}
+
+/* Vereda de baldosas vainilla, al pie de cada portón */
+.vereda {
+  height: 2.25rem;
+  border-top: 7px solid #b9b2a2;
+  background-color: #d8d2c3;
+  background-image:
+    repeating-linear-gradient(90deg, #b9b2a2 0 2px, transparent 2px 44px),
+    repeating-linear-gradient(90deg, #c8c1b0 0 2px, transparent 2px 9px);
+}
+
+/* El cartel se hamaca apenas cuando lo cuelgan (al cambiarlo o al pasar por encima) */
+@keyframes cuelga {
+  0% {
+    transform: rotate(-2.2deg);
+  }
+  35% {
+    transform: rotate(1.4deg);
+  }
+  70% {
+    transform: rotate(-0.6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.cuelga {
+  transform-origin: 50% 0;
+  animation: cuelga 0.9s ease-out;
+}
+@media (hover: hover) {
+  .cuelga-al-pasar {
+    transform-origin: 50% 0;
+  }
+  a:hover .cuelga-al-pasar {
+    animation: cuelga 0.9s ease-out;
+  }
 }
 
 /* Números tabulares para precios, ratings y métricas */

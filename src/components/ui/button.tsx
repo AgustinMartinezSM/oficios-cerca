@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import type { ButtonHTMLAttributes } from "react";
 import { LoaderCircle } from "lucide-react";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "danger-ghost";
+export type ButtonVariant = "primary" | "secondary" | "light" | "ghost" | "danger" | "danger-ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 /** Clases compartidas para <Button> y para <Link> con apariencia de botón. */
@@ -21,6 +21,7 @@ export function buttonStyles(
     {
       primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800",
       secondary: "border border-ink-300 bg-white text-ink-800 hover:bg-ink-100",
+      light: "bg-cal text-ink-900 hover:bg-white",
       ghost: "text-ink-600 hover:bg-ink-100 hover:text-ink-800",
       danger: "bg-danger text-white hover:opacity-90",
       "danger-ghost": "text-danger hover:bg-danger-soft",

@@ -9,8 +9,7 @@ import { HOME_BY_ROLE } from "@/lib/routes";
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={className}>
-      <span className="font-extrabold tracking-tight text-ink-900">Oficios</span>
-      <span className="font-extrabold tracking-tight text-brand-600">Cerca</span>
+      <span className="font-display">OficiosCerca</span>
     </span>
   );
 }
@@ -20,27 +19,27 @@ export async function Navbar() {
   const user = await getSessionUser();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-200 bg-ink-50/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 sobre-color bg-porton-800 text-cal">
       <nav
         aria-label="Principal"
-        className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6"
+        className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6"
       >
         <Link href="/" className="rounded text-lg" aria-label="OficiosCerca, ir al inicio">
           <Wordmark />
         </Link>
-        <div className="flex items-center gap-2">
-          <Link href="/buscar" className="hidden text-sm font-medium text-ink-600 hover:text-ink-900 sm:block">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <Link href="/buscar" className="hidden min-h-11 items-center px-2 text-[15px] font-semibold hover:underline sm:flex">
             Buscar profesionales
           </Link>
           {user ? (
             <details className="group relative">
               <summary
-                className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 hover:bg-ink-100 [&::-webkit-details-marker]:hidden"
+                className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 hover:bg-porton-600 [&::-webkit-details-marker]:hidden"
                 aria-label={`Menú de ${user.name}`}
                 data-testid="user-menu"
               >
                 <Avatar name={user.name} size="sm" />
-                <span className="hidden max-w-32 truncate text-sm font-medium text-ink-800 sm:block">
+                <span className="hidden max-w-32 truncate text-[15px] font-semibold sm:block">
                   {user.name.split(" ")[0]}
                 </span>
               </summary>
@@ -67,10 +66,10 @@ export async function Navbar() {
             </details>
           ) : (
             <>
-              <Link href="/auth/login" className={buttonStyles({ variant: "ghost", size: "sm" })}>
+              <Link href="/auth/login" className="flex min-h-11 items-center px-1 text-[15px] sm:px-2 font-semibold hover:underline">
                 Ingresar
               </Link>
-              <Link href="/auth/registro" className={buttonStyles({ variant: "primary", size: "sm" })}>
+              <Link href="/auth/registro" className={buttonStyles({ variant: "light", size: "sm" })}>
                 Registrate
               </Link>
             </>
