@@ -8,8 +8,8 @@ albañiles, pintores y más — buscando por oficio y ciudad. El cliente pide pr
 profesional cotiza, lo charlan por mensajes y el trabajo avanza con estados claros hasta la reseña.
 
 > **Estado: MVP en desarrollo activo — 9 de 11 hitos completados.**
-> El flujo principal funciona de punta a punta (buscar → pedir presupuesto → cotizar → aceptar →
-> ejecutar → reseñar), y el equipo verifica profesionales y modera reportes desde su panel.
+> El flujo principal funciona de punta a punta (buscar → pedir presupuesto a hasta tres → comparar →
+> aceptar → ejecutar → reseñar), y el equipo verifica profesionales y modera reportes desde su panel.
 > Faltan: gestión de usuarios y categorías, y tests end-to-end. Ver [Estado y hoja de ruta](#estado-y-hoja-de-ruta).
 
 <p align="center">
@@ -74,11 +74,13 @@ erDiagram
     Conversation ||--o{ Message : "contiene"
 ```
 
-Tres decisiones del modelo que vale la pena mirar: la cotización tiene una restricción de unicidad
+Cuatro decisiones del modelo que vale la pena mirar: la cotización tiene una restricción de unicidad
 por `(solicitud, profesional)` — re-cotizar actualiza esa fila, no crea otra; la reseña tiene
 unicidad por solicitud, así que "una reseña por trabajo" es una garantía de la base y no solo del
 código; y la dirección aproximada existe únicamente en `JobRequest`, lo que hace estructuralmente
-imposible filtrarla desde un perfil público.
+imposible filtrarla desde un perfil público. Por último, pedirle lo mismo a varios profesionales
+crea una solicitud por cada uno, unidas por `groupId`: el cliente las compara juntas, pero cada
+profesional sigue viendo solo la suya, con las mismas reglas de acceso que un pedido individual.
 
 ## Decisiones técnicas
 
@@ -153,7 +155,7 @@ reseñas — alcanza para recorrer la aplicación entera sin cargar nada a mano.
 ```bash
 npm run lint
 npm run typecheck
-npm run test        # 175 tests: unitarios + integración contra PostgreSQL real
+npm run test        # 191 tests: unitarios + integración contra PostgreSQL real
 npm run build
 ```
 
@@ -204,7 +206,7 @@ la capa de datos (por eso los datos siempre pasan por un DTO).
 
 ## Testing
 
-**175 tests** en dos niveles:
+**191 tests** en dos niveles:
 
 - **Unitarios** — lógica pura: máquina de estados, cálculo de puntuaciones, orden de resultados de
   búsqueda, distancia entre ciudades, validadores y las reglas de privacidad de los DTOs.
@@ -231,8 +233,7 @@ usa hoy para generar las capturas de este README (`node scripts/capturas.mjs`).
 | 10 | Panel de administración | ⏳ hoy, verificaciones, reportes y reseñas; faltan usuarios y categorías |
 | 11 | Tests end-to-end y auditoría de seguridad | ⏳ |
 
-Fuera del alcance de este MVP, anotado como posible evolución: pagos y monetización, difusión de una
-solicitud a varios profesionales a la vez, zonas dentro de una ciudad, subida real de imágenes,
+Fuera del alcance de este MVP, anotado como posible evolución: pagos y monetización, zonas dentro de una ciudad, subida real de imágenes,
 notificaciones por email de verdad y mensajería en tiempo real.
 
 ## Sobre el desarrollo

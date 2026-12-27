@@ -27,8 +27,10 @@ distintas áreas entraban en conflicto:
 1. **Granularidad geográfica = ciudad** (sin barrios/zonas en MVP). El catálogo de ciudades es
    cerrado y seedeado con lat/lng; la "cercanía aproximada" es haversine entre ciudades. `Zone`
    como hija de `City` queda en roadmap (migración aditiva).
-2. **La solicitud de presupuesto siempre va dirigida a UN profesional elegido** (no hay listado
-   público de solicitudes ni broadcast). Simplifica autorización y mensajería; broadcast es v2.
+2. **La solicitud de presupuesto siempre va dirigida a un profesional elegido** (no hay listado
+   público de solicitudes). El cliente puede mandar el mismo pedido a hasta tres: se crea una
+   solicitud por profesional, unidas por `groupId`, y cada uno ve solo la suya. Al aceptar un
+   presupuesto, las demás se cierran con `notChosen` y sus profesionales lo ven en su panel.
 3. **Publicación vs verificación**: un perfil con onboarding completo **lista públicamente aunque
    no esté verificado** (el brief exige el filtro "verificado", que solo tiene sentido si listan
    no-verificados). El badge "Verificado" es señal de confianza que otorga el admin, no una
@@ -294,7 +296,7 @@ violeta/azul, glassmorphism, emojis como iconos, blobs, estética de plantilla A
 
 - **Monetización**: comisión por lead, suscripción profesional, perfiles destacados pagos,
   verificación paga, anuncios.
-- Zonas/barrios dentro de ciudades; broadcast de solicitudes a varios profesionales; edición de
+- Zonas/barrios dentro de ciudades; edición de
   solicitudes y cotizaciones; cambio/recuperación de contraseña (requiere email real); subida
   real de imágenes (modelo ya preparado); notificaciones por email reales (Resend/SendGrid vía
   EmailProvider); mapa visual; realtime en mensajería; badge "responde rápido" como filtro;
