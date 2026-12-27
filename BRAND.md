@@ -47,8 +47,8 @@ infantil con globos y emojis.
    secundarios o ghost.
 3. **Jerarquía por espacio y peso**, no por decoración: títulos claros, aire generoso, cards
    limpias con borde `ink-200` y sombra mínima.
-4. **Cálido, no caliente**: el cobre (`brand`) se usa para acción y acento; los fondos son
-   neutros cálidos. Nunca más de 2 colores de marca en una misma vista (más los de estado).
+4. **El cartel manda**: la pared es verde portón, la página es cal y el cobre (`brand`) queda para la
+   acción. El color fuerte lo ponen los carteles de los profesionales, no los fondos.
 5. **Prohibido**: gradientes violeta/azul de plantilla, glassmorphism, emojis como iconografía,
    blobs decorativos, ilustraciones 3D stock, spinners de página completa.
 6. **Estados siempre diseñados**: toda lista tiene loading (skeleton con la silueta real), empty
@@ -75,12 +75,15 @@ Definidos en `globals.css` con `@theme` (Tailwind v4). Contraste AA verificado.
 | `brand-600` | `#BC4A20` | **Primario** (cobre/terracota): botones primarios, links, foco. 5.1:1 sobre blanco |
 | `brand-700` | `#9C3B1A` | Hover/active del primario |
 | `brand-50/100` | `#FDF3EE` / `#FAE3D7` | Fondos suaves de acento, hover de items |
+| `porton-600/800` | `#14473D` / `#0C322B` | **Verde portón**: pared de los encabezados (`.porton`), barra y pie |
+| `esmalte-600` | `#24588A` | **Azul esmalte**: chapita de Verificado en los carteles |
+| `cal` / `crema` | `#FBFAF6` / `#F3EBDA` | Fondo de página / secciones alternas |
 | `trust-600` | `#166B5C` | **Verde pino**: badge Verificado, éxito de confianza. 6.4:1 sobre blanco |
 | `trust-50` | `#EDF7F4` | Fondo del badge Verificado |
 | `ink-900/800` | `#1C1917` / `#292623` | Títulos / texto principal |
 | `ink-600/500` | `#57534A` / `#78746B` | Texto secundario / terciario (AA) |
 | `ink-200/300` | `#E7E5E0` / `#D6D3CC` | Bordes de cards / de inputs |
-| `ink-50/100` | `#FAFAF8` / `#F4F3F0` | Fondo de página / secciones alternas y skeletons |
+| `ink-50/100` | `#FAFAF8` / `#F4F3F0` | Fondos suaves dentro de los paneles y skeletons |
 | `success` | `#15803D` | Confirmaciones |
 | `warning` | `#B45309` | Avisos, estado PENDIENTE, EN_PROGRESO |
 | `danger` | `#B91C1C` | Errores, acciones destructivas, URGENTE_24H |
@@ -88,6 +91,12 @@ Definidos en `globals.css` con `@theme` (Tailwind v4). Contraste AA verificado.
 
 - **Tipografía**: Hanken Grotesk (variable, `next/font/google`, self-host automático). Números
   tabulares en precios/ratings/métricas.
+- **Letra de cartel**: Bevan (`font-display`), solo en títulos, precios y carteles. Nunca en textos
+  largos, botones ni formularios.
+- **Carteles** (`<Cartel>`, reglas en `src/lib/cartel.ts`): cada profesional tiene uno, armado con su
+  nombre, su oficio y su frase. La forma y los colores salen de su dirección web, así que no cambian.
+  La chapita azul cuelga solo si está verificado. Si no hay nadie, va `<CartelLibre>`.
+- **Vereda** (`.vereda`): baldosas vainilla al pie de cada portón. Es el único adorno repetido.
 - **Radios**: 8px inputs/botones, 12px cards, full en badges/avatares.
 - **Sombras**: `shadow-card` (mínima, cards en reposo), `shadow-raised` (dropdowns/hover),
   `shadow-overlay` (dialogs). Nunca glow.
