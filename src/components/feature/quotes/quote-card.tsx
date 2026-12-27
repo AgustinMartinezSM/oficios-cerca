@@ -77,7 +77,7 @@ export function QuoteCard({
             confirmLabel="Rechazar presupuesto"
             confirmVariant="danger"
             loadingLabel="Rechazando…"
-            optionalField={{
+            field={{
               name: "rejectReason",
               label: "¿Por qué? (opcional)",
               placeholder: "Ej.: El precio supera mi presupuesto.",

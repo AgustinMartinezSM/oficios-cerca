@@ -196,7 +196,7 @@ export default async function ClienteSolicitudDetallePage({
             confirmLabel="Sí, cancelar"
             confirmVariant="danger"
             loadingLabel="Cancelando…"
-            optionalField={{ name: "cancelReason", label: "¿Por qué? (opcional)", placeholder: "Ej.: Ya lo resolví de otra forma." }}
+            field={{ name: "cancelReason", label: "¿Por qué? (opcional)", placeholder: "Ej.: Ya lo resolví de otra forma." }}
           />
         </div>
       )}

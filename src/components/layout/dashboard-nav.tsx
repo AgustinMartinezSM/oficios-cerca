@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 import {
+  BadgeCheck,
   ClipboardList,
+  Flag,
   Heart,
   House,
   IdCard,
@@ -19,6 +21,8 @@ export interface NavItem {
   href: string;
   label: string;
   icon: string;
+  /** Pendientes por atender: se muestra solo si hay */
+  count?: number;
 }
 
 const ICONS: Record<string, LucideIcon> = {
@@ -29,7 +33,24 @@ const ICONS: Record<string, LucideIcon> = {
   inbox: Inbox,
   "id-card": IdCard,
   star: Star,
+  "badge-check": BadgeCheck,
+  flag: Flag,
 };
+
+function PendingCount({ count, className }: { count?: number; className?: string }) {
+  if (!count) return null;
+  return (
+    <span
+      className={clsx(
+        "tabular min-w-5 rounded-full bg-brand-600 px-1.5 text-center text-[11px] font-bold leading-5 text-white",
+        className
+      )}
+    >
+      {count > 99 ? "99+" : count}
+      <span className="sr-only"> sin revisar</span>
+    </span>
+  );
+}
 
 export function DashboardNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
@@ -56,7 +77,10 @@ export function DashboardNav({ items }: { items: NavItem[] }) {
                 active ? "text-brand-600" : "text-ink-500"
               )}
             >
-              <Icon aria-hidden className={clsx("size-5", active && "fill-brand-50")} />
+              <span className="relative">
+                <Icon aria-hidden className={clsx("size-5", active && "fill-brand-50")} />
+                <PendingCount count={item.count} className="absolute -right-3.5 -top-1.5" />
+              </span>
               {item.label}
             </Link>
           );
@@ -80,6 +104,7 @@ export function DashboardNav({ items }: { items: NavItem[] }) {
                 >
                   <Icon aria-hidden className="size-4.5" />
                   {item.label}
+                  <PendingCount count={item.count} className="ml-auto" />
                 </Link>
               </li>
             );

@@ -5,7 +5,7 @@
 // que ejecuta la server action; el error se muestra adentro sin cerrar.
 import { useEffect, useId, useRef } from "react";
 import { useFormAction } from "@/hooks/use-form-action";
-import { Button, type ButtonVariant } from "@/components/ui/button";
+import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { FormAlert } from "@/components/ui/form-alert";
 import type { ActionResult } from "@/types/actions";
@@ -16,6 +16,7 @@ export interface ConfirmFormProps {
   trigger: {
     label: string;
     variant?: ButtonVariant;
+    size?: ButtonSize;
     fullWidth?: boolean;
     testid?: string;
   };
@@ -26,8 +27,8 @@ export interface ConfirmFormProps {
   confirmVariant?: ButtonVariant;
   loadingLabel?: string;
   cancelLabel?: string;
-  /** Campo de texto opcional dentro del dialog (ej. motivo del rechazo) */
-  optionalField?: { name: string; label: string; placeholder?: string };
+  /** Campo de texto dentro del dialog (ej. motivo del rechazo) */
+  field?: { name: string; label: string; placeholder?: string; required?: boolean };
   onSuccessMessage?: string;
 }
 
@@ -41,7 +42,7 @@ export function ConfirmForm({
   confirmVariant = "primary",
   loadingLabel = "Enviando…",
   cancelLabel = "Volver",
-  optionalField,
+  field,
   onSuccessMessage,
 }: ConfirmFormProps) {
   const { state, pending, formProps } = useFormAction(action);
@@ -58,6 +59,7 @@ export function ConfirmForm({
     <>
       <Button
         variant={trigger.variant ?? "primary"}
+        size={trigger.size}
         fullWidth={trigger.fullWidth}
         onClick={() => ref.current?.showModal()}
         data-testid={trigger.testid}
@@ -76,13 +78,15 @@ export function ConfirmForm({
             </h2>
             <p className="mt-1 text-sm text-ink-600">{description}</p>
           </div>
-          {optionalField && (
+          {field && (
             <Textarea
-              id={`confirm-${optionalField.name}`}
-              label={optionalField.label}
-              name={optionalField.name}
+              id={`${titleId}-${field.name}`}
+              label={field.label}
+              name={field.name}
               rows={2}
-              placeholder={optionalField.placeholder}
+              required={field.required}
+              placeholder={field.placeholder}
+              error={state && !state.ok ? state.fieldErrors?.[field.name]?.[0] : undefined}
             />
           )}
           {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
