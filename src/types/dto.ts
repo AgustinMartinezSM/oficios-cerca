@@ -90,6 +90,21 @@ export interface JobRequestCardDTO {
   estimatedBudget: number | null;
 }
 
+export interface RequestReviewDTO {
+  rating: number;
+  comment: string;
+  createdAt: string;
+  hidden: boolean;
+}
+
+export interface PendingReviewDTO {
+  requestId: string;
+  title: string;
+  professionalName: string;
+  professionalAvatarUrl: string | null;
+  finishedAt: string;
+}
+
 export interface JobRequestDetailDTO {
   id: string;
   title: string;
@@ -103,7 +118,8 @@ export interface JobRequestDetailDTO {
   cancelReason: string | null;
   createdAt: string;
   quote: QuoteDTO | null;
-  hasReview: boolean;
+  /** La reseña del trabajo, si el cliente ya la dejó */
+  review: RequestReviewDTO | null;
   /** SOLO en la vista del profesional destinatario (y del dueño): jamás pública */
   approxAddress: string | null;
   /** Vista cliente: el profesional destino */

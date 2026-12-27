@@ -10,6 +10,7 @@ import { cambiarEstadoTrabajo } from "@/server/actions/quotes";
 import { RequestStatusBadge, UrgencyBadge } from "@/components/feature/requests/status-badge";
 import { QuoteCard } from "@/components/feature/quotes/quote-card";
 import { QuoteFormDialog } from "@/components/feature/quotes/quote-form-dialog";
+import { RequestReview } from "@/components/feature/reviews/request-review";
 import { ConfirmForm } from "@/components/ui/confirm-form";
 import { Card } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
@@ -146,7 +147,13 @@ export default async function ProSolicitudDetallePage({
             loadingLabel="Guardando…"
           />
         )}
-        {request.status === "FINALIZADA" && (
+        {request.status === "FINALIZADA" && request.review && (
+          <Card className="p-4">
+            <h3 className="mb-2 font-semibold text-ink-900">La reseña de tu cliente</h3>
+            <RequestReview review={request.review} />
+          </Card>
+        )}
+        {request.status === "FINALIZADA" && !request.review && (
           <p className="rounded-lg bg-trust-50 p-3 text-sm text-trust-700">
             Trabajo finalizado. Si el cliente deja una reseña, va a aparecer en tu perfil.
           </p>

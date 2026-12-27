@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/server/db";
 import { deriveQuoteStatus, toQuoteDTO } from "@/lib/dto";
-import type { JobRequestCardDTO, JobRequestDetailDTO, JobRequestStatusValue } from "@/types/dto";
+import type { JobRequestCardDTO, JobRequestDetailDTO, JobRequestStatusValue, RequestReviewDTO } from "@/types/dto";
 import { ACTIVE_STATES, type ListTab } from "@/lib/job-request-status";
 
 function tabWhere(tab: ListTab) {
@@ -128,8 +128,22 @@ const detailSelect = {
     },
     take: 1,
   },
-  review: { select: { id: true } },
+  review: { select: { rating: true, comment: true, createdAt: true, status: true } },
 } as const;
+
+function toRequestReviewDTO(r: {
+  rating: number;
+  comment: string;
+  createdAt: Date;
+  status: string;
+}): RequestReviewDTO {
+  return {
+    rating: r.rating,
+    comment: r.comment,
+    createdAt: r.createdAt.toISOString(),
+    hidden: r.status === "OCULTA",
+  };
+}
 
 /** Detalle para el CLIENTE dueño. null = no existe o no es suyo (404 uniforme). */
 export async function getRequestDetailForClient(
@@ -159,7 +173,7 @@ export async function getRequestDetailForClient(
     cancelReason: r.cancelReason,
     createdAt: r.createdAt.toISOString(),
     quote: r.quotes[0] ? toQuoteDTO(r.quotes[0]) : null,
-    hasReview: r.review !== null,
+    review: r.review ? toRequestReviewDTO(r.review) : null,
     approxAddress: r.approxAddress, // el dueño ve su propia dirección
     professional: {
       slug: r.professional.slug,
@@ -196,7 +210,7 @@ export async function getRequestDetailForPro(
     cancelReason: r.cancelReason,
     createdAt: r.createdAt.toISOString(),
     quote: r.quotes[0] ? toQuoteDTO(r.quotes[0]) : null,
-    hasReview: r.review !== null,
+    review: r.review ? toRequestReviewDTO(r.review) : null,
     approxAddress: r.approxAddress,
     professional: null,
     clientName: r.client.name,

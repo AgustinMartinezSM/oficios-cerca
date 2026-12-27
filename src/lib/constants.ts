@@ -136,6 +136,15 @@ export const TIME_WINDOW: Record<TimeWindow, string> = {
   FLEXIBLE: "Cualquier horario",
 };
 
+/** Lo que significa cada puntaje de una reseña (se lee al elegir las estrellas). */
+export const RATING_LABELS: Record<number, string> = {
+  1: "Muy malo",
+  2: "Malo",
+  3: "Regular",
+  4: "Bueno",
+  5: "Excelente",
+};
+
 export const SORT_OPTIONS = [
   { value: "relevancia", label: "Relevancia" },
   { value: "puntuacion", label: "Mejor puntuación" },

@@ -9,6 +9,8 @@ import { MessagesSection } from "@/components/feature/messages/messages-section"
 import { cancelarSolicitud } from "@/server/actions/job-requests";
 import { RequestStatusBadge, UrgencyBadge } from "@/components/feature/requests/status-badge";
 import { QuoteCard } from "@/components/feature/quotes/quote-card";
+import { ReviewForm } from "@/components/feature/reviews/review-form";
+import { RequestReview } from "@/components/feature/reviews/request-review";
 import { ConfirmForm } from "@/components/ui/confirm-form";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
@@ -16,7 +18,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { JOB_REQUEST_STATUS, TIME_WINDOW, URGENCY } from "@/lib/constants";
 import { CANCELABLE_STATES } from "@/lib/job-request-status";
-import { formatMoney, formatRelativeDate } from "@/lib/format";
+import { formatMoney, formatRelativeDate, semiAnonymousName } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Detalle de solicitud" };
 
@@ -53,6 +55,12 @@ export default async function ClienteSolicitudDetallePage({
         </FormAlert>
       )}
 
+      {sp.resena === "1" && request.review && (
+        <FormAlert kind="success">
+          ¡Gracias! Tu reseña ya se ve en el perfil de {request.professional?.businessName}.
+        </FormAlert>
+      )}
+
       {/* Encabezado con estado explicado en lenguaje humano */}
       <div>
         <div className="flex flex-wrap items-center gap-2">
@@ -60,7 +68,9 @@ export default async function ClienteSolicitudDetallePage({
           <UrgencyBadge urgency={request.urgency} />
         </div>
         <h1 className="mt-2 text-2xl font-bold leading-tight text-ink-900">{request.title}</h1>
-        <p className="mt-1 text-sm text-ink-600">{statusInfo.help}</p>
+        <p className="mt-1 text-sm text-ink-600">
+          {request.review ? "El trabajo terminó y ya dejaste tu reseña." : statusInfo.help}
+        </p>
         {request.status === "CANCELADA" && request.cancelReason && (
           <p className="mt-1 text-sm text-ink-500">Motivo: {request.cancelReason}</p>
         )}
@@ -83,6 +93,24 @@ export default async function ClienteSolicitudDetallePage({
             Ver perfil
           </Link>
         </Card>
+      )}
+
+      {/* Reseña: lo primero que importa cuando el trabajo terminó */}
+      {request.status === "FINALIZADA" && (
+        <section id="resena" aria-labelledby="resena-titulo" className="scroll-mt-20">
+          <Card className="p-4">
+            <h2 id="resena-titulo" className="text-lg font-bold text-ink-900">
+              {request.review ? "Tu reseña" : "¿Cómo te fue?"}
+            </h2>
+            <div className="mt-2">
+              {request.review ? (
+                <RequestReview review={request.review} />
+              ) : (
+                <ReviewForm jobRequestId={request.id} publicName={semiAnonymousName(user.name)} />
+              )}
+            </div>
+          </Card>
+        </section>
       )}
 
       {/* Detalle */}

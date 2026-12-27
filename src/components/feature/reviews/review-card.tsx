@@ -1,5 +1,5 @@
-import { Star } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { Stars } from "@/components/ui/stars";
 import { formatRelativeDate } from "@/lib/format";
 import type { PublicReviewDTO } from "@/types/dto";
 
@@ -11,15 +11,7 @@ export function ReviewCard({ review }: { review: PublicReviewDTO }) {
         <div>
           <p className="text-sm font-semibold text-ink-800">{review.authorName}</p>
           <div className="flex items-center gap-2">
-            <span aria-label={`${review.rating} de 5 estrellas`} className="inline-flex">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <Star
-                  key={i}
-                  aria-hidden
-                  className={`size-3.5 ${i <= review.rating ? "fill-warning text-warning" : "text-ink-300"}`}
-                />
-              ))}
-            </span>
+            <Stars rating={review.rating} className="size-3.5" />
             <span className="text-xs text-ink-500">{formatRelativeDate(review.createdAt)}</span>
           </div>
         </div>

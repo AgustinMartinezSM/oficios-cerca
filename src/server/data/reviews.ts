@@ -1,13 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
-
-export interface PendingReviewDTO {
-  requestId: string;
-  title: string;
-  professionalName: string;
-  professionalAvatarUrl: string | null;
-  finishedAt: string;
-}
+import type { PendingReviewDTO } from "@/types/dto";
 
 /** Trabajos FINALIZADOS del cliente que todavía no reseñó (módulo 7). */
 export async function getPendingReviews(clientId: string): Promise<PendingReviewDTO[]> {
