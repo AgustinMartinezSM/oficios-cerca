@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RegistroForm } from "./registro-form";
+import { DemoEntry } from "@/components/feature/demo/demo-entry";
+import { isDemo } from "@/lib/demo";
 import { isQuoteRequestPath, safeCallbackPath, withCallback } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Crear cuenta" };
@@ -14,6 +16,11 @@ export default async function RegistroPage({
   const rol = params.rol === "profesional" ? "PROFESIONAL" : "CLIENTE";
   const raw = Array.isArray(params.callbackUrl) ? params.callbackUrl[0] : params.callbackUrl;
   const callbackUrl = safeCallbackPath(raw, "");
+
+  if (isDemo()) {
+    const surname = typeof params.apellido === "string" ? params.apellido : "";
+    return <DemoEntry callbackUrl={callbackUrl} surname={rol === "PROFESIONAL" ? surname : undefined} />;
+  }
 
   return (
     <div className="rounded-md bg-cal p-6 shadow-raised sm:p-8">

@@ -155,12 +155,21 @@ reseñas — alcanza para recorrer la aplicación entera sin cargar nada a mano.
 ```bash
 npm run lint
 npm run typecheck
-npm run test        # 211 tests: unitarios + integración contra PostgreSQL real
+npm run test        # 221 tests: unitarios + integración contra PostgreSQL real
 npm run build
 ```
 
 Los tests de integración necesitan la base corriendo (`npm run db:start`); se ejecutan contra una
 base `oficios_test` separada que se recrea en cada corrida.
+
+### Demo en línea
+
+Con `DEMO_MODE=1` se entra sin contraseña, como cliente, profesional o dueño, y no se crean cuentas
+con datos reales. La base guarda una copia de los datos de ejemplo y vuelve a ella cuando pasan 45
+minutos sin ingresos; las fechas se corren para que un pedido de ayer siga siendo de ayer.
+
+`npm run vercel-build` deja la base lista antes de compilar. **Borra lo que haya en ella**, así que
+la demo necesita una base propia. Variables: `DATABASE_URL`, `AUTH_SECRET` y `DEMO_MODE`.
 
 ### Puertos
 
@@ -206,7 +215,7 @@ la capa de datos (por eso los datos siempre pasan por un DTO).
 
 ## Testing
 
-**211 tests** en dos niveles:
+**221 tests** en dos niveles:
 
 - **Unitarios** — lógica pura: máquina de estados, cálculo de puntuaciones, orden de resultados de
   búsqueda, distancia entre ciudades, validadores y las reglas de privacidad de los DTOs.

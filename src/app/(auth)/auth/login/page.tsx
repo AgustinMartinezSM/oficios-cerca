@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "./login-form";
+import { DemoEntry } from "@/components/feature/demo/demo-entry";
+import { isDemo } from "@/lib/demo";
 import { isQuoteRequestPath, safeCallbackPath, withCallback } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Ingresar" };
@@ -13,6 +15,8 @@ export default async function LoginPage({
   const params = await searchParams;
   const raw = Array.isArray(params.callbackUrl) ? params.callbackUrl[0] : params.callbackUrl;
   const callbackUrl = safeCallbackPath(raw, "");
+
+  if (isDemo()) return <DemoEntry callbackUrl={callbackUrl} wait={params.espera === "1"} />;
 
   return (
     <div className="rounded-md bg-cal p-6 shadow-raised sm:p-8">

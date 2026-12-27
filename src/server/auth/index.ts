@@ -3,6 +3,8 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { authConfig } from "./config";
+import { isDemo } from "@/lib/demo";
+import { demoUser } from "@/server/demo/accounts";
 import { verifyCredentials } from "./verify-credentials";
 
 const credentialsSchema = z.object({
@@ -23,5 +25,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return { id: user.id, email: user.email, name: user.name, role: user.role };
       },
     }),
+    // Solo en la demo en línea: con DEMO_MODE apagado, este ingreso no existe.
+    ...(isDemo()
+      ? [
+          Credentials({
+            id: "demo",
+            credentials: { cuenta: {}, apellido: {} },
+            authorize: (credentials) => demoUser(credentials?.cuenta, credentials?.apellido),
+          }),
+        ]
+      : []),
   ],
 });

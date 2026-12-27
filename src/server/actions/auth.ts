@@ -8,6 +8,7 @@ import { db } from "@/server/db";
 import { hashPassword } from "@/server/auth/password";
 import { checkRateLimit, getClientIp, RATE_LIMIT_MESSAGE } from "@/server/rate-limit";
 import { loginSchema, registerSchema } from "@/validators/auth";
+import { isDemo } from "@/lib/demo";
 import { HOME_BY_ROLE, safeCallbackPath, withCallback } from "@/lib/routes";
 import { slugify, shortSuffix } from "@/lib/slugs";
 import type { ActionResult } from "@/types/actions";
@@ -24,6 +25,9 @@ export async function registrarUsuario(
   _prev: ActionResult<never> | null,
   formData: FormData
 ): Promise<ActionResult<never>> {
+  // En la demo no se guardan datos de personas reales.
+  if (isDemo()) return { ok: false, error: "En la demo no hace falta crear una cuenta." };
+
   const ip = await getClientIp();
   if (!checkRateLimit("registro", ip)) {
     return { ok: false, error: RATE_LIMIT_MESSAGE };

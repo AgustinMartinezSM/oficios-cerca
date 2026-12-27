@@ -38,6 +38,7 @@ export function TuCartel({ children }: { children: ReactNode }) {
             <input
               ref={inputRef}
               id="tu-cartel-apellido"
+              name="apellido"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={`Ej.: ${EXAMPLE}`}
