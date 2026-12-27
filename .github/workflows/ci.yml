@@ -9,7 +9,8 @@ on:
 
 jobs:
   verificacion:
-    runs-on: ubuntu-latest
+    # Fija: Playwright 1.56 todavía no instala el navegador en la 26.04, que hoy es ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     services:
