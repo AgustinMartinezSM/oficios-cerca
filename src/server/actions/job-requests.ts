@@ -51,16 +51,26 @@ export async function crearSolicitud(
     // El profesional destino debe existir y estar listado públicamente (SPEC §6).
     const professional = await db.professionalProfile.findFirst({
       where: { slug: input.proSlug, onboardingCompleted: true, user: { isActive: true } },
-      select: { id: true, businessName: true, user: { select: { email: true, name: true } } },
+      select: {
+        id: true,
+        businessName: true,
+        user: { select: { email: true, name: true } },
+        serviceAreas: { select: { city: { select: { id: true, slug: true } } } },
+      },
     });
     if (!professional) return fail("Ese profesional ya no está disponible. Elegí otro desde la búsqueda.");
 
-    const [category, city] = await Promise.all([
-      db.category.findFirst({ where: { slug: input.categorySlug, isActive: true }, select: { id: true } }),
-      db.city.findUnique({ where: { slug: input.citySlug }, select: { id: true } }),
-    ]);
+    const category = await db.category.findFirst({
+      where: { slug: input.categorySlug, isActive: true },
+      select: { id: true },
+    });
     if (!category) return fail("Elegí un oficio válido.");
-    if (!city) return fail("Elegí una ciudad válida.");
+
+    const city = professional.serviceAreas.find((a) => a.city.slug === input.citySlug)?.city;
+    if (!city) {
+      const message = `${professional.businessName} no trabaja en esa ciudad.`;
+      return fail(message, { citySlug: [`${message} Elegí otra o buscá a alguien de tu zona.`] });
+    }
 
     const request = await db.jobRequest.create({
       data: {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Lock, Zap } from "lucide-react";
 import { clsx } from "clsx";
 import { crearSolicitud } from "@/server/actions/job-requests";
@@ -11,13 +12,18 @@ import { Select } from "@/components/ui/select";
 import { FormAlert } from "@/components/ui/form-alert";
 import type { CityRefDTO } from "@/types/dto";
 
+const listFormat = new Intl.ListFormat("es-AR", { type: "conjunction" });
+
 export function SolicitudForm({
   proSlug,
+  proName,
   categories,
   cities,
 }: {
   proSlug: string;
+  proName: string;
   categories: Array<{ slug: string; name: string }>;
+  /** Solo las ciudades donde trabaja este profesional */
   cities: CityRefDTO[];
 }) {
   const { state, pending, formProps } = useFormAction(crearSolicitud);
@@ -68,23 +74,34 @@ export function SolicitudForm({
         data-testid="solicitud-descripcion"
       />
 
-      <Select
-        label="¿En qué ciudad?"
-        name="citySlug"
-        defaultValue=""
-        required
-        error={fieldErrors?.citySlug?.[0]}
-        data-testid="solicitud-ciudad"
-      >
-        <option value="" disabled>
-          Elegí tu ciudad
-        </option>
-        {cities.map((c) => (
-          <option key={c.slug} value={c.slug}>
-            {c.name} ({c.province})
+      <div>
+        <Select
+          label="¿En qué ciudad?"
+          name="citySlug"
+          defaultValue=""
+          required
+          error={fieldErrors?.citySlug?.[0]}
+          data-testid="solicitud-ciudad"
+        >
+          <option value="" disabled>
+            Elegí tu ciudad
           </option>
-        ))}
-      </Select>
+          {cities.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.name} ({c.province})
+            </option>
+          ))}
+        </Select>
+        <p className="mt-1.5 text-xs text-ink-600">
+          {proName} trabaja en {listFormat.format(cities.map((c) => c.name))}. ¿Estás en otro lado?{" "}
+          <Link
+            href={`/buscar${categories[0] ? `?categoria=${categories[0].slug}` : ""}`}
+            className="font-semibold text-brand-600 hover:text-brand-700"
+          >
+            Buscá quién va a tu ciudad
+          </Link>
+        </p>
+      </div>
 
       <div>
         <Input

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { db } from "@/server/db";
-import { getCities } from "@/server/data/cities";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { SolicitudForm } from "./solicitud-form";
@@ -26,12 +25,16 @@ export default async function NuevaSolicitudPage({
       businessName: true,
       user: { select: { avatarUrl: true } },
       categories: { select: { category: { select: { slug: true, name: true } } } },
+      serviceAreas: {
+        select: { city: { select: { slug: true, name: true, province: true } } },
+        orderBy: { city: { name: "asc" } },
+      },
     },
   });
   if (!professional) redirect("/buscar?aviso=elegi-profesional");
 
-  const cities = await getCities();
   const proCategories = professional.categories.map((c) => c.category);
+  const proCities = professional.serviceAreas.map((a) => a.city);
 
   return (
     <div className="mx-auto max-w-xl">
@@ -50,7 +53,12 @@ export default async function NuevaSolicitudPage({
       </Card>
 
       <div className="mt-5">
-        <SolicitudForm proSlug={professional.slug} categories={proCategories} cities={cities} />
+        <SolicitudForm
+          proSlug={professional.slug}
+          proName={professional.businessName}
+          categories={proCategories}
+          cities={proCities}
+        />
       </div>
     </div>
   );

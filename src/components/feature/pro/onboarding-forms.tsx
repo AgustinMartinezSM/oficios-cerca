@@ -204,10 +204,10 @@ export function PasoZonasForm({
 
       <fieldset>
         <legend className="text-sm font-medium text-ink-800">
-          ¿Dónde trabajás? <span className="font-normal text-ink-500">(hasta 5 ciudades)</span>
+          ¿A qué otras ciudades vas? <span className="font-normal text-ink-500">(opcional, hasta 5)</span>
         </legend>
         <p className="mt-0.5 text-xs text-ink-500">
-          Tu ciudad y las vecinas donde estés dispuesto a ir.
+          Tu ciudad principal ya cuenta. Marcá las vecinas donde también tomes trabajos.
         </p>
         {fieldErrors?.citySlugs?.[0] && (
           <p className="mt-1 text-xs font-medium text-danger" role="alert" data-field-error tabIndex={-1}>

@@ -21,13 +21,14 @@ export const pasoOficioSchema = z.strictObject({
 
 export const pasoZonasSchema = z.strictObject({
   baseCitySlug: z.string("Elegí tu ciudad principal.").min(1, "Elegí tu ciudad principal."),
-  citySlugs: z
-    .array(z.string().min(1))
-    .min(1, "Elegí al menos una zona de trabajo.")
-    .max(5, "Podés elegir hasta 5 zonas."),
+  // Adicionales: la ciudad principal siempre se guarda como zona de trabajo
+  citySlugs: z.array(z.string().min(1)),
   acceptsUrgent: z.boolean(),
   availabilityDays: z.array(z.enum(DAYS)).min(1, "Elegí al menos un día."),
   availabilityWindows: z.array(z.enum(WINDOWS)).min(1, "Elegí al menos una franja horaria."),
+}).refine((d) => d.citySlugs.filter((slug) => slug !== d.baseCitySlug).length <= 5, {
+  message: "Podés sumar hasta 5 ciudades además de la principal.",
+  path: ["citySlugs"],
 });
 
 export const pasoPresentacionSchema = z.strictObject({

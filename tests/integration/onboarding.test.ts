@@ -59,6 +59,25 @@ async function completarOnboarding() {
   );
 }
 
+describe("zonas de trabajo", () => {
+  it("la ciudad principal alcanza: queda como zona sin marcarla de nuevo", async () => {
+    await fixtures();
+    const { user, profile } = await crearProfesional({ email: "zona@test.local", slug: "zona" });
+    actuarComo({ id: user.id, role: "PROFESIONAL" });
+    await esperarRedirect(
+      guardarPasoZonas(
+        null,
+        fd({ baseCitySlug: "la-plata", availabilityDays: ["lun"], availabilityWindows: ["TARDE"] })
+      )
+    );
+    const areas = await db.serviceArea.findMany({
+      where: { professionalId: profile.id },
+      select: { city: { select: { slug: true } } },
+    });
+    expect(areas.map((a) => a.city.slug)).toEqual(["la-plata"]);
+  });
+});
+
 describe("onboarding profesional (AC 2)", () => {
   it("flujo completo: pasos → publicar → lista en búsqueda + VerificationRequest automática", async () => {
     await fixtures();

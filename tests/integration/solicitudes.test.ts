@@ -71,6 +71,20 @@ describe("crearSolicitud (AC 5)", () => {
   });
 });
 
+describe("crearSolicitud: zona de trabajo", () => {
+  it("rechaza una ciudad donde el profesional no trabaja y no crea nada", async () => {
+    const f = await fixtureMarketplace();
+    await db.city.create({
+      data: { name: "Salta", province: "Salta", slug: "salta", lat: -24.78, lng: -65.42 },
+    });
+    actuarComo({ id: f.cliente.id, role: "CLIENTE" });
+    const result = await crearSolicitud(null, fd({ ...solicitudBase, citySlug: "salta" }));
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.fieldErrors?.citySlug?.[0]).toContain("no trabaja en esa ciudad");
+    expect(await db.jobRequest.count()).toBe(0);
+  });
+});
+
 describe("visibilidad y anti-IDOR (AC 11/12)", () => {
   it("un cliente NO ve solicitudes de otro cliente (404 uniforme: null)", async () => {
     const f = await fixtureMarketplace();
