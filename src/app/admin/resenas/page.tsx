@@ -8,7 +8,7 @@ import { ViewTabs } from "@/components/feature/admin/view-tabs";
 import { ConfirmForm } from "@/components/ui/confirm-form";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FormAlert } from "@/components/ui/form-alert";
+import { Flash } from "@/components/ui/flash";
 import { Stars } from "@/components/ui/stars";
 import { formatRelativeDate } from "@/lib/format";
 
@@ -39,7 +39,7 @@ export default async function AdminResenasPage({
           puntuación no alcanza.
         </p>
       </div>
-      {hecho && <FormAlert kind="success">{hecho}</FormAlert>}
+      {hecho && <Flash>{hecho}</Flash>}
       <ViewTabs
         basePath="/admin/resenas"
         active={ver}

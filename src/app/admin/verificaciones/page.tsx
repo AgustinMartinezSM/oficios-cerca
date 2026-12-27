@@ -9,7 +9,7 @@ import { ConfirmForm } from "@/components/ui/confirm-form";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FormAlert } from "@/components/ui/form-alert";
+import { Flash } from "@/components/ui/flash";
 import { VERIFICATION_STATUS } from "@/lib/constants";
 import { formatRelativeDate } from "@/lib/format";
 
@@ -40,7 +40,7 @@ export default async function VerificacionesPage({
           con o sin ella.
         </p>
       </div>
-      {hecho && <FormAlert kind="success">{hecho}</FormAlert>}
+      {hecho && <Flash>{hecho}</Flash>}
       <ViewTabs
         basePath="/admin/verificaciones"
         active={ver}

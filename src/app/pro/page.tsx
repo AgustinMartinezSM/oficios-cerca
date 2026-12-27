@@ -10,7 +10,7 @@ import { VERIFICATION_STATUS } from "@/lib/constants";
 import { formatRating } from "@/lib/format";
 import { JobRequestCard } from "@/components/feature/requests/job-request-card";
 import { Card } from "@/components/ui/card";
-import { FormAlert } from "@/components/ui/form-alert";
+import { Flash } from "@/components/ui/flash";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonStyles } from "@/components/ui/button";
 
@@ -38,10 +38,10 @@ export default async function ProDashboard({
   return (
     <div className="space-y-6">
       {params.publicado === "1" && (
-        <FormAlert kind="success">
+        <Flash>
           ¡Tu perfil está publicado! Ya aparece en las búsquedas de tu zona. La insignia
           Verificado la revisa nuestro equipo — te avisamos acá.
-        </FormAlert>
+        </Flash>
       )}
 
       <div>

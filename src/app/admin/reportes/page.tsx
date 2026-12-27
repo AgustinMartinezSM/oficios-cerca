@@ -8,7 +8,7 @@ import { ResolveReportForm } from "@/components/feature/admin/resolve-report-for
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FormAlert } from "@/components/ui/form-alert";
+import { Flash } from "@/components/ui/flash";
 import { Stars } from "@/components/ui/stars";
 import { REPORT_REASON, REPORT_STATUS } from "@/lib/constants";
 import { formatRelativeDate } from "@/lib/format";
@@ -40,7 +40,7 @@ export default async function ReportesPage({
         </p>
       </div>
       {sp.hecho === "resuelto" && (
-        <FormAlert kind="success">Listo: el reporte quedó cerrado con tu nota.</FormAlert>
+        <Flash>Listo: el reporte quedó cerrado con tu nota.</Flash>
       )}
       <ViewTabs
         basePath="/admin/reportes"
