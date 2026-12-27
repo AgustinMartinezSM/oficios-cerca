@@ -104,6 +104,7 @@ export default async function ProPerfilPage() {
           next="perfil"
           defaults={{
             bio: profile.bio ?? "",
+            signPhrase: profile.signPhrase ?? "",
             phone: profile.phone ?? "",
             phoneVisible: profile.phoneVisible,
           }}

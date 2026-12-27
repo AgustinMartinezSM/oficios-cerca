@@ -1,16 +1,12 @@
 // DTOs públicos: lo ÚNICO que las páginas pasan a los componentes.
 // Jamás contienen email, passwordHash, teléfono oculto ni direcciones (SPEC §7).
 
+import type { SignInput } from "@/lib/cartel";
+
 export interface CategoryRefDTO {
   slug: string;
   name: string;
   icon: string | null;
-}
-
-export interface CategoryCardDTO extends CategoryRefDTO {
-  description: string | null;
-  isFeatured: boolean;
-  professionalsCount: number;
 }
 
 export interface CityRefDTO {
@@ -31,6 +27,13 @@ export interface ProfessionalCardDTO {
   ratingAvg: number | null;
   ratingCount: number;
   bioExcerpt: string | null;
+  signPhrase: string | null;
+}
+
+/** Carteles de la portada: quién mostrar para cada oficio y ciudad (clave: homeSignKey). */
+export interface HomeSignsDTO {
+  pros: SignInput[];
+  best: Record<string, { slug: string; isMain: boolean }>;
 }
 
 export interface PortfolioItemDTO {

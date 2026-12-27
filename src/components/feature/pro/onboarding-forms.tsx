@@ -18,6 +18,7 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { FormAlert } from "@/components/ui/form-alert";
 import type { CategoryRefDTO, CityRefDTO } from "@/types/dto";
+import { SIGN_PHRASE_MAX } from "@/lib/cartel";
 
 const DAY_LABELS: Array<{ value: string; label: string }> = [
   { value: "lun", label: "Lunes" },
@@ -290,7 +291,7 @@ export function PasoPresentacionForm({
   defaults,
   next,
 }: StepFormProps & {
-  defaults: { bio: string; phone: string; phoneVisible: boolean };
+  defaults: { bio: string; signPhrase: string; phone: string; phoneVisible: boolean };
 }) {
   const { state, pending, formProps } = useFormAction(guardarPasoPresentacion);
   const [bioLength, setBioLength] = useState(defaults.bio.length);
@@ -318,6 +319,18 @@ export function PasoPresentacionForm({
           {bioLength < 50 ? `${bioLength}/50 caracteres (mínimo)` : `${bioLength}/600`}
         </p>
       </div>
+
+      <Input
+        id="ob-frase"
+        label="La frase de tu cartel (opcional)"
+        name="signPhrase"
+        maxLength={SIGN_PHRASE_MAX}
+        defaultValue={defaults.signPhrase}
+        placeholder="Ej.: Tableros y puesta a tierra"
+        hint="Va pintada abajo de tu nombre. Corta y concreta: qué hacés o qué te distingue."
+        error={fieldErrors?.signPhrase?.[0]}
+        data-testid="ob-frase"
+      />
 
       <Input
         id="ob-phone"

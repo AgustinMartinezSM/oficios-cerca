@@ -7,7 +7,8 @@ import {
   publicarPerfil,
   reenviarVerificacion,
 } from "@/server/actions/professional-profile";
-import { searchProfessionals } from "@/server/data/professionals";
+import { getCityShowcase, getHomeSigns, searchProfessionals } from "@/server/data/professionals";
+import { homeSignKey } from "@/lib/cartel";
 import { parseSearchParams } from "@/lib/search";
 import { actuarComo, crearProfesional, crearUsuario, esperarRedirect } from "./helpers";
 
@@ -54,7 +55,7 @@ async function completarOnboarding() {
   await esperarRedirect(
     guardarPasoPresentacion(
       null,
-      fd({ bio: "Electricista con cinco años de experiencia en instalaciones domiciliarias y comerciales.", phone: "+54 11 5555-1234", phoneVisible: "1" })
+      fd({ bio: "Electricista con cinco años de experiencia en instalaciones domiciliarias y comerciales.", signPhrase: " Tableros y térmicas ", phone: "+54 11 5555-1234", phoneVisible: "1" })
     )
   );
 }
@@ -103,6 +104,7 @@ describe("onboarding profesional (AC 2)", () => {
     expect(updated.onboardingCompleted).toBe(true);
     expect(updated.businessName).toBe("Electro Test");
     expect(updated.slug).toMatch(/^electro-test-/); // slug siguió al nombre antes de publicar
+    expect(updated.signPhrase).toBe("Tableros y térmicas");
     expect(updated.categories).toHaveLength(1);
     expect(updated.serviceAreas).toHaveLength(2);
     expect(updated.verificationRequests).toHaveLength(1);
@@ -116,6 +118,40 @@ describe("onboarding profesional (AC 2)", () => {
     // Publicar de nuevo NO duplica la solicitud de verificación (idempotente)
     await esperarRedirect(publicarPerfil(null, new FormData()));
     expect(await db.verificationRequest.count()).toBe(1);
+  });
+
+  it("la portada muestra su cartel solo después de publicar, y en las ciudades donde trabaja", async () => {
+    await fixtures();
+    const { user } = await crearProfesional({ email: "cartel@test.local", slug: "cartel", onboardingCompleted: false });
+    actuarComo({ id: user.id, role: "PROFESIONAL" });
+    await completarOnboarding();
+    expect(await getHomeSigns()).toEqual({ pros: [], best: {} });
+
+    await esperarRedirect(publicarPerfil(null, new FormData()));
+    const { pros, best } = await getHomeSigns();
+    expect(pros).toHaveLength(1);
+    // Solo lo que se pinta: nada de teléfono, correo ni dirección
+    expect(Object.keys(pros[0]!).sort()).toEqual(["businessName", "categories", "phrase", "slug", "verified"]);
+    expect(best[homeSignKey("electricidad", "la-plata")]?.slug).toBe(pros[0]!.slug);
+    expect(best[homeSignKey("", "")]?.slug).toBe(pros[0]!.slug);
+    expect(best[homeSignKey("plomeria", "la-plata")]).toBeUndefined();
+
+    // La fila de carteles es solo para verificados
+    expect(await getCityShowcase("la-plata")).toEqual([]);
+    await db.professionalProfile.updateMany({ data: { verificationStatus: "VERIFICADO" } });
+    expect((await getCityShowcase("la-plata")).map((p) => p.businessName)).toEqual(["Electro Test"]);
+  });
+
+  it("una frase de cartel larguísima se rechaza y explica por qué", async () => {
+    await fixtures();
+    const { user } = await crearProfesional({ email: "frase@test.local", slug: "frase" });
+    actuarComo({ id: user.id, role: "PROFESIONAL" });
+    const result = await guardarPasoPresentacion(
+      null,
+      fd({ bio: "Electricista con cinco años de experiencia en casas y comercios.", signPhrase: "x".repeat(29) })
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.fieldErrors?.signPhrase?.[0]).toContain("28");
   });
 
   it("publicar con datos incompletos → error con la lista de faltantes", async () => {

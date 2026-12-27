@@ -109,6 +109,7 @@ export default async function OnboardingPage({
           <PasoPresentacionForm
             defaults={{
               bio: profile.bio ?? "",
+              signPhrase: profile.signPhrase ?? "",
               phone: profile.phone ?? "",
               phoneVisible: profile.phoneVisible,
             }}

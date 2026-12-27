@@ -2,6 +2,7 @@
 // Campos que el pro NO controla (verificationStatus, ratingAvg, isFeatured,
 // onboardingCompleted, userId) NO existen en ningún schema (anti mass-assignment).
 import { z } from "zod";
+import { SIGN_PHRASE_MAX } from "@/lib/cartel";
 
 export const DAYS = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"] as const;
 export const WINDOWS = ["MANANA", "TARDE", "NOCHE"] as const;
@@ -37,6 +38,11 @@ export const pasoPresentacionSchema = z.strictObject({
     .trim()
     .min(50, "Contanos un poco más: mínimo 50 caracteres.")
     .max(600, "Máximo 600 caracteres."),
+  signPhrase: z
+    .string()
+    .trim()
+    .max(SIGN_PHRASE_MAX, `Máximo ${SIGN_PHRASE_MAX} caracteres: tiene que entrar en el cartel.`)
+    .transform((v) => (v === "" ? null : v)),
   phone: z
     .string()
     .trim()

@@ -17,6 +17,7 @@ function profileInput(overrides: Partial<ProfessionalProfileInput> = {}): Profes
     slug: "electricidad-perez",
     businessName: "Electricidad Pérez",
     bio: "Electricista matriculado.",
+    signPhrase: null,
     verificationStatus: "VERIFICADO",
     acceptsUrgent: true,
     ratingAvg: decimal(4.75),

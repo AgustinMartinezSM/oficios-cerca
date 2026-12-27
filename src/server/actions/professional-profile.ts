@@ -139,6 +139,7 @@ export async function guardarPasoPresentacion(
     const ctx = await requireProProfile();
     const parsed = pasoPresentacionSchema.safeParse({
       bio: formData.get("bio"),
+      signPhrase: formData.get("signPhrase") ?? "",
       phone: formData.get("phone") ?? "",
       phoneVisible: formData.get("phoneVisible") === "1",
     });

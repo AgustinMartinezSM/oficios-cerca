@@ -191,6 +191,7 @@ model ProfessionalProfile {
   businessName        String
   slug                String             @unique // URL pública /profesionales/[slug]
   bio                 String?
+  signPhrase          String? // frase corta del cartel; sin frase, el cartel arma una
   yearsExperience     Int                @default(0)
   phone               String?
   phoneVisible        Boolean            @default(false) // el teléfono solo se muestra si el pro lo elige

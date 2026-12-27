@@ -4,24 +4,31 @@ import {
   toProfessionalCardDTO,
   toProfessionalProfileDTO,
   toPublicReviewDTO,
+  toSignDTO,
   computeRespondsFast,
 } from "@/lib/dto";
+import { homeSignKey, mainCategory } from "@/lib/cartel";
 import { sortProfessionals, paginate, type SearchFilters } from "@/lib/search";
 import { getMapProvider } from "@/providers/map";
-import type { AlternativeProDTO, ProfessionalCardDTO, ProfessionalProfileDTO, PublicReviewDTO } from "@/types/dto";
+import type { AlternativeProDTO, HomeSignsDTO, ProfessionalCardDTO, ProfessionalProfileDTO, PublicReviewDTO } from "@/types/dto";
 
 // Select público base: lista blanca EXPLÍCITA (SPEC §7). Nunca include del User completo.
 const publicCardSelect = {
   slug: true,
   businessName: true,
   bio: true,
+  signPhrase: true,
   verificationStatus: true,
   acceptsUrgent: true,
   ratingAvg: true,
   ratingCount: true,
   createdAt: true,
   user: { select: { avatarUrl: true } },
-  categories: { select: { category: { select: { slug: true, name: true, icon: true } } } },
+  // Mismo orden siempre: el dibujo del cartel depende de cuál es el primer oficio
+  categories: {
+    orderBy: { category: { sortOrder: "asc" } },
+    select: { category: { select: { slug: true, name: true, icon: true } } },
+  },
   serviceAreas: { select: { city: { select: { slug: true, name: true } } } },
   baseCity: { select: { slug: true, lat: true, lng: true } },
 } as const;
@@ -69,17 +76,6 @@ export async function searchProfessionals(filters: SearchFilters): Promise<Searc
     total: page.total,
     totalPages: page.totalPages,
   };
-}
-
-/** Destacados de la landing: verificados con mejor rating, marcados isFeatured en seed/admin. */
-export async function getFeaturedProfessionals(limit = 6): Promise<ProfessionalCardDTO[]> {
-  const rows = await db.professionalProfile.findMany({
-    where: { ...listableWhere, isFeatured: true, verificationStatus: "VERIFICADO" },
-    orderBy: [{ ratingAvg: "desc" }, { ratingCount: "desc" }],
-    take: limit,
-    select: publicCardSelect,
-  });
-  return rows.map(toProfessionalCardDTO);
 }
 
 /** Perfil público por slug. null si no existe o no es listable (404 uniforme). */
@@ -171,4 +167,63 @@ export async function getRatingValues(slug: string): Promise<number[]> {
     select: { rating: true },
   });
   return rows.map((r) => r.rating);
+}
+
+/** Los carteles de la portada: el mejor profesional para cada combinación de oficio y ciudad. */
+export async function getHomeSigns(): Promise<HomeSignsDTO> {
+  const rows = await db.professionalProfile.findMany({
+    where: listableWhere,
+    select: publicCardSelect,
+  });
+  const signs: HomeSignsDTO = { pros: [], best: {} };
+  const ranked = rows.sort(
+    (a, b) =>
+      Number(b.verificationStatus === "VERIFICADO") - Number(a.verificationStatus === "VERIFICADO") ||
+      Number(b.ratingAvg) - Number(a.ratingAvg) ||
+      b.ratingCount - a.ratingCount ||
+      a.slug.localeCompare(b.slug)
+  );
+  for (const row of ranked) {
+    const main = mainCategory(row.businessName, row.categories.map((c) => c.category));
+    // Primero quien se dedica a eso: a "Gas y Agua Farías" se la encuentra por gas antes que por plomería
+    for (const onlyMain of [true, false]) {
+      for (const { category } of row.categories) {
+        if (onlyMain !== (category.slug === main?.slug)) continue;
+        for (const city of ["", ...row.serviceAreas.map((a) => a.city.slug)]) {
+          const key = homeSignKey(category.slug, city);
+          const current = signs.best[key];
+          if (current && (current.isMain || !onlyMain)) continue;
+          signs.best[key] = { slug: row.slug, isMain: onlyMain };
+        }
+      }
+    }
+    for (const city of ["", ...row.serviceAreas.map((a) => a.city.slug)]) {
+      signs.best[homeSignKey("", city)] ??= { slug: row.slug, isMain: true };
+    }
+  }
+  const used = new Set(Object.values(signs.best).map((b) => b.slug));
+  signs.pros = ranked.filter((r) => used.has(r.slug)).map(toSignDTO);
+  return signs;
+}
+
+/** Quiénes trabajan en una ciudad, con oficios variados: uno de cada oficio antes de repetir. */
+export async function getCityShowcase(citySlug: string, limit = 6): Promise<ProfessionalCardDTO[]> {
+  const rows = await db.professionalProfile.findMany({
+    where: {
+      ...listableWhere,
+      verificationStatus: "VERIFICADO",
+      serviceAreas: { some: { city: { slug: citySlug } } },
+    },
+    orderBy: [{ ratingAvg: "desc" }, { ratingCount: "desc" }, { createdAt: "asc" }],
+    select: publicCardSelect,
+  });
+  const seen = new Set<string>();
+  const first: typeof rows = [];
+  const rest: typeof rows = [];
+  for (const row of rows) {
+    const trade = mainCategory(row.businessName, row.categories.map((c) => c.category))?.slug ?? "";
+    (seen.has(trade) ? rest : first).push(row);
+    seen.add(trade);
+  }
+  return [...first, ...rest].slice(0, limit).map(toProfessionalCardDTO);
 }

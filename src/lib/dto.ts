@@ -6,6 +6,7 @@ import type {
   ProfessionalProfileDTO,
   PublicReviewDTO,
 } from "@/types/dto";
+import type { SignInput } from "@/lib/cartel";
 import { semiAnonymousName } from "@/lib/format";
 
 /** Prisma Decimal llega como objeto con toNumber(); acá lo normalizamos SIEMPRE. */
@@ -22,6 +23,7 @@ export interface ProfessionalCardInput {
   slug: string;
   businessName: string;
   bio: string | null;
+  signPhrase: string | null;
   verificationStatus: string;
   acceptsUrgent: boolean;
   ratingAvg: DecimalLike;
@@ -71,6 +73,18 @@ export function toProfessionalCardDTO(p: ProfessionalCardInput): ProfessionalCar
         ? `${p.bio.slice(0, BIO_EXCERPT_LENGTH).trimEnd()}…`
         : p.bio
       : null,
+    signPhrase: p.signPhrase,
+  };
+}
+
+/** Lo mínimo para pintar un cartel. */
+export function toSignDTO(p: ProfessionalCardInput): SignInput {
+  return {
+    slug: p.slug,
+    businessName: p.businessName,
+    verified: p.verificationStatus === "VERIFICADO",
+    categories: p.categories.map((c) => ({ slug: c.category.slug, name: c.category.name })),
+    phrase: p.signPhrase,
   };
 }
 
